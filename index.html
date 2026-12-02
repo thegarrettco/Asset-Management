@@ -9221,9 +9221,6 @@ const AM_LEADS = (() => {
 .xp-click .xp-row { cursor: pointer; }
 .xp-readout { min-height: 1.25rem; margin-top: 0.5rem; font-size: 0.78rem; font-weight: 600; color: var(--am-muted, #6b7685); font-variant-numeric: tabular-nums; }
 .xp-readout.is-on { color: var(--primary, #0070b9); }
-.xp-pick tbody tr { cursor: pointer; }
-.xp-pick tbody tr:hover td { background: #f4f8fb; }
-.xp-pick tbody tr:hover td:first-child { background: #eaf2f8; }
 .xp-ours td { background: rgba(0, 112, 185, 0.06); font-weight: 600; }
 .excel-table tr.xp-ours td:first-child { background: #e3eef7; }
 .xp-sister .excel-row-label::after { content: "Garrett"; margin-left: 0.4rem; font-size: 0.66rem; font-weight: 600; color: var(--primary); background: #e8f1f9; border-radius: 4px; padding: 0.05rem 0.3rem; }
@@ -10662,7 +10659,7 @@ const AM_COMPS = (() => {
       const z = typeof av === "string" ? av.localeCompare(bv) : av - bv; return dir === "asc" ? z : -z; });
     const rows = list.map(({ k, d }) => {
       const s = d.st, me = d.me, v = verdict(d), gap = fin(s.eff) ? me.eff / s.eff - 1 : null;
-      return `<tr data-xp-pick="${esc(k)}" tabindex="0"><td class="excel-row-label">${esc(me.name)}</td><td class="excel-number">${esc(projects[k].market || "—")}</td><td class="excel-number">${pct1(me.occ)}</td>
+      return `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(k)}">${esc(me.name)}</a></td><td class="excel-number">${esc(projects[k].market || "—")}</td><td class="excel-number">${pct1(me.occ)}</td>
         <td class="excel-number">${d.survey ? `Survey ${mdy(d.asOf)}` : "Sample"}</td><td class="excel-number">${d.comps.length}</td><td class="excel-number">${pct1(s.occ)}</td><td class="excel-number">${money0(me.ask)}</td><td class="excel-number">${money0(s.ask)}</td>
         <td class="excel-number">${me.wks.toFixed(1)}</td><td class="excel-number">${fin(s.wks) ? s.wks.toFixed(1) : "—"}</td><td class="excel-number ${gap > 0.005 ? "is-positive" : gap < -0.005 ? "is-negative" : ""}">${signedPct(gap)}</td>
         <td class="excel-number">${chipStat(v)}</td></tr>`;
@@ -11201,7 +11198,7 @@ const AM_REFI = (() => {
     const label = { att: "Matures within 6 months", wat: "Within 12 months", ok: "More than 12 months", pre: "—" };
     X.fillFrozen("rfLandingCard", `<p class="am-lede">Choose a property to model its refinance, or pick one from the property menu above. Sorted by months to maturity.</p>`,
       `<thead><tr><th>Property</th><th>Lender</th><th>Loan</th><th>Rate</th><th>Maturity</th><th>Months Left</th><th>DSCR</th><th>Debt Yield</th><th>Est. Value</th><th>LTV</th><th>Model on File</th><th>Timing</th></tr></thead>
-       <tbody>${rows.map(({ k, v, cls }) => `<tr data-xp-pick="${esc(k)}" tabindex="0"><td class="excel-row-label">${esc(projects[k].name)}</td>${v.slice(0, 9).map(c => `<td class="excel-number">${esc(c)}</td>`).join("")}
+       <tbody>${rows.map(({ k, v, cls }) => `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(k)}">${esc(projects[k].name)}</a></td>${v.slice(0, 9).map(c => `<td class="excel-number">${esc(c)}</td>`).join("")}
          <td class="excel-number">${k === "thegallery" ? "AM Model 26-11 · Bridge v06" : "Sample"}</td><td class="excel-number"><span class="am-chip am-chip-${cls}">${label[cls]}</span></td></tr>`).join("")}</tbody>`,
       `The Gallery opens on its two refinance models (AM Model 26-11 and the Bridge Scenario v06). Other properties open on the dashboard's sample financials and debt, the same figures as Debt &amp; Maturities on the home page, until their models are loaded. The Gallery's DSCR is the lender's extension test.`);
     $("rfLandingCardTable").classList.add("xp-pick");
@@ -11950,6 +11947,8 @@ const AM_REFI = (() => {
 .fc-top .rf-groups { align-content: start; }
 .fc-top .rf-group, .fc-top .rf-groups, .fc-top .rf-side { min-width: 0; }
 .fc-span { grid-column: 1 / -1; }
+.fc-col { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.fc-groups { row-gap: 1.25rem; }
 .fc-rent-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.25rem; margin-bottom: 0.6rem; }
 .fc-rent-top .rf-input input { width: 5.2rem; }
 .fc-rent-top .rf-input select.am-sort { width: 8.4rem !important; }
@@ -12047,6 +12046,7 @@ const AM_REFI = (() => {
 @media (max-width: 900px) {
   #cashForecastContent { font-size: 0.85rem; }
   .fc-top .rf-groups { grid-template-columns: minmax(0, 1fr); }
+  .fc-col { gap: 1rem; }
   .fc-mini-wrap .excel-table { min-width: 620px !important; }
   .fc-rent-top .rf-field { grid-template-columns: minmax(0, 1fr) auto; }
   #fcSide .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -12056,6 +12056,13 @@ const AM_REFI = (() => {
   .fc-turn-strip { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { #cashForecastContent { animation: none; } }
+/* every lever box the same width, so the column of boxes reads as one clean edge */
+.fc-top .rf-groups .rf-field .rf-input input,
+.fc-top .rf-groups .rf-field .rf-input select.am-sort { width: 9rem !important; box-sizing: border-box; }
+.fc-top .fc-rent-top .rf-field .rf-input input,
+.fc-top .fc-rent-top .rf-field .rf-input select.am-sort { width: 7.5rem !important; }
+/* the property levers are always two stacks (one on phones), whatever the shared Re-Fi grid says */
+@media (min-width: 901px) { .fc-prop .rf-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 </style>
 <script>
@@ -12558,9 +12565,10 @@ const AM_FCU = (() => {
   function timeChart(host, o) {
     const w = X.W(host), n = o.labels.length, L = 64, Rt = 14, padX = 8;
     const panels = o.panels, gap = 26, top = 10, bottom = 26;
-    const totalH = panels.reduce((a, p) => a + p.h, 0) + gap * (panels.length - 1) + top + bottom;
+    const TITLE = 18;                                   // room above a panel for its title, clear of the top tick
+    const totalH = panels.reduce((a, p) => a + p.h + (p.title ? TITLE : 0), 0) + gap * (panels.length - 1) + top + bottom;
     const x = i => L + padX + (i / Math.max(1, n - 1)) * (w - L - Rt - padX * 2);
-    let g = "", y0 = top;
+    let g = "", y0 = top, plotTop = null;
     const ys = [];
     panels.forEach((p, pi) => {
       const vals = p.series.flatMap(s => s.values).concat(p.bars ? p.bars.values : []).filter(fin).concat(p.zero ? [0] : []);
@@ -12569,13 +12577,17 @@ const AM_FCU = (() => {
       if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
       const span = hi - lo, step = X.niceStep(span, p.h > 90 ? 4 : 2);
       lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
-      const y = v => y0 + (1 - (v - lo) / (hi - lo)) * p.h;
-      ys.push({ y, y0, h: p.h });
+      if (p.title) y0 += TITLE;
+      /* each panel keeps its own top: the scale must not follow y0 as later panels move it */
+      const py = y0, ph = p.h, ylo = lo, yhi = hi;
+      const y = v => py + (1 - (Math.max(ylo, Math.min(yhi, v)) - ylo) / (yhi - ylo)) * ph;
+      ys.push({ y, y0: py, h: ph });
+      if (plotTop === null) plotTop = py;
       for (let v = lo; v <= hi + step / 2; v += step) {
         g += `<line x1="${L}" x2="${w - Rt}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${Math.abs(v) < step / 2 && lo < 0 ? "rgba(51,62,78,0.35)" : C.grid}" stroke-width="1"/>`;
         g += `<text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${C.text}">${esc(p.fmt(v))}</text>`;
       }
-      if (p.title) g += `<text x="${L}" y="${(y0 - 2).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.text}">${esc(p.title)}</text>`;
+      if (p.title) g += `<text x="${L}" y="${(py - 9).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.text}">${esc(p.title)}</text>`;
       if (p.bars) {
         const bw = Math.max(3, Math.min(16, (w - L - Rt) / n * 0.55));
         p.bars.values.forEach((v, i) => {
@@ -12593,12 +12605,12 @@ const AM_FCU = (() => {
     /* markers: year boundaries and a what-if start */
     (o.marks || []).forEach(mk => {
       const xx = x(mk.i) - (w - L - Rt - padX * 2) / Math.max(1, n - 1) / 2;
-      g += `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${top}" y2="${totalH - bottom}" stroke="${mk.color || "rgba(51,62,78,0.22)"}" stroke-dasharray="3 3"/>`;
-      g += `<text x="${(xx + 4).toFixed(1)}" y="${top + 9}" font-size="10" fill="${C.text}">${esc(mk.label)}</text>`;
+      g += `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${plotTop}" y2="${totalH - bottom}" stroke="${mk.color || "rgba(51,62,78,0.22)"}" stroke-dasharray="3 3"/>`;
+      g += `<text x="${(xx + 4).toFixed(1)}" y="${plotTop + 11}" font-size="10" fill="${C.text}">${esc(mk.label)}</text>`;
     });
     const every = n > 18 ? 3 : n > 9 ? 2 : 1;
-    o.labels.forEach((lab, i) => { if (i % every === 0 || (i === n - 1 && (n - 1) % every >= every - 1)) g += `<text x="${x(i).toFixed(1)}" y="${totalH - 8}" text-anchor="middle" font-size="10.5" fill="${C.text}">${esc(lab)}</text>`; });
-    g += `<line class="fc-guide" x1="0" x2="0" y1="${top}" y2="${totalH - bottom}" stroke="rgba(51,62,78,0.45)" stroke-width="1" style="display:none"/>`;
+    o.labels.forEach((lab, i) => { if (i % every === 0) g += `<text x="${x(i).toFixed(1)}" y="${totalH - 8}" text-anchor="middle" font-size="10.5" fill="${C.text}">${esc(lab)}</text>`; });
+    g += `<line class="fc-guide" x1="0" x2="0" y1="${plotTop}" y2="${totalH - bottom}" stroke="rgba(51,62,78,0.45)" stroke-width="1" style="display:none"/>`;
     g += `<g class="fc-dots"></g>`;
     host.innerHTML = X.svgOpen(w, totalH, o.label || "Monthly chart. Hover or use the arrow keys to read any month.") + g + "</svg>";
     const svg = host.querySelector("svg"), guide = svg.querySelector(".fc-guide"), dots = svg.querySelector(".fc-dots");
@@ -12924,9 +12936,14 @@ const AM_FC_PAGE = (() => {
       : `<tr data-item="${esc(it.id)}"><td class="excel-row-label">${esc(it.name)}</td><td>${mL(it.mi)}</td><td class="excel-number">${X.money0(it.budget)}</td>
           <td class="am-pw-input${it.id in p.items ? " am-wi-on" : ""}"><span class="am-dollar">$</span><input type="number" step="50" min="0" value="${Math.round(it.amt)}" data-fc-item="${esc(it.id)}" aria-label="What-if amount for ${esc(it.name)} ${mL(it.mi)}"></td>
           <td class="excel-number" data-fcv="iv-${esc(it.id)}"></td><td>${it.kind === "capex" ? "Capital" : "Operating"}${it.recur ? ' <span class="am-tag">yearly</span>' : ""}</td><td></td></tr>`).join("");
-    const groups = LEVERS.map(([g, fs]) => `<div class="rf-group"><h5>${esc(g)}</h5>${fs.map(([key, label, f, step]) =>
+    const groupHtml = ([g, fs]) => `<div class="rf-group"><h5>${esc(g)}</h5>${fs.map(([key, label, f, step]) =>
       field("prop", key, label, f, step, valueOf(k, key), B[key], Array.isArray(step) ? step : null)).join("")}${g === "Leasing & Renewals" ? `
-      <div class="fc-toggle"><span class="rf-label">Renewal rent</span><span>${chip("data-fc-rencap", "0", "In-place + increase", !valueOf(k, "renCap"))}${chip("data-fc-rencap", "1", "Capped at asking", !!valueOf(k, "renCap"))}</span></div>` : ""}</div>`).join("");
+      <div class="fc-toggle"><span class="rf-label">Renewal rent</span><span>${chip("data-fc-rencap", "0", "In-place + increase", !valueOf(k, "renCap"))}${chip("data-fc-rencap", "1", "Capped at asking", !!valueOf(k, "renCap"))}</span></div>` : ""}</div>`;
+    /* two stacks that grow on their own, so a short group never leaves a hole beside a long one:
+       revenue and leasing on the left, expenses on the right */
+    const byName = n => LEVERS.find(([g]) => g === n);
+    const groups = `<div class="fc-col">${["Leasing & Renewals", "Unit Turns", "Other Income & Bad Debt", "Debt & Reserves"].map(n => groupHtml(byName(n))).join("")}</div>
+      <div class="fc-col">${["Operating Expenses, a Year", "Taxes & Insurance"].map(n => groupHtml(byName(n))).join("")}</div>`;
     $("fcTopCardBody").innerHTML = `<div class="rf-top fc-top fc-prop">
       <div class="rf-presets">
         <div class="am-filter"><span class="am-filter-label">Show</span>${AM_FC.WINDOWS.map(([, , l], i) => chip("data-fc-w", i, l, state.w === i)).join("")}</div>
@@ -13229,10 +13246,10 @@ const AM_FC_PAGE = (() => {
 
     const rows = P.map(({ k, c }) => ({ k, c, b: c.base.tot[w], s: c.scen.tot[w] })).sort((a, z) => (a.s.cf - a.b.cf) - (z.s.cf - z.b.cf) || a.s.cf - z.s.cf);
     const dc = (v, bv) => { const x = v - bv; return Math.abs(x) >= 0.5 ? `<span class="${x > 0 ? "am-pos" : "am-neg"}">${U.sk$(x)}</span>` : "—"; };
-    X.fillFrozen("fcLandingCard", `<p class="am-lede">Choose a property for its own levers and monthly detail, or pick one from the property menu above. Sorted by the change your what-ifs make, then by cash flow.</p>`,
+    X.fillFrozen("fcLandingCard", `<p class="am-lede">Click a property name for its own levers and monthly detail, or pick one from the property menu above. Sorted by the change your what-ifs make, then by cash flow.</p>`,
       `<thead><tr><th>Property</th><th>Book</th><th>Occupied Now</th><th>Occupied, ${mL(AM_FC.WINDOWS[w][1] - 1)}</th><th>NOI</th><th>NOI Δ</th><th>Cash Flow after Debt</th><th>Cash Flow Δ</th><th>Coverage</th><th>What-Ifs</th><th>Read</th></tr></thead>
        <tbody>${rows.map(({ k, c, b: bb, s: ss }) => { const n = AM_SCENARIO.count(k), st = ss.cf < 0 ? ["att", "Negative"] : ss.dscr < 1.25 ? ["wat", "Thin"] : ["ok", "Covering"];
-         return `<tr data-xp-pick="${esc(k)}" tabindex="0"><td class="excel-row-label">${esc(projects[k].name)}</td><td>${c.B.book === "stab" ? "Stabilized" : "Lease-up"}</td><td class="excel-number">${pct1(c.B.occ0 / c.B.Nrent)}</td><td class="excel-number">${pct1(ss.occEndPct)}</td>
+         return `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(k)}">${esc(projects[k].name)}</a></td><td>${c.B.book === "stab" ? "Stabilized" : "Lease-up"}</td><td class="excel-number">${pct1(c.B.occ0 / c.B.Nrent)}</td><td class="excel-number">${pct1(ss.occEndPct)}</td>
            <td class="excel-number">${U.k$(ss.noi)}</td><td class="excel-number">${dc(ss.noi, bb.noi)}</td><td class="excel-number">${U.k$(ss.cf)}</td><td class="excel-number">${dc(ss.cf, bb.cf)}</td><td class="excel-number">${x2(ss.dscr)}</td>
            <td class="excel-number">${n ? int0(n) : "—"}</td><td class="excel-number"><span class="am-chip am-chip-${st[0]}">${st[1]}</span></td></tr>`; }).join("")}
          <tr class="excel-total"><td class="excel-row-label">Portfolio</td><td></td><td class="excel-number">${pct1(P.reduce((a, { c }) => a + c.B.occ0, 0) / b.N)}</td><td></td><td class="excel-number">${U.k$(s.noi)}</td><td class="excel-number">${dc(s.noi, b.noi)}</td><td class="excel-number">${U.k$(s.cf)}</td><td class="excel-number">${dc(s.cf, b.cf)}</td><td class="excel-number">${x2(s.noi / s.ds)}</td><td class="excel-number">${edits.length ? int0(edits.reduce((a, k) => a + AM_SCENARIO.count(k), 0)) : "—"}</td><td></td></tr></tbody>`,

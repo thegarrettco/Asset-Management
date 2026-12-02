@@ -719,12 +719,15 @@ hr.home-divider {
       "leaseexp"
       "amnotes"
       "div1"
+      "cashout"
       "budget"
       "rrsummary"
       "rentroll"
       "div2"
       "workorders"
       "reputation"
+      "turnswork"
+      "turnlog"
       "techs"
       "reviews"
       "div3"
@@ -764,6 +767,9 @@ hr.home-divider {
   .main-grid.is-project #workOrdersCard               { grid-area: workorders; }
   .main-grid.is-project #reputationCard               { grid-area: reputation; }
   .main-grid.is-project #technicianCard               { grid-area: techs; }
+  .main-grid.is-project #cashOutlookCard              { grid-area: cashout; }
+  .main-grid.is-project #turnsWorkCard                { grid-area: turnswork; }
+  .main-grid.is-project #turnLogCard                  { grid-area: turnlog; }
   .main-grid.is-project #reviewsCard                  { grid-area: reviews; }
   .main-grid.is-project #dividerAfterOperations       { grid-area: div3; }
   .main-grid.is-project #propertyDetailsCard          { grid-area: details; }
@@ -1470,7 +1476,7 @@ hr.home-divider {
 }
 
 /* =========================================================
-   AM: Weekly Tracker, decisions and portfolio overview
+   AM: Weekly Tracker, pricing guidance and portfolio overview
    ========================================================= */
 :root {
   --am-att: #b03a2e;  --am-att-bg: #fbeceb;
@@ -1915,7 +1921,7 @@ hr.home-divider {
       <hr class="home-divider" id="homeDividerB" style="display:none;">
       <div class="financial-section excel-card span-two am-freeze-card" id="amDecisionsCard" style="display:none;">
         <div class="excel-card-header">
-          <h4 class="excel-card-title" style="margin:0;">Pricing Decisions</h4>
+          <h4 class="excel-card-title" style="margin:0;">Pricing Guidance</h4>
           <div class="excel-card-badge" id="amDecisionsBadge" style="display:none;"></div>
         </div>
         <div id="amDecisionsBody"><div class="am-card-slot-top" id="amDecisionsTop" hidden></div><div class="excel-table-wrap am-freeze-wrap" id="amDecisionsTableWrap"><table class="excel-table" id="amDecisionsTable"></table></div><div class="am-footnote" id="amDecisionsFoot" hidden></div></div>
@@ -1953,6 +1959,15 @@ hr.home-divider {
         <div class="excel-table-wrap am-freeze-wrap" id="coverServiceSummaryTableWrap">
           <table class="excel-table" id="coverServiceSummaryTable" aria-label="Service Work Order Summary"></table>
         </div>
+      </div>
+
+      <hr class="home-divider" id="homeDividerT" style="display:none;">
+      <div class="financial-section excel-card span-two am-freeze-card" id="coverTurnsCard" style="display:none;">
+        <div class="excel-card-header">
+          <h4 class="excel-card-title" style="margin:0;">Unit Turns &amp; Vacancy Loss</h4>
+          <div class="excel-card-badge" id="coverTurnsBadge" style="display:none;"></div>
+        </div>
+        <div id="coverTurnsBody"><div class="am-card-slot-top" id="coverTurnsTop" hidden></div><div class="excel-table-wrap am-freeze-wrap" id="coverTurnsTableWrap"><table class="excel-table" id="coverTurnsTable" aria-label="Unit Turns and Vacancy Loss"></table></div><div class="am-footnote" id="coverTurnsFoot" hidden></div></div>
       </div>
 
       <hr class="home-divider" id="homeDivider3" style="display:none;">
@@ -2078,7 +2093,7 @@ hr.home-divider {
         <div class="phs-full-row">
           <div class="financial-section excel-card am-freeze-card" id="pricingCard">
             <div class="excel-card-header">
-              <h4 class="excel-card-title" style="margin:0;">Pricing Decisions</h4>
+              <h4 class="excel-card-title" style="margin:0;">Pricing Guidance</h4>
               <div class="excel-card-badge" id="pricingBadge" style="display:none;"></div>
             </div>
             <div id="pricingWorkstation" class="am-card-body"><div class="am-card-slot-top" id="pricingTop" hidden></div><div class="excel-table-wrap am-freeze-wrap am-pw-wrap" id="pricingTableWrap"><table class="excel-table" id="pricingTable"></table></div><div class="am-footnote" id="pricingFoot" hidden></div></div>
@@ -2203,6 +2218,14 @@ hr.home-divider {
       ========================================================== -->
       <div id="financialsWrapperCard" class="financial-section span-two pu-wrapper" style="display:none;">
         <div class="pu-inner-stack">
+          <div class="financial-section excel-card" id="cashOutlookCard">
+            <div class="excel-card-header">
+              <h4 class="excel-card-title" style="margin:0;">Cash Flow Outlook</h4>
+              <div class="excel-card-badge" id="cashOutlookBadge" style="display:none;"></div>
+            </div>
+            <div id="cashOutlookBody"></div>
+          </div>
+
 
           <div class="financial-section excel-card am-freeze-card" id="budgetActualsCard">
             <div class="excel-card-header">
@@ -2268,6 +2291,26 @@ hr.home-divider {
                 <table class="liquid-performance-table" id="reputationTable"></table>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="phs-full-row">
+          <div class="financial-section excel-card" id="turnsWorkCard">
+            <div class="excel-card-header">
+              <h4 class="excel-card-title" style="margin:0;">Unit Turns: Move-Out to Move-In</h4>
+              <div class="excel-card-badge" id="turnsWorkBadge" style="display:none;"></div>
+            </div>
+            <div id="turnsWorkBody"></div>
+          </div>
+        </div>
+
+        <div class="phs-full-row">
+          <div class="financial-section excel-card am-freeze-card" id="turnLogCard">
+            <div class="excel-card-header">
+              <h4 class="excel-card-title" style="margin:0;">Turn Log &amp; Vacancy Loss by Unit</h4>
+              <div class="excel-card-badge" id="turnLogBadge" style="display:none;"></div>
+            </div>
+            <div id="turnLogBody"><div class="am-card-slot-top" id="turnLogTop" hidden></div><div class="excel-table-wrap am-freeze-wrap" id="turnLogTableWrap"><table class="excel-table" id="turnLogTable" aria-label="Turn Log"></table></div><div class="am-footnote" id="turnLogFoot" hidden></div></div>
           </div>
         </div>
 
@@ -2350,16 +2393,6 @@ hr.home-divider {
       <div class="excel-table-wrap am-freeze-wrap" id="assetDirectoryTableWrap">
         <table class="excel-table am-accordion" id="assetDirectoryTable" aria-label="Asset Assignment Directory"></table>
       </div>
-    </div>
-  </div>
-
-  <!-- Pricing email draft -->
-  <div class="am-dialog" id="amEmailDialog" role="dialog" aria-modal="true" aria-labelledby="amEmailTitle">
-    <div class="am-dialog-panel">
-      <div class="am-dialog-head"><h4 id="amEmailTitle">Email Draft</h4><button class="am-dialog-close" aria-label="Close" onclick="document.getElementById('amEmailDialog').classList.remove('open')">×</button></div>
-      <label>Subject<input class="am-email-subject" type="text"></label>
-      <label>Message<textarea class="am-email-body" rows="14"></textarea></label>
-      <div class="am-dialog-foot"><span class="am-email-meta"></span><div><button class="am-btn am-btn-ghost" data-copy>Copy</button><button class="am-btn" data-mail>Open in Mail</button></div></div>
     </div>
   </div>
 
@@ -3671,6 +3704,7 @@ const AM_SAMPLE = (() => {
 
   /* ---------- turn times (BubbleGum: days vacant, turnover, renewal rate) ---------- */
   function turnsOf(key) {
+    if (typeof AM_TURNS !== "undefined") { const s = AM_TURNS.retention(key); if (s) return s; }
     const m = model(key), r = rngFor(`am-sample:${key}:turns`);
     const lu = typeof AM_TRACKER !== "undefined" && AM_TRACKER[key]?.book === "lu";
     return {
@@ -4087,83 +4121,115 @@ const AM_TRACKER_PROVIDER = (() => {
 })();
 
 /* ============================================================
-   PRICING DECISIONS
-   Each unit type starts at the model's recommendation, pending.
-   People approve it, change the rate, or hold the current rent.
-   Saved in this browser per tracker week; shared saving arrives
-   with the AM Worker (PUT /am/<key>/decisions).
+   WHAT-IFS (guidance only: nothing here is a decision)
+   One shared scratchpad of what-if values: test rents and weeks free
+   by unit type, forecast levers, budget item amounts and portfolio
+   levers. Pricing Guidance, the Cash Flow Outlook card, Unit Turns and
+   the Cash Flow Forecast page all read and write it, so a test made in
+   one place shows its effect everywhere. Kept in this browser only;
+   nothing is sent, approved or published, and no rent changes.
    ============================================================ */
-const AM_DECISIONS = (() => {
-  const STORE_KEY = `am_pricing_decisions:${AMT.META.asOf}`;
-  let store = null;
+const AM_SCENARIO = (() => {
+  const KEY = "am_whatif_v1";
+  let store = null, version = 0;
   const load = () => {
     if (store) return store;
-    try { store = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch { store = {}; }
+    try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { store = {}; }
+    store.props = store.props || {}; store.port = store.port || {};
     return store;
   };
-  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} };
+  const save = () => { version++; try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
   const listeners = new Set();
-  const emit = key => listeners.forEach(fn => { try { fn(key); } catch {} });
-
-  function modelOf(row) {
-    const rec = row.newRent || row.rent;
-    return { rent: rec, wk: row.recConcWk ?? row.concWk ?? 0 };
+  const emit = k => listeners.forEach(fn => { try { fn(k); } catch (e) { console.error(e); } });
+  const blank = () => ({ rents: {}, wk: {}, lv: {}, items: {}, added: [] });
+  const empty = p => !Object.keys(p.rents).length && !Object.keys(p.wk).length && !Object.keys(p.lv).length && !Object.keys(p.items).length && !p.added.length;
+  /* a copy to read; edits go through edit() */
+  function prop(k) { load(); const p = store.props[k]; return p ? JSON.parse(JSON.stringify(Object.assign(blank(), p))) : blank(); }
+  function edit(k, fn) {
+    load();
+    const p = Object.assign(blank(), store.props[k] || {});
+    fn(p);
+    if (empty(p)) delete store.props[k]; else store.props[k] = p;
+    save(); emit(k);
   }
+  function port() { return Object.assign({}, load().port); }
+  function editPort(fn) {
+    load(); fn(store.port);
+    Object.keys(store.port).forEach(f => { if (!store.port[f]) delete store.port[f]; });
+    save(); emit("*");
+  }
+  function count(k) { const p = prop(k); return Object.keys(p.rents).length + Object.keys(p.wk).length + Object.keys(p.lv).length + Object.keys(p.items).length + p.added.length; }
+  function clear(k) { load(); delete store.props[k]; save(); emit(k); }
+  function clearPort() { load(); store.port = {}; save(); emit("*"); }
+  return { prop, edit, port, editPort, count, clear, clearPort, on: fn => listeners.add(fn),
+           keys: () => Object.keys(load().props), version: () => version };
+})();
+
+/* ============================================================
+   PRICING GUIDANCE
+   The model's recommendation for each unit type sits beside a test
+   rent and test weeks free. Tests start at today's asking rent; type
+   a number, or try the model's rates, to see the effect on revenue
+   and on the cash flow forecast. Tests are what-ifs, not decisions.
+   ============================================================ */
+const AM_WHATIF = (() => {
+  const modelOf = row => ({ rent: row.newRent || row.rent, wk: row.recConcWk ?? row.concWk ?? 0 });
   function get(key, row) {
-    const s = load()[key]?.[row.fp];
-    const m = modelOf(row);
-    return {
-      status: s?.status || "pending",                  // pending | approved | held
-      rent: s?.rent ?? m.rent,
-      wk: s?.wk ?? m.wk,
-      note: s?.note || "",
-      edited: !!s && (s.rent !== undefined && s.rent !== m.rent),
-      at: s?.at || null,
-      model: m
-    };
+    const p = AM_SCENARIO.prop(key), cur = { rent: row.rent, wk: row.concWk || 0 };
+    const rentTested = row.fp in p.rents, wkTested = row.fp in p.wk;
+    return { rent: rentTested ? p.rents[row.fp] : cur.rent, wk: wkTested ? p.wk[row.fp] : cur.wk,
+             tested: rentTested || wkTested, rentTested, wkTested, cur, model: modelOf(row) };
   }
   function set(key, fp, patch) {
-    load(); store[key] = store[key] || {};
-    store[key][fp] = Object.assign({}, store[key][fp], patch, { at: new Date().toISOString() });
-    save(); emit(key);
+    const T = AMT.get(key), row = T && T.rows.find(r => r.fp === fp); if (!row) return;
+    AM_SCENARIO.edit(key, p => {
+      if ("rent" in patch) { if (patch.rent === null || Math.round(patch.rent) === Math.round(row.rent || 0)) delete p.rents[fp]; else p.rents[fp] = Math.round(patch.rent); }
+      if ("wk" in patch) { if (patch.wk === null || patch.wk === (row.concWk || 0)) delete p.wk[fp]; else p.wk[fp] = patch.wk; }
+    });
   }
-  function reset(key) { load(); delete store[key]; save(); emit(key); }
-  function approveModel(key) {
+  function tryModel(key) {
     const T = AMT.get(key); if (!T) return;
-    T.rows.forEach(r => { const m = modelOf(r); set(key, r.fp, { status: "approved", rent: m.rent, wk: m.wk }); });
+    AM_SCENARIO.edit(key, p => T.rows.forEach(r => {
+      const m = modelOf(r);
+      if (r.rent && Math.round(m.rent) !== Math.round(r.rent)) p.rents[r.fp] = Math.round(m.rent); else delete p.rents[r.fp];
+      if (m.wk !== (r.concWk || 0)) p.wk[r.fp] = m.wk; else delete p.wk[r.fp];
+    }));
   }
+  function reset(key) { AM_SCENARIO.edit(key, p => { p.rents = {}; p.wk = {}; }); }
+  /* the ladder's hollow dot: your test rent where there is one, else the model's proposal */
+  function rentOf(key, row) { const g = get(key, row); return g.rentTested ? g.rent : g.model.rent; }
   function summary(key) {
     const T = AMT.get(key); if (!T) return null;
-    let pending = 0, approved = 0, held = 0, up = 0, down = 0, impact = 0;
+    let tested = 0, up = 0, down = 0, impact = 0, modelUp = 0, modelDown = 0, modelImpact = 0;
     T.rows.forEach(r => {
-      const d = get(key, r);
-      if (d.status === "approved") approved++; else if (d.status === "held") held++; else pending++;
-      const newRate = d.status === "held" ? r.rent : d.rent;
-      const delta = (newRate || 0) - (r.rent || 0);
+      const d = get(key, r), m = d.model;
+      if (d.tested) tested++;
+      const delta = (d.rent || 0) - (r.rent || 0);
       if (Math.round(delta) > 0) up++; else if (Math.round(delta) < 0) down++;
-      if (d.status === "approved") impact += delta * (r.units || 0);
+      impact += delta * (r.units || 0);
+      const md = (m.rent || 0) - (r.rent || 0);
+      if (Math.round(md) > 0) modelUp++; else if (Math.round(md) < 0) modelDown++;
+      modelImpact += md * (r.units || 0);
     });
-    return { n: T.rows.length, pending, approved, held, up, down, impact: Math.round(impact) };
+    return { n: T.rows.length, tested, up, down, impact: Math.round(impact), modelUp, modelDown, modelImpact: Math.round(modelImpact) };
   }
-  function rowsForExport(keys, onlyDecided = false) {
+  function rowsForExport(keys) {
     const out = [];
     keys.forEach(key => {
       const T = AMT.get(key); if (!T) return;
       T.rows.forEach(r => {
         const d = get(key, r);
-        if (onlyDecided && d.status === "pending") return;
-        const newRate = d.status === "held" ? r.rent : d.rent;
-        out.push({ key, property: projects[key]?.name || T.name, regional: T.rmFull || T.rm || "", fp: r.fp, tier: r.tier, sqft: r.sqft, units: r.units,
-                   current: r.rent, change: (newRate || 0) - (r.rent || 0), newRate, wk: d.wk, model: r.action, status: d.status,
-                   why: r.reason || "", note: d.note });
+        out.push({ property: projects[key]?.name || T.name, regional: T.rmFull || T.rm || "", fp: r.fp, tier: r.tier, sqft: r.sqft, units: r.units,
+                   current: r.rent, wkNow: r.concWk || 0, model: r.action, modelRent: d.model.rent, modelWk: d.model.wk, why: r.reason || "",
+                   testRent: d.rentTested ? d.rent : "", testWk: d.wkTested ? d.wk : "" });
       });
     });
     return out;
   }
   function toCSV(rows) {
-    const head = ["Property", "Regional", "Unit Type", "Tier", "Sqft", "Units", "Current Rent", "Change", "New Rent", "Weeks Free", "Model Action", "Decision", "Why", "Note"];
+    const head = ["Property", "Regional", "Unit Type", "Tier", "Sqft", "Units", "Current Rent", "Weeks Free Now", "Model Says", "Model Rent", "Model Weeks Free", "Why", "What-If Rent", "What-If Weeks Free"];
     const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    return [head.join(",")].concat(rows.map(r => [r.property, r.regional, r.fp, r.tier, r.sqft, r.units, r.current, r.change, r.newRate, r.wk, r.model, r.status, r.why, r.note].map(q).join(","))).join("\n");
+    return [head.join(",")].concat(rows.map(r => [r.property, r.regional, r.fp, r.tier, r.sqft, r.units, r.current, r.wkNow, r.model, r.modelRent, r.modelWk, r.why, r.testRent, r.testWk].map(q).join(","))).join("\n");
   }
   function download(name, text) {
     const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
@@ -4172,24 +4238,7 @@ const AM_DECISIONS = (() => {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  /* Email body in the tracker's format:
-     unit type · sqft · old rent · change · new rent · the why — grouped by property */
-  function emailBody(rows) {
-    const byProp = {};
-    rows.forEach(r => { (byProp[r.property] = byProp[r.property] || []).push(r); });
-    const lines = [`Rate changes for the week ending ${AMT.mdyOf(AMT.META.asOf)}`, ""];
-    if (!rows.length) lines.push("No decisions yet. Approve or hold unit types in the portal first.");
-    Object.entries(byProp).forEach(([p, list]) => {
-      lines.push(p.toUpperCase());
-      list.forEach(r => {
-        const ch = r.change === 0 ? "hold" : `${r.change > 0 ? "+" : "−"}$${Math.abs(Math.round(r.change))}`;
-        lines.push(`  ${r.fp} · ${Math.round(r.sqft)} sf · $${Math.round(r.current)} · ${ch} · $${Math.round(r.newRate)}${r.wk ? ` · ${r.wk} wk free` : ""} · ${r.note || r.why}`);
-      });
-      lines.push("");
-    });
-    return lines.join("\n");
-  }
-  return { get, set, reset, approveModel, summary, rowsForExport, toCSV, download, emailBody, on: fn => listeners.add(fn), modelOf };
+  return { get, set, reset, tryModel, rentOf, summary, rowsForExport, toCSV, download, modelOf, on: fn => AM_SCENARIO.on(fn) };
 })();
 
 /* ============================================================
@@ -4272,7 +4321,7 @@ const AM_CHARTS = (() => {
     return { svg, n, start: s, x, y, L, Rt, W };
   }
 
-  /* Price ladder: current rent vs size, stem to the decided (or proposed) rate.
+  /* Price ladder: current rent vs size, stem to the what-if (or the model's proposed) rate.
      view = { x0, x1, y0, y1 } shows one section of the ladder in more depth:
      finer gridlines, each tier's rent curve, dots sized by homes, and a
      fuller label on every plan. Without a view the ladder draws as before. */
@@ -4280,7 +4329,7 @@ const AM_CHARTS = (() => {
     const all = T.rows.filter(r => r.sqft && r.rent);
     const rows = focus && focus.size ? all.filter(r => focus.has(r.tier)) : all;
     if (!rows.length) return null;
-    const dec = r => { const d = AM_DECISIONS.get(key, r); return d.status === "held" ? r.rent : d.rent; };
+    const dec = r => AM_WHATIF.rentOf(key, r);
     const sq = rows.map(r => r.sqft), rents = rows.flatMap(r => [r.rent, dec(r)]);
     return { x0: Math.min(...sq) * 0.95, x1: Math.max(...sq) * 1.03, y0: Math.min(...rents) * 0.96, y1: Math.max(...rents) * 1.03 };
   }
@@ -4291,7 +4340,7 @@ const AM_CHARTS = (() => {
     const tiersAll = [...new Set(all.map(r => r.tier))];
     const rows = focus && focus.size ? all.filter(r => focus.has(r.tier)) : all;
     const W = Math.max(320, Math.round(width)), L = 58, Rt = 18, Tp = 16, B = 40;
-    const dec = r => { const d = AM_DECISIONS.get(key, r); return d.status === "held" ? r.rent : d.rent; };
+    const dec = r => AM_WHATIF.rentOf(key, r);
     const zoomed = !!view;
     const { x0, x1, y0, y1 } = view || ladderDomain(T, key, focus);
     const x = v => L + ((v - x0) / (x1 - x0)) * (W - L - Rt), y = v => Tp + (1 - (v - y0) / (y1 - y0)) * (H - Tp - B);
@@ -4362,7 +4411,7 @@ const AM_CHARTS = (() => {
         return `<button type="button" class="am-tierchip${on ? " on" : ""}" data-tier="${AMT.esc(t)}" aria-pressed="${on && filtered}" title="${filtered && on ? "Remove" : "Focus on"} ${AMT.esc(AMT.tierLabel(t))}"><span class="am-dot" style="background:${tierColor[t] || C.occ}"></span>${AMT.esc(AMT.tierLabel(t))}</button>`;
       }).join("")
       + (filtered ? `<button type="button" class="am-tierall" data-tier="__all">Show all</button>` : "")
-      + `<span class="am-legend-item am-legend-static"><span class="am-dot am-dot-hollow"></span>New rate</span>`
+      + `<span class="am-legend-item am-legend-static"><span class="am-dot am-dot-hollow"></span>Model or what-if rate</span>`
       + (zoomed ? `<span class="am-legend-item"><span class="am-line am-line-dot" style="color:${C.text}"></span>Tier curve</span>` : "");
     const zoom = `<div class="am-range am-ladder-zoom" role="group" aria-label="Zoom the ladder">
         <button type="button" class="am-btn-seg" data-ladder-zoom="out" aria-label="Zoom out" title="Zoom out"${zoomed ? "" : " disabled"}>−</button>
@@ -4592,38 +4641,44 @@ const AM_TRACKER_UI = (() => {
     badge("amStatusBadge", AMT.BADGE);
   }
 
-  /* ---------- pricing workstation ---------- */
+  /* ---------- pricing guidance (what-ifs, no decisions) ---------- */
   const open = new Set();
   function actionChip(a) {
     const map = { RAISE: ["up", "▲ Raise"], CUT: ["down", "▼ Cut"], HOLD: ["hold", "Hold"] };
     const [cls, txt] = map[a] || ["diag", a ? a.replace(/_/g, " ").toLowerCase().replace(/^./, c => c.toUpperCase()) : "—"];
     return `<span class="am-act am-act-${cls}">${esc(txt)}</span>`;
   }
+  function forecastLine(key) {
+    if (typeof AM_FC === "undefined" || !AM_SCENARIO.count(key)) return "";
+    try {
+      const c = AM_FC.compare(key), d = c.scen.tot[0].cf - c.base.tot[0].cf, dn = c.scen.tot[0].noi - c.base.tot[0].noi;
+      return ` · <span class="am-wi-fc" title="All what-ifs on this property, run through the cash flow forecast with the leasing response">next 12 months: NOI ${signedMoney(dn)}, cash flow ${signedMoney(d)}</span>`;
+    } catch (e) { console.error(e); return ""; }
+  }
   function pricing(key) {
     const T = get(key), host = $("pricingWorkstation"); if (!host) return;
     if (!T || !T.rows.length) { fillCard("pricing", `<div class="excel-table-wrap"><table class="excel-table"><tbody><tr><td class="am-empty">No pricing data for this property.</td></tr></tbody></table></div>`); return; }
-    const S = AM_DECISIONS.summary(key);
+    const S = AM_WHATIF.summary(key);
     const rowsHtml = [];
     const tiers = [...new Set(T.rows.map(r => r.tier))];
     tiers.forEach(tier => {
-      rowsHtml.push(`<tr class="excel-section-header"><td class="excel-row-label">${esc(AMT.tierLabel(tier))}</td><td colspan="18"></td></tr>`);
+      rowsHtml.push(`<tr class="excel-section-header"><td class="excel-row-label">${esc(AMT.tierLabel(tier))}</td><td colspan="20"></td></tr>`);
       T.rows.filter(r => r.tier === tier).forEach(r => {
-        const d = AM_DECISIONS.get(key, r), isOpen = open.has(r.fp);
-        const newRate = d.status === "held" ? r.rent : d.rent, ch = (newRate || 0) - (r.rent || 0);
-        /* Decision columns first, evidence after, the model's one-line why last */
-        rowsHtml.push(`<tr class="am-pw-row am-st-${d.status}" data-fp="${esc(r.fp)}">
+        const d = AM_WHATIF.get(key, r), isOpen = open.has(r.fp);
+        const ch = (d.rent || 0) - (r.rent || 0), mch = (d.model.rent || 0) - (r.rent || 0);
+        rowsHtml.push(`<tr class="am-pw-row${d.tested ? " am-wi-tested" : ""}" data-fp="${esc(r.fp)}">
           <td class="excel-row-label"><button type="button" class="am-fp-toggle" data-act="toggle" aria-expanded="${isOpen}" title="${isOpen ? "Hide" : "Show"} the reasoning and units">${esc(r.fp)}</button>${r.small ? ' <span class="am-tag">small</span>' : ""}</td>
           <td class="excel-number">${int0(r.units)}</td>
           <td class="excel-number">${money0(r.rent)}</td>
           <td class="excel-number">${pct1(r.expPct)}</td>
           <td class="excel-number">${signedInt(r.net4)}</td>
           <td>${actionChip(r.action)}</td>
-          <td class="am-pw-input am-pw-key"><span class="am-dollar">$</span><input type="number" step="5" min="0" data-act="rent" value="${Math.round(newRate || 0)}" ${d.status === "held" ? "disabled" : ""} aria-label="New rate for ${esc(r.fp)}"></td>
+          <td class="excel-number">${money0(d.model.rent)}${Math.round(mch) ? ` <span class="am-wi-sub ${mch > 0 ? "am-pos" : "am-neg"}">${signedMoney(mch)}</span>` : ""}</td>
+          <td class="am-pw-input am-pw-key${d.rentTested ? " am-wi-on" : ""}"><span class="am-dollar">$</span><input type="number" step="5" min="0" data-act="rent" value="${Math.round(d.rent || 0)}" aria-label="What-if rent for ${esc(r.fp)}"></td>
           <td class="excel-number am-pw-key ${ch > 0 ? "am-pos" : ch < 0 ? "am-neg" : ""}">${Math.round(ch) === 0 ? "—" : signedMoney(ch)}</td>
-          <td class="am-pw-input am-pw-wk am-pw-key"><input type="number" step="1" min="0" max="16" data-act="wk" value="${d.wk || 0}" aria-label="Weeks free for ${esc(r.fp)}"><span>wk</span></td>
-          <td class="am-pw-decide am-pw-key" data-sort="${{ pending: 0, approved: 1, held: 2 }[d.status] ?? 3}">
-            <button class="am-btn-seg ${d.status === "approved" ? "on" : ""}" data-act="approve">Approve</button><button class="am-btn-seg ${d.status === "held" ? "on" : ""}" data-act="hold">Hold</button><button class="am-btn-seg ${d.status === "pending" ? "on" : ""}" data-act="pending" title="Back to pending">Pending</button>
-          </td>
+          <td class="excel-number">${int0(r.concWk || 0)} wk</td>
+          <td class="am-pw-input am-pw-wk am-pw-key${d.wkTested ? " am-wi-on" : ""}"><input type="number" step="1" min="0" max="16" data-act="wk" value="${d.wk || 0}" aria-label="What-if weeks free for ${esc(r.fp)}"><span>wk</span></td>
+          <td class="excel-number am-pw-key ${ch > 0 ? "am-pos" : ch < 0 ? "am-neg" : ""}" title="Change × every unit of this type, a month, at full occupancy">${Math.round(ch * (r.units || 0)) === 0 ? "—" : signedMoney(ch * (r.units || 0))}</td>
           <td class="excel-number">${int0(r.sqft)}</td>
           <td class="excel-number">$${(r.psf || 0).toFixed(2)}</td>
           <td class="excel-number ${r.dcurve > 0.02 ? "am-neg" : r.dcurve < -0.02 ? "am-pos" : ""}">${r.dcurve === null ? "—" : `${(r.dcurve * 100).toFixed(1)}%`}</td>
@@ -4637,33 +4692,34 @@ const AM_TRACKER_UI = (() => {
         if (isOpen) {
           const reasons = (r.reasons || []).map(x => `<li class="${x[2] ? "on" : ""}"><strong>${esc(x[0])}:</strong> ${esc(x[1])}</li>`).join("");
           const units = r.drill.map(u => `<tr><td>${esc(u[0])}</td><td>${esc((u[2] || "").trim())}</td><td class="excel-number">${money0(u[4])}</td><td class="excel-number">${u[5] ? money0(u[5]) : "—"}</td><td class="excel-number">${u[6] ? money0(u[6]) : "—"}</td><td>${esc(u[7] || "—")}</td></tr>`).join("");
-          rowsHtml.push(`<tr class="am-pw-detail"><td colspan="19"><div class="am-pw-detail-grid">
+          rowsHtml.push(`<tr class="am-pw-detail"><td colspan="21"><div class="am-pw-detail-grid">
             <div><h5>Why the model says ${esc((r.action || "").toLowerCase())}</h5><ul class="am-reasons">${reasons}</ul>
               ${r.notes ? `<p class="am-notes">${esc(r.notes)}</p>` : ""}
-              <p class="am-notes"><strong>Concession:</strong> ${esc(r.concLabel || "none on file")} · verdict ${esc((r.concVerdict || "—").toLowerCase())}${r.concWhy ? ` (${esc(r.concWhy)})` : ""}${r.concRisk ? ` · ${money0(r.concRisk)}/mo at risk on exposed units` : ""}</p>
-              <label class="am-note-label">Decision note<textarea data-act="note" rows="2" placeholder="Why you approved, changed or held this rate">${esc(d.note)}</textarea></label></div>
+              <p class="am-notes"><strong>Concession:</strong> ${esc(r.concLabel || "none on file")} · model reads it as ${esc((r.concVerdict || "—").toLowerCase())}${r.concWhy ? ` (${esc(r.concWhy)})` : ""}${r.concRisk ? ` · ${money0(r.concRisk)}/mo at risk on exposed units` : ""}</p>
+              <div class="am-wi-rowbtns"><button type="button" class="am-btn am-btn-ghost" data-act="model">Test the Model's Rate</button>${d.tested ? '<button type="button" class="am-btn am-btn-ghost" data-act="clear">Clear This What-If</button>' : ""}</div></div>
             <div><h5>${int0(r.drill.length)} units</h5><div class="am-mini-scroll"><table class="am-mini"><thead><tr><th>Unit</th><th>Status</th><th>Market</th><th>In-Place</th><th>Effective</th><th>Lease End</th></tr></thead><tbody>${units}</tbody></table></div></div>
           </div></td></tr>`);
         }
       });
     });
     fillCard("pricing", `
+      <div class="am-wi-banner"><strong>Guidance only.</strong> Nothing here changes a rent. Type a test rent or weeks free to see what it does; tests stay in this browser and flow into the Cash Flow Outlook and the Cash Flow Forecast.</div>
       <div class="am-pw-toolbar">
-        <div class="am-pw-summary"><strong>${S.approved + S.held} of ${S.n}</strong> decided · ${S.pending} pending · ${S.up} up, ${S.down} down ·
-          <span title="Approved changes × every unit of that type, at full occupancy">${signedMoney(S.impact)}/mo approved</span></div>
+        <div class="am-pw-summary">Model: <strong>${S.modelUp} up, ${S.modelDown} down</strong> of ${S.n} · <span title="The model's changes × every unit of that type, at full occupancy">${signedMoney(S.modelImpact)}/mo if followed</span>
+          · Your what-ifs: <strong>${S.tested}</strong>${S.tested ? ` · <span title="Your test rents × every unit of that type, at full occupancy">${signedMoney(S.impact)}/mo at full occupancy</span>` : ""}${forecastLine(key)}</div>
         <div class="am-pw-actions">
-          <button class="am-btn" data-bulk="approve">Approve All Model Rates</button>
-          <button class="am-btn am-btn-ghost" data-bulk="reset">Reset</button>
-          <button class="am-btn am-btn-ghost" data-bulk="csv">Export CSV</button>
-          <button class="am-btn am-btn-ghost" data-bulk="email">Email ${esc(T.rm || "Regional")}</button>
+          <button class="am-btn am-btn-ghost" data-bulk="model">Test All Model Rates</button>
+          <button class="am-btn am-btn-ghost" data-bulk="reset"${S.tested ? "" : " disabled"}>Clear What-Ifs</button>
+          <button class="am-btn" data-bulk="forecast">Open in Cash Flow Forecast</button>
+          <button class="am-btn am-btn-ghost" data-bulk="csv">Export Guidance</button>
         </div>
       </div>
       <div class="excel-table-wrap am-pw-wrap"><table class="excel-table am-pw-table">
-        <thead><tr><th>Unit Type</th><th>Units</th><th>Current</th><th>Exp %</th><th>Net Leases 4 Wk</th><th>Model</th>
-          <th class="am-pw-key">New Rate</th><th class="am-pw-key">Change</th><th class="am-pw-key">Wks Free</th><th class="am-pw-key">Decision</th>
+        <thead><tr><th>Unit Type</th><th>Units</th><th>Current</th><th>Exp %</th><th>Net Leases 4 Wk</th><th>Model Says</th><th>Model Rate</th>
+          <th class="am-pw-key">What-If Rent</th><th class="am-pw-key">Δ Rent</th><th>Wks Free Now</th><th class="am-pw-key">What-If Wks</th><th class="am-pw-key">Revenue Δ /Mo</th>
           <th>Sqft</th><th>$/SF</th><th>vs Curve</th><th>Exposed</th><th>Net Leases Wk</th><th>Net Apps Wk</th><th>Net Apps 4 Wk</th><th>Rate Δ 4 Wk</th><th>Why</th></tr></thead>
         <tbody>${rowsHtml.join("")}</tbody></table></div>
-      <div class="am-footnote"><p>Click a unit type to see the model's reasoning and its units. Decisions save in this browser for the week ending ${AMT.mdyOf(AMT.META.asOf)}. Shared saving arrives with the AM Worker. Current rent is the average base market rent of each plan's available units; vs Curve compares it with the fitted rent-per-size curve for its tier.</p></div>`);
+      <div class="am-footnote"><p>Click a unit type to see the model's reasoning and its units. What-if rents start at today's asking rent; yellow cells are your tests. Revenue Δ is the test change times every unit of that type at full occupancy; the forecast figure above runs every what-if on this property through the cash flow model, where a lower rent also leases faster and only reaches residents as their leases turn over. Current rent is the average base market rent of each plan's available units; vs Curve compares it with the fitted rent-per-size curve for its tier.</p></div>`);
     const wrap = host.querySelector(".am-pw-wrap");
     if (wrap) host.style.setProperty("--am-pw-w", `${Math.max(320, wrap.clientWidth - 2)}px`);
     badge("pricingBadge", AMT.BADGE);
@@ -4676,35 +4732,34 @@ const AM_TRACKER_UI = (() => {
       const bulk = e.target.closest("[data-bulk]");
       if (bulk) {
         const k = bulk.dataset.bulk;
-        if (k === "approve") AM_DECISIONS.approveModel(key);
-        if (k === "reset" && confirm("Reset every unit type on this property to the model's recommendation, pending?")) AM_DECISIONS.reset(key);
-        if (k === "csv") AM_DECISIONS.download(`${key}-pricing-decisions-${AMT.META.asOf}.csv`, AM_DECISIONS.toCSV(AM_DECISIONS.rowsForExport([key])));
-        if (k === "email") emailDraft([key], T.rmFull || T.rm);
+        if (k === "model") AM_WHATIF.tryModel(key);
+        if (k === "reset") AM_WHATIF.reset(key);
+        if (k === "csv") AM_WHATIF.download(`${key}-pricing-guidance-${AMT.META.asOf}.csv`, AM_WHATIF.toCSV(AM_WHATIF.rowsForExport([key])));
+        if (k === "forecast" && typeof AM_FC_PAGE !== "undefined") AM_FC_PAGE.openFor(key);
         return;
       }
       const btn = e.target.closest("[data-act]"); if (!btn) return;
-      const tr = btn.closest("tr[data-fp]"); const fp = tr?.dataset.fp; if (!fp) return;
+      const tr = btn.closest("tr[data-fp]") || btn.closest("tr.am-pw-detail")?.previousElementSibling;
+      const fp = tr?.dataset.fp; if (!fp) return;
       const row = T.rows.find(r => r.fp === fp);
       const act = btn.dataset.act;
       if (act === "toggle") { open.has(fp) ? open.delete(fp) : open.add(fp); pricing(key); return; }
-      if (act === "approve") AM_DECISIONS.set(key, fp, { status: "approved", rent: AM_DECISIONS.get(key, row).rent });
-      if (act === "hold") AM_DECISIONS.set(key, fp, { status: "held" });
-      if (act === "pending") AM_DECISIONS.set(key, fp, { status: "pending" });
+      if (act === "model") { const m = AM_WHATIF.modelOf(row); AM_WHATIF.set(key, fp, { rent: m.rent, wk: m.wk }); }
+      if (act === "clear") AM_WHATIF.set(key, fp, { rent: null, wk: null });
     });
     host.addEventListener("change", e => {
-      const key = host.dataset.key, inp = e.target, tr = inp.closest("tr[data-fp]") || inp.closest("tr.am-pw-detail")?.previousElementSibling;
+      const key = host.dataset.key, inp = e.target, tr = inp.closest("tr[data-fp]");
       const fp = tr?.dataset.fp; if (!fp) return;
-      if (inp.dataset.act === "rent") AM_DECISIONS.set(key, fp, { rent: Math.max(0, Math.round(Number(inp.value) || 0)), status: "pending" });
-      if (inp.dataset.act === "wk") AM_DECISIONS.set(key, fp, { wk: Math.max(0, Math.min(16, Math.round(Number(inp.value) || 0))) });
-      if (inp.dataset.act === "note") AM_DECISIONS.set(key, fp, { note: inp.value.trim() });
+      if (inp.dataset.act === "rent") AM_WHATIF.set(key, fp, { rent: Math.max(0, Math.round(Number(inp.value) || 0)) });
+      if (inp.dataset.act === "wk") AM_WHATIF.set(key, fp, { wk: Math.max(0, Math.min(16, Math.round(Number(inp.value) || 0))) });
     });
-    AM_DECISIONS.on(k => { if (host.dataset.key === k) pricing(k); if (typeof AM_COVER_UI !== "undefined") AM_COVER_UI.refreshDecisions(); });
+    AM_WHATIF.on(k => { if (host.dataset.key === k || k === "*") pricing(host.dataset.key); if (typeof AM_COVER_UI !== "undefined") AM_COVER_UI.refreshDecisions(); });
   }
   /* The ladder grows to fill its card when the card beside it is taller,
      so the pair ends level with no empty space under the chart. */
   const ladderZoom = new Map();                        // property key → { view, stack } while zoomed in
   function ladderSnapshot(T, key, focus, v) {
-    const dec = r => { const d = AM_DECISIONS.get(key, r); return d.status === "held" ? r.rent : d.rent; };
+    const dec = r => AM_WHATIF.rentOf(key, r);
     const rows = T.rows.filter(r => r.sqft && r.rent && (!focus || !focus.size || focus.has(r.tier)))
       .filter(r => r.sqft >= v.x0 && r.sqft <= v.x1 && r.rent >= v.y0 && r.rent <= v.y1);
     if (!rows.length) return `<p class="am-empty am-ladder-snap-empty">No floor plans sit in this section. Zoom out, or Reset to see the full ladder.</p>`;
@@ -4720,7 +4775,7 @@ const AM_TRACKER_UI = (() => {
       <div><span>Plans in view</span><strong>${rows.length}</strong><em>${AMT.int0(U)} homes · ${AMT.esc(tiers)}</em></div>
       <div><span>Rent range</span><strong>${lo === hi ? AMT.money0(lo) : `${AMT.money0(lo)}–${AMT.money0(hi)}`}</strong><em>${sfLo === sfHi ? `${AMT.int0(sfLo)} sf` : `${AMT.int0(sfLo)}–${AMT.int0(sfHi)} sf`}</em></div>
       <div><span>Rent per SF</span><strong>$${psf.toFixed(2)}</strong><em>${dcv === null ? "no tier curve" : `${dcv >= 0 ? "+" : "−"}${Math.abs(dcv * 100).toFixed(1)}% vs tier curve`}</em></div>
-      <div><span>Proposed change</span><strong>${AMT.signedMoney(chg)}</strong><em>${AMT.int0(exp)} of ${AMT.int0(U)} exposed</em></div>
+      <div><span>Model or what-if change</span><strong>${AMT.signedMoney(chg)}</strong><em>${AMT.int0(exp)} of ${AMT.int0(U)} exposed</em></div>
     </div>`;
   }
   function renderLadder(key) {
@@ -4728,7 +4783,7 @@ const AM_TRACKER_UI = (() => {
     const width = el.clientWidth || 560;
     const focus = ladderFocus.get(key) || null;
     const z = ladderZoom.get(key), view = z ? z.view : null;
-    const foot = `<div class="am-footnote"><p>Dots are today's rent. A hollow dot on a dashed stem is the decided rate, or the model's proposal while pending. Click a bedroom count to focus the ladder on it; click another to compare. Drag across the ladder, or use + and −, to zoom into a section; Reset returns to the full ladder.${view ? " Zoomed in, dots are sized by homes, each plan shows its rent per square foot and where it sits against its tier's curve (dotted), and the figures above cover the plans in view." : ""}</p></div>`;
+    const foot = `<div class="am-footnote"><p>Dots are today's rent. A hollow dot on a dashed stem is your what-if rent where you have typed one in Pricing Guidance, otherwise the model's proposal; neither changes a rent. Click a bedroom count to focus the ladder on it; click another to compare. Drag across the ladder, or use + and −, to zoom into a section; Reset returns to the full ladder.${view ? " Zoomed in, dots are sized by homes, each plan shows its rent per square foot and where it sits against its tier's curve (dotted), and the figures above cover the plans in view." : ""}</p></div>`;
     const hadFocus = el.contains(document.activeElement);
     const draw = H => { el.innerHTML = AM_CHARTS.ladder(T, key, H, width, focus, view) + (view ? ladderSnapshot(T, key, focus, view) : "") + foot; };
     draw(300);
@@ -4881,7 +4936,7 @@ const AM_TRACKER_UI = (() => {
     let y0, y1;
     if (b.flat) {
       const T = get(__ladderKey), f = ladderFocus.get(__ladderKey) || null;
-      const dec = r => { const q = AM_DECISIONS.get(__ladderKey, r); return q.status === "held" ? r.rent : q.rent; };
+      const dec = r => AM_WHATIF.rentOf(__ladderKey, r);
       const inX = T.rows.filter(r => r.sqft && r.rent && r.sqft >= x0 && r.sqft <= x1 && (!f || f.has(r.tier))).flatMap(r => [r.rent, dec(r), r.curve].filter(Boolean));
       if (inX.length) { y0 = Math.min(...inX) * 0.97; y1 = Math.max(...inX) * 1.03; } else { y0 = +d.y0; y1 = +d.y1; }
     } else { y0 = vy(Math.max(b.y, b.cy)); y1 = vy(Math.min(b.y, b.cy)); }
@@ -5020,32 +5075,8 @@ const AM_TRACKER_UI = (() => {
   return { render, pricing };
 })();
 
-/* Draft emails to a regional: copy or open in the mail app */
-function emailDraft(keys, regional) {
-  const rows = AM_DECISIONS.rowsForExport(keys, true);              // decided rows only: approved or held
-  const body = AM_DECISIONS.emailBody(rows);
-  const subject = `Rate changes · week ending ${AMT.mdyOf(AMT.META.asOf)}${regional ? ` · ${regional}` : ""}`;
-  const dlg = document.getElementById("amEmailDialog");
-  if (!dlg) return;
-  dlg.querySelector(".am-email-subject").value = subject;
-  dlg.querySelector(".am-email-body").value = body;
-  const pending = AM_DECISIONS.rowsForExport(keys).filter(r => r.status === "pending").length;
-  dlg.querySelector(".am-email-meta").textContent = `${rows.length} decided unit type${rows.length === 1 ? "" : "s"}${pending ? ` · ${pending} still pending and left out` : ""}`;
-  dlg.querySelector("[data-mail]").onclick = () => {
-    const url = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    if (url.length > 1900) alert("This email is long for a mail link. Copy it instead, then paste it into a new message.");
-    else window.location.href = url;
-  };
-  dlg.querySelector("[data-copy]").onclick = async () => {
-    try { await navigator.clipboard.writeText(`${subject}\n\n${body}`); dlg.querySelector("[data-copy]").textContent = "Copied"; }
-    catch { dlg.querySelector(".am-email-body").select(); }
-    setTimeout(() => { const b = dlg.querySelector("[data-copy]"); if (b) b.textContent = "Copy"; }, 1600);
-  };
-  dlg.classList.add("open");
-}
-
 /* ============================================================
-   COVER: portfolio overview, filters, status board, decisions
+   COVER: portfolio overview, filters, status board, pricing guidance
    ============================================================ */
 const AM_COVER_UI = (() => {
   const { get, money0, signedMoney, pct1, pts, int0, signedInt, esc, STATUS, BOOK } = AMT;
@@ -5180,7 +5211,7 @@ const AM_COVER_UI = (() => {
   function board() {
     const el = $("amBoardBody"); if (!el) return;
     const rows = sorted(filteredKeys()).map(k => {
-      const T = get(k), st = STATUS[T.status], d = AMT.deltas(T, "leased"), w = AMT.week(T), S = AM_DECISIONS.summary(k);
+      const T = get(k), st = STATUS[T.status], d = AMT.deltas(T, "leased"), w = AMT.week(T), S = AM_WHATIF.summary(k);
       const behind = T.bud?.behind?.length ? T.bud.behind[T.bud.behind.length - 1] : null;
       return `<tr>
         <td class="excel-row-label"><a class="excel-link" data-goto="${k}">${esc(projects[k]?.name || T.name)}</a></td>
@@ -5195,10 +5226,10 @@ const AM_COVER_UI = (() => {
         <td class="excel-number">${int0(w.newLeases + w.renewals)}</td>
         <td class="excel-number">${signedInt(w.net)}</td>
         <td class="excel-number ${T.dq.pct >= 0.05 ? "am-neg" : ""}">${T.dq.live ? pct1(T.dq.pct) : "n/a"}</td>
-        <td class="excel-number">${S.pending ? `<span class="am-pending">${S.pending} pending</span>` : `<span class="am-done">Done</span>`}</td>
+        <td class="excel-number">${S.modelUp || S.modelDown ? `${S.modelUp} up · ${S.modelDown} down` : "Hold"}${S.tested ? ` <span class="am-tag">${S.tested} what-if${S.tested === 1 ? "" : "s"}</span>` : ""}</td>
       </tr>`;
     }).join("");
-    amFillCard("amBoard", `<div class="excel-table-wrap"><table class="excel-table am-board"><thead><tr><th>Property</th><th>Status</th><th>Book</th><th>Why</th><th>Leased</th><th>Leased Δ Wk</th><th>Exposed</th><th>Units Behind Budget</th><th>Pace</th><th>Signed Wk</th><th>Net Apps Wk</th><th>Delinquency</th><th>Pricing</th></tr></thead>
+    amFillCard("amBoard", `<div class="excel-table-wrap"><table class="excel-table am-board"><thead><tr><th>Property</th><th>Status</th><th>Book</th><th>Why</th><th>Leased</th><th>Leased Δ Wk</th><th>Exposed</th><th>Units Behind Budget</th><th>Pace</th><th>Signed Wk</th><th>Net Apps Wk</th><th>Delinquency</th><th>Model Pricing</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="13" class="am-empty">No properties match these filters.</td></tr>`}</tbody></table></div>
       <div class="am-footnote"><p>Each property is graded against its own budget occupancy: Needs attention is more than 10% of units behind budget, Watch 2–10%, On track within 2%, Pre-lease under six weeks of budget history. A gap that widened by 2 or more units since last week, or delinquency at 5%+ of billed rent on a rent roll pulled after the 15th, moves a property up one level.</p></div>`);
     setBadge($("amBoardBadge"), AMT.BADGE); $("amBoardBadge")?.classList.add("is-tracker");
@@ -5207,39 +5238,41 @@ const AM_COVER_UI = (() => {
   function decisions() {
     const el = $("amDecisionsBody"); if (!el) return;
     const keys = sorted(filteredKeys());
-    let tot = { n: 0, pending: 0, approved: 0, held: 0, impact: 0 };
+    let tot = { n: 0, modelUp: 0, modelDown: 0, modelImpact: 0, tested: 0, impact: 0, fcCf: 0, fcAny: false };
     const rows = keys.map(k => {
-      const T = get(k), S = AM_DECISIONS.summary(k);
-      tot.n += S.n; tot.pending += S.pending; tot.approved += S.approved; tot.held += S.held; tot.impact += S.impact;
-      const proposed = T.rows.filter(r => r.newRent && Math.round(r.newRent) !== Math.round(r.rent));
+      const T = get(k), S = AM_WHATIF.summary(k);
+      tot.n += S.n; tot.modelUp += S.modelUp; tot.modelDown += S.modelDown; tot.modelImpact += S.modelImpact; tot.tested += S.tested; tot.impact += S.impact;
+      const diag = T.rows.filter(r => /DIAGNOSE/.test(r.action || "")).length;
+      let fc = null;
+      if (typeof AM_FC !== "undefined" && AM_SCENARIO.count(k)) { try { const c = AM_FC.compare(k); fc = c.scen.tot[0].cf - c.base.tot[0].cf; tot.fcCf += fc; tot.fcAny = true; } catch (e) {} }
       return `<tr><td class="excel-row-label"><a class="excel-link" data-goto="${k}" data-anchor="pricingCard">${esc(projects[k]?.name || T.name)}</a></td>
         <td>${esc(T.rmFull || T.rm || "—")}</td><td class="excel-number">${int0(S.n)}</td>
-        <td class="excel-number">${int0(proposed.filter(r => r.newRent > r.rent).length)} up · ${int0(proposed.filter(r => r.newRent < r.rent).length)} down</td>
-        <td class="excel-number">${S.pending ? `<span class="am-pending">${S.pending}</span>` : "0"}</td><td class="excel-number">${int0(S.approved)}</td><td class="excel-number">${int0(S.held)}</td>
-        <td class="excel-number ${S.impact > 0 ? "am-pos" : S.impact < 0 ? "am-neg" : ""}">${S.impact ? `${signedMoney(S.impact)}/mo` : "—"}</td></tr>`;
+        <td class="excel-number">${int0(S.modelUp)} up · ${int0(S.modelDown)} down${diag ? ` · ${int0(diag)} diagnose` : ""}</td>
+        <td class="excel-number ${S.modelImpact > 0 ? "am-pos" : S.modelImpact < 0 ? "am-neg" : ""}">${S.modelImpact ? `${signedMoney(S.modelImpact)}/mo` : "—"}</td>
+        <td class="excel-number">${S.tested ? int0(S.tested) : "—"}</td>
+        <td class="excel-number ${S.impact > 0 ? "am-pos" : S.impact < 0 ? "am-neg" : ""}">${S.impact ? `${signedMoney(S.impact)}/mo` : "—"}</td>
+        <td class="excel-number ${fc > 0 ? "am-pos" : fc < 0 ? "am-neg" : ""}">${fc === null ? "—" : signedMoney(fc)}</td></tr>`;
     }).join("");
-    const rms = [...new Set(keys.map(k => get(k)?.rmFull || get(k)?.rm).filter(Boolean))].sort();
     amFillCard("amDecisions", `
+      <div class="am-wi-banner"><strong>Guidance only.</strong> The model's proposals and your what-ifs, side by side. Nothing here approves or changes a rent; open a property to test rents against its forecast.</div>
       <div class="am-pw-toolbar">
-        <div class="am-pw-summary"><strong>${tot.approved + tot.held} of ${tot.n}</strong> unit types decided · ${tot.pending} pending · ${signedMoney(tot.impact)}/mo approved</div>
-        <div class="am-pw-actions"><button class="am-btn am-btn-ghost" data-cover="csv">Export All Decisions</button>
-          <span class="am-email-picker">${rms.map(r => `<button class="am-btn am-btn-ghost" data-cover="email" data-rm="${esc(r)}">Email ${esc(r.split(" ")[0])}</button>`).join("")}</span></div>
+        <div class="am-pw-summary">Model proposes <strong>${int0(tot.modelUp)} up, ${int0(tot.modelDown)} down</strong> across ${int0(tot.n)} unit types · ${signedMoney(tot.modelImpact)}/mo if followed · ${int0(tot.tested)} what-ifs on file</div>
+        <div class="am-pw-actions"><button class="am-btn am-btn-ghost" data-cover="csv">Export Guidance</button><button class="am-btn" data-cover="forecast">Open Cash Flow Forecast</button></div>
       </div>
-      <div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Property</th><th>Regional</th><th>Unit Types</th><th>Model Proposes</th><th>Pending</th><th>Approved</th><th>Held</th><th>Approved Impact</th></tr></thead>
-      <tbody>${rows}<tr class="excel-total"><td class="excel-row-label">Total</td><td></td><td class="excel-number">${int0(tot.n)}</td><td></td><td class="excel-number">${int0(tot.pending)}</td><td class="excel-number">${int0(tot.approved)}</td><td class="excel-number">${int0(tot.held)}</td><td class="excel-number">${tot.impact ? `${signedMoney(tot.impact)}/mo` : "—"}</td></tr></tbody></table></div>
-      <div class="am-footnote"><p>Approved impact is each approved change times every unit of that type, at full occupancy. Decisions save in this browser for the week ending ${AMT.mdyOf(AMT.META.asOf)}; open a property to decide its unit types.</p></div>`);
+      <div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Property</th><th>Regional</th><th>Unit Types</th><th>Model Proposes</th><th>Model Impact</th><th>Your What-Ifs</th><th>What-If Impact</th><th>What-If Cash Flow, 12 Mo</th></tr></thead>
+      <tbody>${rows}<tr class="excel-total"><td class="excel-row-label">Total</td><td></td><td class="excel-number">${int0(tot.n)}</td><td class="excel-number">${int0(tot.modelUp)} up · ${int0(tot.modelDown)} down</td><td class="excel-number">${tot.modelImpact ? `${signedMoney(tot.modelImpact)}/mo` : "—"}</td><td class="excel-number">${tot.tested ? int0(tot.tested) : "—"}</td><td class="excel-number">${tot.impact ? `${signedMoney(tot.impact)}/mo` : "—"}</td><td class="excel-number">${tot.fcAny ? signedMoney(tot.fcCf) : "—"}</td></tr></tbody></table></div>
+      <div class="am-footnote"><p>Model and what-if impact are each change times every unit of that type, a month, at full occupancy. What-if cash flow runs every what-if on the property (rents, concessions, turns, expenses, budget items) through the forecast for the next 12 months, including how fast units lease at the tested price. What-ifs stay in this browser.</p></div>`);
     setBadge($("amDecisionsBadge"), AMT.BADGE); $("amDecisionsBadge")?.classList.add("is-tracker");
     if (!el.__wired) {
       el.__wired = true;
       el.addEventListener("click", e => {
         const b = e.target.closest("[data-cover]"); if (!b) return;
         const ks = sorted(filteredKeys());
-        if (b.dataset.cover === "csv") AM_DECISIONS.download(`portfolio-pricing-decisions-${AMT.META.asOf}.csv`, AM_DECISIONS.toCSV(AM_DECISIONS.rowsForExport(ks)));
-        if (b.dataset.cover === "email") emailDraft(ks.filter(k => (get(k)?.rmFull || get(k)?.rm) === b.dataset.rm), b.dataset.rm);
+        if (b.dataset.cover === "csv") AM_WHATIF.download(`portfolio-pricing-guidance-${AMT.META.asOf}.csv`, AM_WHATIF.toCSV(AM_WHATIF.rowsForExport(ks)));
+        if (b.dataset.cover === "forecast" && typeof AM_FC_PAGE !== "undefined") AM_FC_PAGE.openFor("tgcportfolio");
       });
     }
   }
-
   function wireNav() {
     const root = $("projectContent"); if (!root || root.__amNav) return; root.__amNav = true;
     root.addEventListener("click", e => {
@@ -5253,6 +5286,7 @@ const AM_COVER_UI = (() => {
 
   function refresh() {
     filters(); books(); board(); decisions();
+    if (typeof AM_TURNS !== "undefined") AM_TURNS.renderCover(filteredKeys());
     if (typeof rerenderCoverTablesForFilter === "function") rerenderCoverTablesForFilter();
   }
   function render() { wireNav(); refresh(); }
@@ -5287,14 +5321,14 @@ function renderDebtStrip(rows) {
    ============================================================ */
 const AM_SUBNAV = (() => {
   const PAGES = {
-    cover: [["Overview", "amOverviewCard"], ["Every Property", "amBoardCard"], ["Pricing Decisions", "amDecisionsCard"],
-            ["Leasing", "coverLeasingSummaryCard"], ["Budget", "coverBudgetSummaryCard"], ["Service", "coverServiceSummaryCard"],
+    cover: [["Overview", "amOverviewCard"], ["Every Property", "amBoardCard"], ["Pricing Guidance", "amDecisionsCard"],
+            ["Leasing", "coverLeasingSummaryCard"], ["Budget", "coverBudgetSummaryCard"], ["Service", "coverServiceSummaryCard"], ["Unit Turns", "coverTurnsCard"],
             ["Reputation", "coverReputationSummaryCard"], ["Debt & Maturities", "coverDebtSummaryCard"]],
     property: [["This Week", "amStatusCard"], ["Box Score", "leasingCard"], ["Renewals & Notices", "renewalsCard"],
-               ["Pricing Decisions", "pricingCard"], ["Price Ladder", "priceLadderCard"], ["Asked vs Signed", "askedSignedCard"],
+               ["Pricing Guidance", "pricingCard"], ["Price Ladder", "priceLadderCard"], ["Asked vs Signed", "askedSignedCard"],
                ["Concessions", "concTruthCard"], ["Delinquency", "delqUnitsCard"], ["Exposure", "futureExposureCard"],
                ["Trade-Outs & Turns", "tradeOutsCard"], ["Lease Expirations", "leaseExpirationsCard"],
-               ["Budget vs Actuals", "budgetActualsCard"], ["Rent Roll", "rentRollSummaryCard"], ["Service", "workOrdersCard"],
+               ["Cash Flow", "cashOutlookCard"], ["Budget vs Actuals", "budgetActualsCard"], ["Rent Roll", "rentRollSummaryCard"], ["Service", "workOrdersCard"], ["Unit Turns", "turnsWorkCard"],
                ["Reputation", "reputationCard"], ["Property Details", "propertyDetailsCard"]]
   };
   let items = [], raf = null, pinned = null;
@@ -6978,7 +7012,7 @@ function renderAssetDirectory() {
 /* ============================================================
    MAIN RENDER
    ============================================================ */
-const COVER_CARD_IDS = ["homeDivider4", "coverDebtSummaryCard", "amOverviewCard", "homeDividerA", "amBoardCard", "homeDividerB", "amDecisionsCard", "homeDividerC", "coverLeasingSummaryCard", "coverBudgetSummaryCard", "coverServiceSummaryCard",
+const COVER_CARD_IDS = ["homeDividerT", "coverTurnsCard", "homeDivider4", "coverDebtSummaryCard", "amOverviewCard", "homeDividerA", "amBoardCard", "homeDividerB", "amDecisionsCard", "homeDividerC", "coverLeasingSummaryCard", "coverBudgetSummaryCard", "coverServiceSummaryCard",
                         "coverReputationSummaryCard", "homeDivider1", "homeDivider2", "homeDivider3"];
 const PROJECT_CARD_IDS = ["leasingWrapperCard", "dividerAfterLeasing", "financialsWrapperCard", "dividerAfterFinancials",
                           "operationsWrapperCard", "dividerAfterOperations", "propertyDetailsCard", "galleryCard",
@@ -7128,7 +7162,9 @@ async function renderProject(key) {
     renderLiquidSection("workOrders",      key, "workOrdersTable",       "workOrdersBadge"),
     renderLiquidSection("reputation",      key, "reputationTable",       "reputationBadge"),
     renderExcelSection("technicians",      key, "technicianTable",       "technicianBadge"),
-    renderExcelSection("reviews",          key, "reviewsTable",          "reviewsBadge")
+    renderExcelSection("reviews",          key, "reviewsTable",          "reviewsBadge"),
+    Promise.resolve(typeof AM_TURNS !== "undefined" ? AM_TURNS.renderProperty(key) : null),
+    Promise.resolve(typeof AM_CASH_CARD !== "undefined" ? AM_CASH_CARD.render(key) : null)
   ]);
   if (token !== __renderToken) return;
 
@@ -7761,6 +7797,8 @@ egInitAuth();
     { cardId: "rentRollSummaryCard", boxId: "rentRollSummaryTableWrap" },
     { cardId: "rentRollCard", boxId: "rentRollTableWrap" },
     { cardId: "technicianCard", boxId: "technicianTableWrap" },
+    { cardId: "turnLogCard", boxId: "turnLogTableWrap" },
+    { cardId: "coverTurnsCard", boxId: "coverTurnsTableWrap" },
     { cardId: "reviewsCard", boxId: "reviewsTableWrap" }
   ];
 
@@ -7945,6 +7983,8 @@ egInitAuth();
     { cardId: "rentRollSummaryCard", boxId: "rentRollSummaryTableWrap", tableId: "rentRollSummaryTable" },
     { cardId: "rentRollCard", boxId: "rentRollTableWrap", tableId: "rentRollTable" },
     { cardId: "technicianCard", boxId: "technicianTableWrap", tableId: "technicianTable" },
+    { cardId: "turnLogCard", boxId: "turnLogTableWrap", tableId: "turnLogTable" },
+    { cardId: "coverTurnsCard", boxId: "coverTurnsTableWrap", tableId: "coverTurnsTable" },
     { cardId: "reviewsCard", boxId: "reviewsTableWrap", tableId: "reviewsTable" }
   ];
 
@@ -10940,7 +10980,7 @@ const AM_REFI = (() => {
     }).join("");
     $("rfPathsCardBody").innerHTML = `<div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Path</th><th>What Happens in ${monLong(I.closeIdx)}</th><th>New Loan / Price</th><th>Sponsor Cash at the Event</th>
       <th>Equity, Next 24 Months</th><th>First Call</th><th>Exit 1 Agency Refi (${mon(I.exit1)})</th><th>Class A Multiple</th><th>Class A IRR</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="am-footnote">Every path runs on the same operations. Equity is new money to keep operating cash at the floor, plus the cash each path needs at the loan event; the cash-neutral bridge reimburses the carry to closing. The Class A multiple and IRR are a sale at Exit 1 through the operating agreement's waterfall (a sale at the event on the sell path). Click a path to put it in use.</p>`;
+      <p class="am-footnote">Every path runs on the same operations. Equity is new money to keep operating cash at the floor, plus the cash each path needs at the loan event; the cash-neutral bridge reimburses the carry to closing. The Class A multiple and IRR are a sale at Exit 1 through the operating agreement's waterfall (a sale at the event on the sell path). Click a path to model it; nothing here commits to one.</p>`;
     X.badge("rfPathsCardBadge", badgeText(), cur.I.sample);
   }
   const badgeText = () => cur.I.sample ? X.SAMPLE : cur.s.preset === "am" ? "AM Model · 26-11" : "Bridge v06 · 11/21/26";
@@ -11044,7 +11084,7 @@ const AM_REFI = (() => {
     $("rfCashCardBody").innerHTML = `<div class="am-chart-bar" style="margin-top:0;"><div class="am-legend">${X.legendLine("Occupied", C.leased)}${X.legendLine("Occupancy cap", C.leased, true)}${X.legendSq("NOI", C.net)}${X.legendSq("NOI below zero", C.exp)}${X.legendLine("Debt service", C.occ)}</div>
       <div class="am-range" role="group" aria-label="Chart range">${[36, 48, 72].map(n => `<button type="button" class="am-btn-seg${chartView.range === n ? " on" : ""}" data-rf-range="${n}">${n} mo</button>`).join("")}</div></div>
       <div class="am-chart-wrap" id="rfCashChart"></div><div class="xp-readout" id="rfCashReadout"></div>
-      <p class="am-footnote">Occupancy above, monthly NOI and the debt service of the path in use below. Grey months are actuals. Dashed lines mark the loan event and the three exits. Hover or use the arrow keys for any month.</p>`;
+      <p class="am-footnote">Occupancy above, monthly NOI and the debt service of the path shown below. Grey months are actuals. Dashed lines mark the loan event and the three exits. Hover or use the arrow keys for any month.</p>`;
     drawCash();
     X.badge("rfCashCardBadge", badgeText(), cur.I.sample);
   }
@@ -11587,7 +11627,7 @@ const AM_REFI = (() => {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const CARD_SEL = ".excel-card, .property-details, .rendering-section, .map-section, .project-header, .ps-project-header";
-  const PAGES = ["projectContent", "assetDirectoryContent", "leadSummaryContent", "compAnalysisContent", "refiContent"];
+  const PAGES = ["projectContent", "assetDirectoryContent", "leadSummaryContent", "compAnalysisContent", "refiContent", "cashForecastContent"];
   const BLOCKERS = ["egLoadingOverlay", "egAuthSpinnerOverlay", "egAuthOverlay", "projectLoadingOverlay"];
   const EASE = "cubic-bezier(.16,.84,.3,1)";
   const state = new WeakMap();          // card -> { wait, seen, rows, chart, tiles }
@@ -11614,6 +11654,7 @@ const AM_REFI = (() => {
   function currentView() {
     const ls = $("leadSummaryContent"), dir = $("assetDirectoryContent"), pc = $("projectContent");
     const cp = $("compAnalysisContent"), rf = $("refiContent");
+    const fc = $("cashForecastContent"); if (shown(fc)) return "fc:" + (fc.dataset.view || "");
     if (shown(cp)) return "cp:" + (cp.dataset.view || "");
     if (shown(rf)) return "rf:" + (rf.dataset.view || "");
     if (shown(ls)) return "ls";
@@ -11886,5 +11927,1504 @@ const AM_REFI = (() => {
 })();
 </script>
 
+
+<style>
+/* Cash Flow Forecast page, Cash Flow Outlook, Unit Turns and the
+   what-if look on Pricing Guidance. Cards, tables, tiles, chips, fields
+   and charts are the dashboard's own; this adds what they need. */
+#cashForecastContent { padding: 2rem 5%; animation: fadeIn 0.6s ease-in-out; }
+#cashForecastContent .am-chart, #cashOutlookCard .am-chart, #turnsWorkCard .am-chart { overflow: visible; }
+#fcLanding { margin-bottom: 4rem; }
+
+/* guidance banner: says plainly nothing here is a decision */
+.am-wi-banner { font-size: 0.82rem; color: var(--secondary); background: #f4f8fb; border-radius: 10px; padding: 0.6rem 0.85rem; margin-bottom: 0.9rem; box-shadow: inset 3px 0 0 var(--primary); line-height: 1.5; }
+.am-wi-banner strong { color: var(--primary); }
+.am-wi-fc { color: var(--secondary); font-weight: 600; }
+.am-wi-sub { font-size: 0.74rem; margin-left: 0.2rem; }
+.am-pw-table td.am-wi-on input, .fc-rents td.am-wi-on input, .fc-items td.am-wi-on input { background: #fff7db; border-color: rgba(253, 184, 43, 0.9); }
+.am-pw-row.am-wi-tested > td.excel-row-label { box-shadow: inset 3px 0 0 #fdb82b; }
+.am-wi-rowbtns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+.am-pw-actions .am-btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+
+/* forecast levers */
+.fc-top .rf-groups { align-content: start; }
+.fc-top .rf-group, .fc-top .rf-groups, .fc-top .rf-side { min-width: 0; }
+.fc-span { grid-column: 1 / -1; }
+.fc-rent-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.25rem; margin-bottom: 0.6rem; }
+.fc-rent-top .rf-input input { width: 5.2rem; }
+.fc-rent-top .rf-input select.am-sort { width: 8.4rem !important; }
+.fc-rent-top .rf-field { border-top: 0; }
+.fc-mini-wrap { max-height: 540px; overflow: auto; border-radius: 8px; }
+.fc-mini-wrap, #cashForecastContent .am-book .excel-table-wrap, #turnsWorkCard .excel-table-wrap { --excel-min-width: 0px; }
+#cashForecastContent .am-book .excel-table { width: 100%; }
+.fc-items select.am-sort { width: auto; max-width: 9rem; }
+.fc-mini-wrap .excel-table { min-width: 0; width: 100%; }
+.fc-items-block { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--am-line); }
+.fc-items-block .xp-note { max-width: 70rem; }
+.fc-items-wrap { max-height: none; }
+.fc-mini-wrap .excel-table th, .fc-mini-wrap .excel-table td { white-space: nowrap; }
+.fc-rents td.am-pw-input input, .fc-items td.am-pw-input input { width: 88px; }
+.fc-rents td.am-pw-wk input { width: 52px; }
+.fc-rents td.am-pw-wk span { white-space: nowrap; }
+.fc-items .fc-item-name { width: 15rem; max-width: 100%; font: inherit; font-size: 0.84rem; padding: 0.3rem 0.45rem; border: 1px solid var(--am-line); border-radius: 6px; color: var(--secondary); box-sizing: border-box; }
+.fc-items .fc-item-added .fc-item-name { background: #fff7db; border-color: rgba(253, 184, 43, 0.9); }
+.fc-items select.am-sort { font-size: 0.8rem; padding: 0.25rem 0.35rem; }
+.fc-items .fc-add-row td { background: #fafbfc; }
+.fc-x { border: 0; background: none; font-size: 1.15rem; line-height: 1; color: var(--am-muted); cursor: pointer; padding: 0 0.3rem; }
+.fc-x:hover { color: var(--am-att); }
+.fc-toggle { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.4rem 0; border-top: 1px solid var(--am-line); }
+.fc-toggle .am-fchip { font-size: 0.74rem; padding: 0.25rem 0.55rem; }
+.rf-input.wide-suf input { padding-right: 2.6rem; }
+#cashForecastContent .rf-input select.am-sort { width: 10.5rem; }
+
+/* results beside the levers */
+#fcSide .am-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fc-drv-mini { margin-top: 1rem; }
+.fc-drv-mini h5 { margin: 0 0 0.45rem; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--am-muted); }
+.fc-drv-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; padding: 0.3rem 0; border-top: 1px solid var(--am-line); font-size: 0.8rem; color: var(--secondary); }
+.fc-drv-row strong { font-variant-numeric: tabular-nums; font-size: 0.8rem; min-width: 4.8rem; text-align: right; }
+.fc-drv-bar { position: relative; display: block; height: 10px; background: linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(51,62,78,0.25) calc(50% - 0.5px), rgba(51,62,78,0.25) calc(50% + 0.5px), transparent calc(50% + 0.5px)); }
+.fc-drv-bar i { position: absolute; top: 1px; bottom: 1px; border-radius: 3px; }
+.fc-drv-bar i.pos { background: var(--am-ok); } .fc-drv-bar i.neg { background: var(--am-att); }
+.fc-drv-bar.wide { width: 100%; min-width: 160px; }
+.fc-bar-cell { min-width: 180px; width: 30%; }
+.fc-d { display: block; font-size: 0.72rem; font-weight: 600; line-height: 1.2; }
+.fc-ripple td, .fc-ripple th { white-space: nowrap; }
+.fc-yr { background-color: rgba(0, 112, 185, 0.05); font-weight: 600; }
+.excel-table th.fc-yr { background: #e3edf7; }
+
+/* sensitivity */
+.fc-sens { display: flex; flex-direction: column; }
+.fc-sens-row { display: grid; grid-template-columns: minmax(10rem, 1.3fr) 7.5rem minmax(120px, 2fr) 7.5rem; gap: 0.75rem; align-items: center; padding: 0.4rem 0; border-top: 1px solid var(--am-line); }
+.fc-sens-label { font-size: 0.84rem; color: var(--secondary); }
+.fc-sens-bar { position: relative; display: flex; height: 14px; }
+.fc-sens-bar::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: rgba(51,62,78,0.3); }
+.fc-sens-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.fc-sens-bar i.neg { right: 50%; background: var(--am-att); } .fc-sens-bar i.pos { left: 50%; background: var(--am-ok); }
+.fc-sens-side { font: inherit; border: 0; background: #f7f9fb; border-radius: 8px; padding: 0.3rem 0.5rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.05rem; transition: background 0.15s ease, box-shadow 0.15s ease; }
+.fc-sens-side:hover { box-shadow: inset 0 0 0 1px var(--primary); background: #fff; }
+.fc-sens-side em { font-style: normal; font-size: 0.7rem; color: var(--am-muted); }
+.fc-sens-side strong { font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.fc-sens-side.pos strong { color: var(--am-ok); } .fc-sens-side.neg strong { color: var(--am-att); }
+.fc-sens-side:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* portfolio */
+.fc-port-chart { margin-top: 0.9rem; }
+.fc-port-note p { margin: 0; line-height: 1.55; }
+
+/* cash flow outlook card */
+.fc-outlook-chart { margin-top: 1rem; }
+.fc-outlook-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.25rem; margin-top: 0.4rem; }
+.fc-outlook-foot .am-lede { margin: 0; flex: 1 1 380px; }
+.fc-outlook-foot .am-wi-rowbtns { margin-top: 0; }
+
+/* unit turns */
+.fc-turn-tiles { margin-bottom: 1rem; }
+.fc-turn-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.fc-turn-side { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.fc-gantt svg { cursor: default; }
+.fc-slider { display: block; margin: 0.2rem 0 0.8rem; }
+.fc-slider span { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.84rem; color: var(--secondary); }
+.fc-slider strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.fc-slider em { font-style: normal; font-size: 0.76rem; color: var(--am-muted); margin-left: auto; }
+.fc-slider input[type="range"] { width: 100%; margin-top: 0.4rem; accent-color: var(--primary); }
+.fc-turn-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0.6rem; }
+
+@media (min-width: 1280px) {
+  .fc-top.rf-top { grid-template-columns: minmax(0, 1fr) clamp(400px, 34%, 520px); }
+  .fc-top > .rf-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* property view: the panel is pinned inside the levers row only, so it never slides over
+     the budget items or the footnote below it */
+  .fc-prop.rf-top { display: block; }
+  .fc-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 34%, 520px); column-gap: 1.75rem; align-items: start; }
+  .fc-main > .rf-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+  .fc-main > .rf-side { position: sticky; top: 62px; align-self: start; }
+  .fc-main > .rf-side.fc-nostick { position: static; }
+  #fcSide .am-tiles, .fc-top .rf-side .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1279px) { #fcSide .am-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .fc-turn-grid { grid-template-columns: 1fr; } .fc-rent-top { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  #cashForecastContent { font-size: 0.85rem; }
+  .fc-top .rf-groups { grid-template-columns: minmax(0, 1fr); }
+  .fc-mini-wrap .excel-table { min-width: 620px !important; }
+  .fc-rent-top .rf-field { grid-template-columns: minmax(0, 1fr) auto; }
+  #fcSide .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc-sens-row { grid-template-columns: minmax(0, 1fr) 6rem 6rem; }
+  .fc-sens-row .fc-sens-bar { display: none; }
+  .fc-bar-cell { display: none; }
+  .fc-turn-strip { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { #cashForecastContent { animation: none; } }
+
+</style>
+<script>
+/* ============================================================
+   CASH FLOW FORECAST & UNIT TURNS (AM)
+   Three pieces that share one what-if scratchpad (AM_SCENARIO):
+     AM_TURNS  unit turns: every move-out, how long make-ready took,
+               how long the unit sat ready, what the vacancy cost
+     AM_FC     the forecast engine: a day-by-day model of each unit
+               type, from today's rent roll forward 24 months
+     AM_FC_PAGE / AM_CASH_CARD  the Cash Flow Forecast page and the
+               Cash Flow Outlook card on each property page
+   Nothing here makes a decision. Every input is a what-if kept in
+   this browser; the model shows what would follow from it.
+
+   Data contracts (until the AM Worker serves them, these read the
+   Weekly Tracker rent roll and the dashboard's sample financials and
+   label anything generated "Sample Data"):
+     AM_TURNS_ENDPOINT → { updatedAt, turns:[{ unit, fp, moveOut,
+       ready, moveIn, cost }] } from Entrata make-ready work orders
+     AM_BUDGET_ENDPOINT → { lines:{ payroll, rm, ... annual }, items:
+       [{ name, month, amount, kind }] } from the property budget
+   ============================================================ */
+const AM_TURNS_ENDPOINT = null;    // e.g. "/am-<key>-turns"
+const AM_BUDGET_ENDPOINT = null;   // e.g. "/am-<key>-budget"
+
+/* ============================================================
+   UNIT TURNS: records
+   ============================================================ */
+const AM_TURNS_DATA = (() => {
+  const X = AM_XP;
+  const DAY = 864e5;
+  const AS_OF = (() => { const [y, m, d] = String((typeof AMT !== "undefined" && AMT.META.rrPull) || "2026-11-16").split("-").map(Number); return new Date(y, m - 1, d); })();
+  const WINDOW = 120;
+  const cache = new Map();
+  const parseMDY = s => { if (!s) return null; const p = String(s).split("/").map(Number); if (p.length < 3) return null; return new Date(p[2] < 100 ? 2000 + p[2] : p[2], p[0] - 1, p[1]); };
+  const between = (r, lo, hi) => lo + r() * (hi - lo);
+  const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+  const daysBetween = (a, b) => Math.round((b - a) / DAY);
+
+  /* every unit on the rent roll, with its type */
+  function unitsOf(k) {
+    const T = typeof AMT !== "undefined" ? AMT.get(k) : null;
+    if (T && T.rows && T.rows.length) {
+      return T.rows.filter(r => r.units > 0).flatMap(r => r.drill.map(u => ({
+        unit: u[0], fp: r.fp, tier: r.tier, cls: u[1], label: String(u[2] || "").trim(),
+        market: u[4] || r.rent || 0, lease: u[5] || null, end: parseMDY(u[7])
+      })));
+    }
+    const m = AM_SAMPLE.model(k);
+    return m.units.map(u => ({ unit: u.unit, fp: u.plan.code, tier: u.plan.section, market: u.market, lease: u.lease || null, end: u.end,
+      cls: /Occupied|Notice/.test(u.status) ? (/Notice/.test(u.status) ? "notice" : "occ") : "vacant",
+      label: u.status === "Vacant" ? "Vacant, unrented (ready)" : u.status === "Vacant Leased" ? "Vacant, rented (ready)" : u.status === "Model" ? "Model unit" : u.status }));
+  }
+
+  function build(k) {
+    const T = typeof AMT !== "undefined" ? AMT.get(k) : null, m = AM_SAMPLE.model(k), r = X.rngFor(`am-turns:${k}`);
+    const all = unitsOf(k), N = all.length || 1;
+    const lu = !T || T.book !== "stab";
+    const mrT = m.wo.makeReadyDays;                                   // same make-ready figure the Service cards use
+    const mkT = lu ? between(r, 22, 48) : between(r, 7, 24);          // days a ready unit waits for its move-in
+    const costT = between(r, 850, 2200);
+    const renewal = between(r, 0.44, 0.63);
+    const per90 = Math.max(lu ? 1 : 3, Math.round(N * (lu ? between(r, 0.012, 0.03) : between(r, 0.06, 0.1))));
+    const sampleMR = () => Math.max(1, Math.round(mrT * Math.exp(0.42 * gauss(r))));
+    const sampleMK = () => Math.min(90, Math.max(0, Math.round(-mkT * Math.log(1 - r() * 0.985))));
+    const sampleCost = () => Math.round(costT * Math.exp(0.3 * gauss(r)) / 5) * 5;
+    const pick = list => list.splice(Math.floor(r() * list.length), 1)[0];
+    const recs = [];
+    const daily = u => (u.market || 0) * 12 / 365;
+    const push = (u, moveOut, mr, ready, moveIn, status) => {
+      const end = moveIn && moveIn <= AS_OF ? moveIn : AS_OF;
+      const mrDays = ready ? daysBetween(moveOut, ready) : daysBetween(moveOut, AS_OF);
+      const mkDays = ready ? Math.max(0, daysBetween(ready, end)) : 0;
+      const total = mrDays + mkDays;
+      recs.push({ unit: u.unit, fp: u.fp, tier: u.tier, moveOut, ready, moveIn, status, mrDays, mkDays, total, open: !(moveIn && moveIn <= AS_OF),
+                  rent: u.market, daily: daily(u), lossMR: mrDays * daily(u), lossMK: mkDays * daily(u), loss: total * daily(u), cost: sampleCost() });
+    };
+
+    /* units vacant today: on a stabilized property each one is a turn in progress;
+       during lease-up most are first-generation homes, so only a turn-sized share is */
+    const notReady = all.filter(u => u.cls === "vacant" && /unrented \(not ready\)/i.test(u.label));
+    const ready = all.filter(u => u.cls === "vacant" && /unrented \(ready\)/i.test(u.label));
+    const rented = all.filter(u => u.cls === "vacant" && /, rented/i.test(u.label));
+    let nNR = notReady.length, nR = ready.length, nRt = rented.length;
+    const occupiedNow = all.filter(u => u.cls === "occ" || u.cls === "notice").length;
+    if (!occupiedNow) { nNR = 0; nR = 0; nRt = 0; }                    // pre-lease: nobody has moved out yet
+    else if (lu) {
+      const live = Math.max(1, Math.round(per90 * (mrT + mkT) / 90));
+      nNR = Math.min(nNR, Math.round(live * 0.45)); nR = Math.min(nR, Math.round(live * 0.4)); nRt = Math.min(nRt, Math.max(0, live - nNR - nR));
+    }
+    const nrPool = notReady.slice(), rPool = ready.slice(), rtPool = rented.slice();
+    for (let i = 0; i < nNR; i++) { const u = pick(nrPool); const ago = 1 + Math.floor(r() * mrT * 1.9); push(u, addDays(AS_OF, -ago), null, null, null, "In make-ready"); }
+    for (let i = 0; i < nR; i++) {
+      const u = pick(rPool), mr = sampleMR(), mk = Math.min(140, 1 + Math.round(-mkT * 1.4 * Math.log(1 - r() * 0.98)));
+      const out = addDays(AS_OF, -(mr + mk)); push(u, out, mr, addDays(out, mr), null, "Ready, on market");
+    }
+    for (let i = 0; i < nRt; i++) {
+      const u = pick(rtPool), notYet = /not ready/i.test(u.label), mr = sampleMR();
+      if (notYet) { const ago = 1 + Math.floor(r() * mr); push(u, addDays(AS_OF, -ago), null, null, addDays(AS_OF, mr - ago + 2), "Leased, in make-ready"); }
+      else { const mk = 1 + Math.floor(r() * mkT); const out = addDays(AS_OF, -(mr + mk)); push(u, out, mr, addDays(out, mr), addDays(AS_OF, 1 + Math.floor(r() * 10)), "Leased, moving in"); }
+    }
+    /* finished turns in the last 120 days: units now occupied again */
+    const wanted = Math.max(Math.round(per90 * 0.35), Math.round(per90 * WINDOW / 90) - recs.length);
+    const occPool = all.filter(u => u.cls === "occ" || u.cls === "notice");
+    for (let i = 0; i < wanted && occPool.length; i++) {
+      const u = pick(occPool); let mr = sampleMR(), mk = sampleMK();
+      if (mr + mk > WINDOW - 3) mk = Math.max(0, WINDOW - 3 - mr);
+      const latestOut = -(mr + mk + 1), earliestOut = -WINDOW;
+      const out = addDays(AS_OF, Math.round(earliestOut + r() * (latestOut - earliestOut)));
+      push(u, out, mr, addDays(out, mr), addDays(out, mr + mk), "Moved in");
+    }
+    recs.sort((a, b) => b.moveOut - a.moveOut);
+    return { k, recs, N, lu, mrT, mkT, costT, renewal, per90, asOf: AS_OF };
+  }
+  function get(k) { if (!cache.has(k)) cache.set(k, build(k)); return cache.get(k); }
+
+  /* the figures every card quotes */
+  function stats(k) {
+    const D = get(k), R = D.recs;
+    const in90 = R.filter(x => daysBetween(x.moveOut, D.asOf) <= 90);
+    const done = R.filter(x => !x.open);
+    const withReady = R.filter(x => x.ready);
+    const avg = (l, f) => l.length ? l.reduce((a, x) => a + f(x), 0) / l.length : null;
+    /* vacancy loss accrued inside the last 90 days, whatever the turn's status */
+    const from = addDays(D.asOf, -90);
+    const part = (x, a, b) => Math.max(0, daysBetween(a < from ? from : a, b > D.asOf ? D.asOf : b));
+    let loss90 = 0, lossMR90 = 0, lossMK90 = 0;
+    R.forEach(x => {
+      const rd = x.ready || D.asOf, end = x.moveIn && x.moveIn <= D.asOf ? x.moveIn : D.asOf;
+      const a = part(x, x.moveOut, rd) * x.daily, b = x.ready ? part(x, x.ready, end) * x.daily : 0;
+      lossMR90 += a; lossMK90 += b; loss90 += a + b;
+    });
+    const openNow = R.filter(x => x.open);
+    const annual = in90.length * 365 / 90;
+    const avgMR = avg(withReady, x => x.mrDays) ?? D.mrT, avgMK = avg(done, x => x.mkDays) ?? D.mkT, avgTotal = avg(done, x => x.total) ?? (avgMR + avgMK);
+    const avgDaily = avg(R, x => x.daily) || 0;
+    return { moveOuts90: in90.length, annualMoveOuts: annual, avgMR, avgMK, avgTotal, loss90, lossMR90, lossMK90, openNow: openNow.length,
+             inMR: openNow.filter(x => !x.ready).length, onMarket: openNow.filter(x => x.ready && !x.moveIn).length, leasedWaiting: openNow.filter(x => x.moveIn).length,
+             oldest: openNow.length ? Math.max(...openNow.map(x => x.total)) : 0, avgCost: avg(R, x => x.cost) || D.costT, renewal: D.renewal,
+             avgDaily, perDayCut: annual * avgDaily, N: D.N, lu: D.lu, turnover: annual / D.N };
+  }
+  return { get, stats, unitsOf, asOf: () => AS_OF, parseMDY };
+})();
+
+/* ============================================================
+   FORECAST ENGINE
+   One day at a time for 24 months, for each unit type:
+     • leases expire on their rent-roll dates; a share renews (at
+       in-place rent plus the renewal increase), the rest move out
+     • a move-out spends the make-ready days in turn, then is ready
+     • ready units lease at the property's demand: today's pace from
+       the last 90 days of new leases, faster when the effective rent
+       (rent less weeks free spread over the term) is below today's
+       and slower when above (the price response)
+     • new leases sign at the asking rent, the free weeks cost cash at
+       move-in, and they expire after the lease term
+   Revenue, vacancy (split make-ready vs on the market), concessions,
+   bad debt, other income, every expense line, taxes and insurance
+   (with payment timing), budget items, debt service and reserves
+   roll up by month. A what-if run and a current-course run share the
+   same rules, so the difference is only what you changed.
+   ============================================================ */
+const AM_FC = (() => {
+  const X = AM_XP, fin = X.fin;
+  const MONTHS = 24, DPM = 30.4375, DAY = 864e5;
+  const START = new Date(2026, 11, 1);
+  const mStart = Array.from({ length: MONTHS + 1 }, (_, i) => Math.round((new Date(2026, 11 + i, 1) - START) / DAY));
+  const mDays = Array.from({ length: MONTHS }, (_, i) => mStart[i + 1] - mStart[i]);
+  const H = mStart[MONTHS];
+  const dayMonth = new Int16Array(H); for (let i = 0; i < MONTHS; i++) for (let d = mStart[i]; d < mStart[i + 1]; d++) dayMonth[d] = i;
+  const mDate = i => new Date(2026, 11 + i, 1);
+  const mLabel = i => { const d = mDate(i); return `${X.MON[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`; };
+  const mLong = i => { const d = mDate(i); return `${X.MON[d.getMonth()]} ${d.getFullYear()}`; };
+  const yearOf = i => mDate(i).getFullYear();
+  const WINDOWS = [[0, 12, "Next 12 Months"], [12, 24, "Months 13–24"], [0, 24, "All 24 Months"]];
+
+  const CTRL = [["payroll", "Payroll", "Payroll"], ["rm", "Repairs & maintenance", "Repairs & Maintenance"], ["contract", "Contract services", "Contract Services"],
+                ["marketing", "Marketing", "Marketing"], ["utilities", "Utilities", "Utilities"], ["admin", "Administrative", "Administrative"]];
+  /* which group each lever belongs to, for "what drives the change" */
+  const GROUPS = [["rents", "Asking rents"], ["conc", "Concessions"], ["leasing", "Leasing & renewals"], ["turns", "Unit turns"], ["income", "Other income & bad debt"],
+                  ["opex", "Operating expenses"], ["taxins", "Taxes & insurance"], ["items", "Budget items"], ["below", "Debt, reserves & timing"]];
+  const GROUP_OF = { rentStart: "rents", rentPctAll: "rents", wkDelta: "conc", traffic: "leasing", renewal: "leasing", renInc: "leasing", renCap: "leasing", elastic: "leasing",
+                     turnDays: "turns", turnCost: "turns", oiPU: "income", badDebt: "income", mgmtPct: "opex", taxes: "taxins", taxChg: "taxins", taxGrowth: "taxins",
+                     insurance: "taxins", insRenewMi: "taxins", insChg: "taxins", rate: "below", reservesPU: "below", taxPay: "below", insPay: "below" };
+  CTRL.forEach(([f]) => { GROUP_OF[f] = "opex"; });
+  const PORT_GROUP = { rentPct: "rents", wkDelta: "conc", renIncPts: "leasing", turnDaysDelta: "turns", opexPct: "opex", taxPct: "taxins", insPct: "taxins", ratePts: "below" };
+
+  /* ---------- the starting point for one property ---------- */
+  const bcache = new Map();
+  function defaultItems(k) {
+    const P = projects[k] || {}, U = P.units || 200, s = Math.max(0.6, Math.min(1.6, U / 250));
+    const r5 = n => Math.round(n * s / 50) * 50;
+    return [
+      { id: "holiday-0", name: "Resident holiday party", mi: 0, budget: 800, kind: "opex", recur: true },
+      { id: "fitness-3", name: "Fitness equipment replacement", mi: 3, budget: r5(6000), kind: "capex", recur: false },
+      { id: "spring-4", name: "Spring resident event", mi: 4, budget: r5(1000), kind: "opex", recur: true },
+      { id: "pool-5", name: "Pool opening & amenity refresh", mi: 5, budget: r5(2500), kind: "opex", recur: true },
+      { id: "summer-7", name: "Summer resident event", mi: 7, budget: r5(1200), kind: "opex", recur: true },
+      { id: "paint-8", name: "Exterior paint touch-up", mi: 8, budget: r5(9000), kind: "capex", recur: false },
+      { id: "holiday-12", name: "Resident holiday party", mi: 12, budget: 800, kind: "opex", recur: true }
+    ];
+  }
+  function base(k) {
+    if (bcache.has(k)) return bcache.get(k);
+    const T = typeof AMT !== "undefined" ? AMT.get(k) : null, P = projects[k] || {}, m = AM_SAMPLE.model(k);
+    const st = AM_TURNS_DATA.stats(k), units = AM_TURNS_DATA.unitsOf(k);
+    const isG = k === "thegallery" && typeof RF_GALLERY !== "undefined";
+    const dayOf = d => d ? Math.round((d - START) / DAY) : null;
+    /* unit types */
+    const byFp = new Map();
+    const rows = T ? T.rows.filter(r => r.units > 0) : [];
+    rows.forEach(r => byFp.set(r.fp, { fp: r.fp, tier: r.tier, sqft: r.sqft, ask: r.rent, wk0: r.concWk || 0, term: r.concTerm || 12, row: r }));
+    units.forEach(u => { if (!byFp.has(u.fp)) byFp.set(u.fp, { fp: u.fp, tier: u.tier, sqft: null, ask: null, wk0: 0, term: 12, row: null }); });
+    const types = [...byFp.values()].map(t => {
+      const us = units.filter(u => u.fp === t.fp);
+      const mk = us.map(u => u.market).filter(v => v > 0);
+      if (!t.ask) t.ask = mk.length ? mk.reduce((a, v) => a + v, 0) / mk.length : m.box.avg_market_rent;
+      const nonrev = us.filter(u => /Model|Excluded/i.test(u.label));
+      const live = us.filter(u => !nonrev.includes(u));
+      const leases = live.filter(u => u.cls === "occ").map(u => ({ end: dayOf(u.end), rent: u.lease || u.market || t.ask }));
+      const notices = live.filter(u => u.cls === "notice").map(u => ({ end: dayOf(u.end), rent: u.lease || u.market || t.ask }));
+      const vac = live.filter(u => u.cls === "vacant");
+      return Object.assign(t, {
+        N: live.length, nonrev: nonrev.length, leases, notices,
+        vr: vac.filter(u => /unrented \(ready\)/i.test(u.label)).length,
+        vnr: vac.filter(u => /unrented \(not ready\)/i.test(u.label)).length,
+        pre: vac.filter(u => /rented \(ready\)/i.test(u.label) && !/unrented/i.test(u.label)).length,
+        preNR: vac.filter(u => /rented \(not ready\)/i.test(u.label) && !/unrented/i.test(u.label)).length,
+        inPlace: leases.length ? leases.reduce((a, l) => a + l.rent, 0) / leases.length : null
+      });
+    }).filter(t => t.N > 0);
+    const Nrent = types.reduce((a, t) => a + t.N, 0);
+    /* demand: new leases a month over the last 90 days, with a friction that slows leasing as availability runs low */
+    const sign90 = T ? T.sign.filter(x => x[7] === 1).length : Math.round(m.funnel.leases90 * 0.7);
+    const G = sign90 / 3;
+    const A0 = types.reduce((a, t) => a + t.vr + t.vnr + t.notices.length, 0);
+    const K = Math.max(3, 0.05 * Nrent);
+    let D = Math.max(G, 0.5) * (A0 + K) / Math.max(A0, 1);
+    const preLease = !T || T.status === "pre" || sign90 === 0;
+    if (preLease) D = Math.max(D, 0.05 * Nrent);
+    /* income and expenses */
+    const G6 = isG ? RF_GALLERY.bridge : null;
+    const lines = {};
+    CTRL.forEach(([f, , src]) => { lines[f] = (m.exp[src] || 0) * 12; });
+    if (G6) { const sum = CTRL.reduce((a, [f]) => a + lines[f], 0), target = G6.ctrl * 0.93; CTRL.forEach(([f]) => { lines[f] = lines[f] * target / sum; }); }
+    const loan = isG ? RF_GALLERY.common.exBal : m.loan;
+    const rate = isG ? Math.max(RF_GALLERY.common.exFloor, G6.sofr) + RF_GALLERY.common.exSpread : m.rate;
+    const B = {
+      k, name: P.name || (T && T.name) || k, types, Nrent, nonrev: types.reduce((a, t) => a + t.nonrev, 0), D, K, G, sign90, preLease, book: T ? T.book : "stab",
+      occ0: types.reduce((a, t) => a + t.leases.length + t.notices.length, 0),
+      rentStart: 0, rentPctAll: 0, wkDelta: 0, traffic: 1, renewal: Math.round(st.renewal * 100) / 100, renInc: 0.035, renCap: false, elastic: 2.5,
+      turnDays: Math.round(st.avgMR * 10) / 10, turnCost: Math.round(st.avgCost / 5) * 5,
+      oiPU: isG ? G6.oiOcc : Math.round(m.rev["Other Income"] / Math.max(m.occupied.length, 0.9 * m.U)),
+      badDebt: isG ? G6.badDebt : Math.round(-m.rev["Bad Debt"] / Math.max(1, m.rev["Gross Potential Rent"]) * 10000) / 10000,
+      ...Object.fromEntries(CTRL.map(([f]) => [f, Math.round(lines[f] / 100) * 100])),
+      mgmtPct: isG ? G6.mgmtPct : (P.mgmt === "Pegasus Residential" ? 0.0325 : 0.03), mgmtFloor: isG ? G6.mgmtFloor : 0,
+      taxes: Math.round((isG ? G6.taxes : m.exp["Real Estate Taxes"] * 12) / 100) * 100, taxGrowth: isG ? G6.taxGrowth : 0.03, taxChg: 0, taxPay: "mo",
+      insurance: Math.round((isG ? G6.insurance : m.exp.Insurance * 12) / 100) * 100, insRenewMi: 6, insChg: 0, insPay: "mo",
+      expGrowth: 0.03, loan: Math.round(loan), rate, reservesPU: 250, cap: isG ? G6.cap : 0.055,
+      items: defaultItems(k),
+      sample: !isG, turns: st
+    };
+    bcache.set(k, B);
+    return B;
+  }
+
+  /* ---------- base + what-ifs (all, none, or only some groups) ---------- */
+  function inputs(k, groups) {
+    const B = base(k), all = groups === "all", none = !groups || groups === "none";
+    const on = g => all || (!none && groups.has(g));
+    const p = AM_SCENARIO.prop(k), port = AM_SCENARIO.port();
+    const I = Object.assign({}, B);
+    Object.entries(p.lv).forEach(([f, v]) => { if (on(GROUP_OF[f])) I[f] = v; });
+    const pv = f => on(PORT_GROUP[f]) ? (port[f] || 0) : 0;
+    I.renInc = I.renInc + pv("renIncPts") / 100;
+    I.turnDays = Math.max(0, I.turnDays + pv("turnDaysDelta"));
+    CTRL.forEach(([f]) => { I[f] = I[f] * (1 + pv("opexPct") / 100); });
+    I.taxes = I.taxes * (1 + pv("taxPct") / 100);
+    I.insurance = I.insurance * (1 + pv("insPct") / 100);
+    I.rate = I.rate + pv("ratePts") / 100;
+    const rentMul = (1 + (on("rents") ? (I.rentPctAll || 0) : 0) / 100) * (1 + pv("rentPct") / 100);
+    const wkAdd = (on("conc") ? (I.wkDelta || 0) : 0) + pv("wkDelta");
+    I.types = B.types.map(t => {
+      const testRent = on("rents") && t.fp in p.rents ? p.rents[t.fp] : t.ask;
+      const testWk = on("conc") && t.fp in p.wk ? p.wk[t.fp] : t.wk0;
+      return Object.assign({}, t, { W: Math.max(0, testRent * rentMul), wk: Math.max(0, Math.min(52, testWk + wkAdd)) });
+    });
+    const itemsOn = on("items"), capexOn = on("below");
+    I.items = B.items.map(it => Object.assign({}, it, { amt: (it.kind === "capex" ? capexOn : itemsOn) && it.id in p.items ? p.items[it.id] : it.budget }))
+      .concat(p.added.map(it => Object.assign({}, it, { amt: (it.kind === "capex" ? capexOn : itemsOn) ? it.amt : it.budget || 0, added: true })));
+    I.edited = !none;
+    return I;
+  }
+
+  /* ---------- the run ---------- */
+  function run(I) {
+    const zeros = () => new Float64Array(MONTHS);
+    const A = { gpr: zeros(), rent: zeros(), vacMR: zeros(), vacMkt: zeros(), vacPre: zeros(), conc: zeros(), moveOuts: zeros(), newLeases: zeros(), renewals: zeros(),
+                occDays: zeros(), turnCost: zeros(), expiring: zeros(), occEnd: zeros(), rentEnd: zeros() };
+    const startDay = mStart[Math.max(0, Math.min(MONTHS - 1, I.rentStart || 0))];
+    const td = Math.max(0, I.turnDays), tdLo = Math.floor(td), tdW = td - tdLo;
+    const Dday = I.D * Math.max(0, I.traffic) / DPM, K = I.K, eps = Math.max(0, I.elastic);
+    const S = I.types.map((t, ti) => {
+      const L = H + 900;
+      const s = { t, expC: new Float64Array(L), expR: new Float64Array(L), ntcC: new Float64Array(H + 1), ntcR: new Float64Array(H + 1),
+                  ready: new Float64Array(H + 64), moveIn: new Float64Array(H + 64), moveInMR: new Float64Array(H + 64),
+                  O: 0, occRent: 0, V: t.vr, MR: t.vnr + t.preNR, pre: t.pre, preR: t.ask, termD: Math.round(t.term * DPM),
+                  occDays: zeros(), rentM: zeros(), newL: zeros(), outs: zeros(), occEnd: zeros(), rentEnd: zeros(), expM: zeros() };
+      t.leases.forEach((l, i) => {
+        let d = l.end === null ? (i * 37 + ti * 11) % 180 : l.end;
+        if (d < 0) d = (i + ti) % 14;
+        s.expC[d] += 1; s.expR[d] += l.rent; s.O += 1; s.occRent += l.rent;
+      });
+      t.notices.forEach((l, i) => {
+        let d = l.end === null ? (i * 7) % 30 : l.end;
+        if (d < 0) d = i % 10;
+        if (d < H) { s.ntcC[d] += 1; s.ntcR[d] += l.rent; }
+        s.O += 1; s.occRent += l.rent;
+      });
+      for (let i = 0; i < t.vnr; i++) s.ready[Math.min(H + 60, Math.round((i + 0.5) / t.vnr * Math.max(1, td)))] += 1;
+      for (let i = 0; i < t.pre; i++) s.moveIn[1 + (i * 5) % 14] += 1;
+      for (let i = 0; i < t.preNR; i++) { const d = Math.max(1, Math.round((i + 0.5) / t.preNR * Math.max(1, td))); s.moveInMR[d] += 1; }
+      return s;
+    });
+    const moveOut = (s, d, mi, n) => {
+      s.MR += n; A.moveOuts[mi] += n; s.outs[mi] += n; A.turnCost[mi] += n * I.turnCost;
+      const a = d + tdLo; if (a < H + 63) s.ready[a] += n * (1 - tdW); if (a + 1 < H + 63) s.ready[a + 1] += n * tdW;
+    };
+    for (let d = 0; d < H; d++) {
+      const mi = dayMonth[d], live = d >= startDay;
+      let sumV = 0; for (const s of S) sumV += s.V;
+      for (const s of S) {
+        const t = s.t, W = live ? t.W : t.ask, wk = live ? t.wk : t.wk0;
+        /* make-ready finished */
+        let x = s.ready[d]; if (x) { s.V += x; s.MR -= x; }
+        /* pre-leased homes move in */
+        x = s.moveIn[d]; if (x) { s.pre -= x; s.O += x; s.occRent += x * s.preR; s.expC[d + s.termD] += x; s.expR[d + s.termD] += x * s.preR; }
+        x = s.moveInMR[d]; if (x) { s.MR -= x; s.O += x; s.occRent += x * s.preR; s.expC[d + s.termD] += x; s.expR[d + s.termD] += x * s.preR; }
+        /* leases end: renew or move out */
+        const c = s.expC[d];
+        if (c > 1e-9) {
+          const rs = s.expR[d], a = rs / c, ren = c * I.renewal, mo = c - ren;
+          let rr = a * (1 + I.renInc); if (I.renCap) rr = Math.min(rr, Math.max(W, 1));
+          s.occRent += ren * rr - rs; s.O -= mo;
+          const e = d + 365; s.expC[e] += ren; s.expR[e] += ren * rr;
+          A.renewals[mi] += ren; A.expiring[mi] += c; s.expM[mi] += c;
+          if (mo > 1e-9) moveOut(s, d, mi, mo);
+        }
+        const n = s.ntcC[d];
+        if (n) { s.occRent -= s.ntcR[d]; s.O -= n; A.expiring[mi] += n; s.expM[mi] += n; moveOut(s, d, mi, n); }
+        /* new leases */
+        if (s.V > 1e-9 && Dday > 0) {
+          const eff = W * (1 - wk / (t.term * 4.345)), eff0 = t.ask * (1 - t.wk0 / (t.term * 4.345));
+          const f = eff0 > 0 && eff > 0 ? Math.max(0.2, Math.min(3, Math.pow(eff / eff0, -eps))) : 1;
+          const Ls = Math.min(s.V, Dday * f * s.V / (sumV + K));
+          s.V -= Ls; s.O += Ls; s.occRent += Ls * W;
+          s.expC[d + s.termD] += Ls; s.expR[d + s.termD] += Ls * W;
+          A.conc[mi] += Ls * W * wk * 12 / 52; A.newLeases[mi] += Ls; s.newL[mi] += Ls;
+        }
+        /* the day's money */
+        const dr = s.occRent / DPM;
+        A.rent[mi] += dr; s.rentM[mi] += dr;
+        A.gpr[mi] += t.N * W / DPM;
+        A.vacMR[mi] += Math.max(0, s.MR) * W / DPM; A.vacMkt[mi] += Math.max(0, s.V) * W / DPM; A.vacPre[mi] += Math.max(0, s.pre) * W / DPM;
+        A.occDays[mi] += s.O; s.occDays[mi] += s.O;
+        if (d === mStart[mi + 1] - 1) { s.occEnd[mi] = s.O; s.rentEnd[mi] = s.O > 0 ? s.occRent / s.O : 0; A.occEnd[mi] += s.O; A.rentEnd[mi] += s.occRent; }
+      }
+    }
+    /* the monthly statement */
+    const M = [];
+    for (let i = 0; i < MONTHS; i++) {
+      const yr = yearOf(i), g = Math.pow(1 + I.expGrowth, yr - 2026);
+      const occ = A.occDays[i] / mDays[i];
+      /* rent is billed by the month, not the day: daily accruals are scaled to a standard month */
+      const fm = DPM / mDays[i];
+      const gpr = A.gpr[i] * fm, vacMR = A.vacMR[i] * fm, vacMkt = (A.vacMkt[i] + A.vacPre[i]) * fm;
+      const rent = A.rent[i] * fm, conc = A.conc[i], vac = vacMR + vacMkt;
+      const ltl = gpr - vac - rent;
+      const bad = I.badDebt * Math.max(0, rent - conc);
+      const other = I.oiPU * occ;
+      const egi = rent - conc - bad + other;
+      const ctrl = {}; CTRL.forEach(([f]) => { ctrl[f] = I[f] / 12 * g; });
+      const mgmt = Math.max(I.mgmtPct * egi, I.mgmtFloor);
+      const taxAcc = I.taxes / 12 * Math.pow(1 + I.taxGrowth, yr - 2026) * (yr >= 2027 ? 1 + (I.taxChg || 0) : 1);
+      const insAcc = I.insurance / 12 * (i >= I.insRenewMi ? 1 + (I.insChg || 0) : 1) * (i >= I.insRenewMi + 12 ? 1 + I.expGrowth : 1);
+      const itOpex = I.items.filter(it => it.kind !== "capex" && it.mi === i).reduce((a, it) => a + (it.amt - it.budget), 0);
+      const itOneOff = I.items.filter(it => it.kind !== "capex" && it.mi === i && !it.recur).reduce((a, it) => a + (it.amt - it.budget), 0);
+      const capex = I.items.filter(it => it.kind === "capex" && it.mi === i).reduce((a, it) => a + (it.amt - it.budget), 0);
+      const opex = CTRL.reduce((a, [f]) => a + ctrl[f], 0) + A.turnCost[i] + mgmt + taxAcc + insAcc + itOpex;
+      const noi = egi - opex;
+      const ds = I.loan * I.rate / 12;
+      const reserves = I.reservesPU * I.Nrent / 12;
+      const mo = mDate(i).getMonth();
+      const taxPaid = I.taxPay === "semi" ? ([1, 5].includes(mo) ? taxAcc * 6 : 0) : I.taxPay === "annual" ? (mo === 3 ? taxAcc * 12 : 0) : taxAcc;
+      const insPaid = I.insPay === "annual" ? ((i - I.insRenewMi) % 12 === 0 && i >= I.insRenewMi ? insAcc * 12 : 0) : insAcc;
+      const timing = (taxAcc - taxPaid) + (insAcc - insPaid);
+      const cf = noi - ds - reserves - capex + timing;
+      M.push({ i, label: mLabel(i), occ, occPct: occ / I.Nrent, occEnd: A.occEnd[i], gpr, ltl, vacMR, vacMkt, vac, rent, conc, bad, other, egi,
+               ...ctrl, turn: A.turnCost[i], mgmt, tax: taxAcc, ins: insAcc, items: itOpex, oneOff: itOneOff, opex, noi, ds, reserves, capex, timing, taxPaid, insPaid, cf,
+               newLeases: A.newLeases[i], moveOuts: A.moveOuts[i], renewals: A.renewals[i], expiring: A.expiring[i],
+               rentPerOcc: A.occEnd[i] > 0 ? A.rentEnd[i] / A.occEnd[i] : 0 });
+    }
+    const tot = WINDOWS.map(([a, b]) => total(M, a, b, I));
+    const types = S.map(s => ({ fp: s.t.fp, tier: s.t.tier, N: s.t.N, ask: s.t.ask, W: s.t.W, wk0: s.t.wk0, wk: s.t.wk, inPlace0: s.t.inPlace, occ0: s.t.leases.length + s.t.notices.length,
+                                occEnd: Array.from(s.occEnd), rentEnd: Array.from(s.rentEnd), newL: Array.from(s.newL), outs: Array.from(s.outs), expM: Array.from(s.expM), rentM: Array.from(s.rentM) }));
+    return { I, M, tot, types };
+  }
+  function total(M, a, b, I) {
+    const sl = M.slice(a, b), sum = f => sl.reduce((s, m) => s + m[f], 0);
+    const o = {}; ["gpr", "ltl", "vacMR", "vacMkt", "vac", "rent", "conc", "bad", "other", "egi", ...CTRL.map(c => c[0]), "turn", "mgmt", "tax", "ins", "items", "oneOff", "opex", "noi", "ds", "reserves", "capex", "timing", "cf", "newLeases", "moveOuts", "renewals", "expiring"].forEach(f => { o[f] = sum(f); });
+    o.occPct = sl.reduce((s, m) => s + m.occPct, 0) / sl.length;
+    o.occEndPct = sl[sl.length - 1].occEnd / I.Nrent;
+    o.dscr = o.ds > 0 ? o.noi / o.ds : null;
+    const yrs = sl.length / 12;
+    o.value = (o.noi - o.oneOff) / yrs / I.cap;                                     // one-time items are not capitalized
+    o.breakEven = o.gpr > 0 ? (o.opex - o.turn - o.mgmt + o.ds + o.reserves) / (o.gpr * (1 - I.mgmtPct) + I.oiPU * I.Nrent * sl.length) : null;
+    o.rentPerOcc = sl[sl.length - 1].rentPerOcc;
+    return o;
+  }
+
+  /* ---------- cached runs ---------- */
+  const rcache = new Map();
+  function memo(key, fn) {
+    const v = AM_SCENARIO.version(), hit = rcache.get(key);
+    if (hit && hit.v === v) return hit.r;
+    const r = fn(); rcache.set(key, { v, r }); return r;
+  }
+  const baseRun = k => { const key = "base:" + k; const hit = rcache.get(key); if (hit) return hit.r; const r = run(inputs(k, "none")); rcache.set(key, { v: -1, r }); return r; };
+  function compare(k) {
+    return memo("cmp:" + k, () => {
+      const base = baseRun(k);
+      const edited = AM_SCENARIO.count(k) > 0 || Object.keys(AM_SCENARIO.port()).length > 0;
+      return { B: AM_FC.base(k), base, scen: edited ? run(inputs(k, "all")) : base, edited };
+    });
+  }
+  /* each group's share of the change, applied in a fixed order */
+  function drivers(k) {
+    return memo("drv:" + k, () => {
+      const c = compare(k); if (!c.edited) return null;
+      const on = new Set(); let prev = c.base; const out = [];
+      GROUPS.forEach(([g, label]) => {
+        on.add(g);
+        const r = g === GROUPS[GROUPS.length - 1][0] ? c.scen : run(inputs(k, new Set(on)));
+        out.push({ g, label, d: r.tot.map((t, w) => ({ noi: t.noi - prev.tot[w].noi, cf: t.cf - prev.tot[w].cf, egi: t.egi - prev.tot[w].egi })) });
+        prev = r;
+      });
+      return out;
+    });
+  }
+  /* standard nudges on top of the what-if: which levers move cash flow most */
+  const NUDGES = [
+    ["rentPctAll", "Asking rents, every unit type", 1, "%", (I, s) => { I.types = I.types.map(t => Object.assign({}, t, { W: t.W * (1 + s / 100) })); }],
+    ["wkDelta", "Weeks free, every new lease", 1, " wk", (I, s) => { I.types = I.types.map(t => Object.assign({}, t, { wk: Math.max(0, t.wk + s) })); }],
+    ["traffic", "Leasing traffic", 10, "%", (I, s) => { I.traffic = I.traffic * (1 + s / 100); }],
+    ["renewal", "Renewal rate", 5, " pts", (I, s) => { I.renewal = Math.max(0, Math.min(0.95, I.renewal + s / 100)); }],
+    ["renInc", "Renewal increase", 1, " pts", (I, s) => { I.renInc = I.renInc + s / 100; }],
+    ["turnDays", "Make-ready days", -3, " days", (I, s) => { I.turnDays = Math.max(0, I.turnDays + s); }],
+    ["oiPU", "Other income per occupied home", 10, " $/mo", (I, s) => { I.oiPU = I.oiPU + s; }],
+    ["opexPct", "Controllable expenses", -5, "%", (I, s) => { CTRL.forEach(([f]) => { I[f] = I[f] * (1 + s / 100); }); }],
+    ["taxes", "Property taxes", -5, "%", (I, s) => { I.taxes = I.taxes * (1 + s / 100); }],
+    ["insurance", "Insurance premium", -10, "%", (I, s) => { I.insurance = I.insurance * (1 + s / 100); }],
+    ["rate", "Interest rate", -0.5, " pts", (I, s) => { I.rate = I.rate + s / 100; }]
+  ];
+  function sensitivity(k) {
+    return memo("sens:" + k, () => {
+      const I0 = inputs(k, "all"), r0 = compare(k).scen;
+      return NUDGES.map(([f, label, step, unit, apply]) => {
+        const one = s => { const I = Object.assign({}, I0, { types: I0.types }); apply(I, s); const r = run(I); return { noi: r.tot[0].noi - r0.tot[0].noi, cf: r.tot[0].cf - r0.tot[0].cf, cf2: r.tot[2].cf - r0.tot[2].cf }; };
+        return { f, label, step, unit, up: one(step), down: one(-step) };
+      });
+    });
+  }
+  function portfolio() {
+    return memo("port", () => X.keys().map(k => ({ k, c: compare(k) })));
+  }
+  return { base, inputs, run, compare, drivers, sensitivity, portfolio, CTRL, GROUPS, GROUP_OF, WINDOWS, MONTHS, mLabel, mLong, mDate, NUDGES, defaultItems };
+})();
+
+
+/* ============================================================
+   SHARED UI HELPERS (forecast, turns, outlook card)
+   ============================================================ */
+const AM_FCU = (() => {
+  const X = AM_XP, { esc, fin } = X;
+  const C = { what: "#0070b9", now: "#8796a8", pos: "#1e7b4a", neg: "#b03a2e", mr: "#c98a14", mkt: "#0070b9", pre: "#9fb6cc", grid: "rgba(51,62,78,0.10)", text: "#6b7685" };
+  const k$ = n => {
+    if (!fin(n)) return "—";
+    const a = Math.abs(n), s = a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : a >= 1e5 ? `$${Math.round(a / 1e3)}K` : a >= 1e4 ? `$${(a / 1e3).toFixed(1)}K` : `$${Math.round(a).toLocaleString("en-US")}`;
+    return n < 0 && Math.round(a) ? `(${s})` : s;
+  };
+  const sk$ = n => !fin(n) ? "—" : Math.round(n) === 0 ? "$0" : `${n > 0 ? "+" : "−"}${k$(Math.abs(n))}`;
+  const s$ = n => !fin(n) ? "—" : Math.round(n) === 0 ? "$0" : `${n > 0 ? "+" : "−"}$${Math.round(Math.abs(n)).toLocaleString("en-US")}`;
+  const spts = d => !fin(d) ? "—" : Math.abs(d * 100) < 0.05 ? "0.0 pts" : `${d > 0 ? "+" : "−"}${Math.abs(d * 100).toFixed(1)} pts`;
+  const cls = (d, tiny = 0.5) => !fin(d) || Math.abs(d) < tiny ? "" : d > 0 ? "good" : "bad";
+  const tile = (label, val, sub, delta, good, vkey) => `<div class="am-tile"><div class="am-tile-label">${esc(label)}</div><div class="am-tile-value"${vkey ? ` data-v="${vkey}"` : ""}>${val}</div><div class="am-tile-delta ${good || ""}"${vkey ? ` data-v="${vkey}-d"` : ""}>${delta ? `${delta} <span>vs current course</span>` : esc(sub || "")}</div></div>`;
+
+  /* a monthly line chart with optional difference bars underneath; one y-axis per panel */
+  function timeChart(host, o) {
+    const w = X.W(host), n = o.labels.length, L = 64, Rt = 14, padX = 8;
+    const panels = o.panels, gap = 26, top = 10, bottom = 26;
+    const totalH = panels.reduce((a, p) => a + p.h, 0) + gap * (panels.length - 1) + top + bottom;
+    const x = i => L + padX + (i / Math.max(1, n - 1)) * (w - L - Rt - padX * 2);
+    let g = "", y0 = top;
+    const ys = [];
+    panels.forEach((p, pi) => {
+      const vals = p.series.flatMap(s => s.values).concat(p.bars ? p.bars.values : []).filter(fin).concat(p.zero ? [0] : []);
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      if (p.min !== undefined) lo = Math.min(lo, p.min);
+      if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+      const span = hi - lo, step = X.niceStep(span, p.h > 90 ? 4 : 2);
+      lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+      const y = v => y0 + (1 - (v - lo) / (hi - lo)) * p.h;
+      ys.push({ y, y0, h: p.h });
+      for (let v = lo; v <= hi + step / 2; v += step) {
+        g += `<line x1="${L}" x2="${w - Rt}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${Math.abs(v) < step / 2 && lo < 0 ? "rgba(51,62,78,0.35)" : C.grid}" stroke-width="1"/>`;
+        g += `<text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${C.text}">${esc(p.fmt(v))}</text>`;
+      }
+      if (p.title) g += `<text x="${L}" y="${(y0 - 2).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.text}">${esc(p.title)}</text>`;
+      if (p.bars) {
+        const bw = Math.max(3, Math.min(16, (w - L - Rt) / n * 0.55));
+        p.bars.values.forEach((v, i) => {
+          if (!fin(v) || Math.abs(v) < (p.bars.tiny || 0)) return;
+          const a = y(Math.max(0, v)), b = y(Math.min(0, v)), hh = Math.max(1, b - a);
+          g += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${a.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${v >= 0 ? C.pos : C.neg}" opacity="0.85"/>`;
+        });
+      }
+      p.series.forEach(s => {
+        const pts = s.values.map((v, i) => fin(v) ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null).filter(Boolean).join(" ");
+        g += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      });
+      y0 += p.h + gap;
+    });
+    /* markers: year boundaries and a what-if start */
+    (o.marks || []).forEach(mk => {
+      const xx = x(mk.i) - (w - L - Rt - padX * 2) / Math.max(1, n - 1) / 2;
+      g += `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${top}" y2="${totalH - bottom}" stroke="${mk.color || "rgba(51,62,78,0.22)"}" stroke-dasharray="3 3"/>`;
+      g += `<text x="${(xx + 4).toFixed(1)}" y="${top + 9}" font-size="10" fill="${C.text}">${esc(mk.label)}</text>`;
+    });
+    const every = n > 18 ? 3 : n > 9 ? 2 : 1;
+    o.labels.forEach((lab, i) => { if (i % every === 0 || (i === n - 1 && (n - 1) % every >= every - 1)) g += `<text x="${x(i).toFixed(1)}" y="${totalH - 8}" text-anchor="middle" font-size="10.5" fill="${C.text}">${esc(lab)}</text>`; });
+    g += `<line class="fc-guide" x1="0" x2="0" y1="${top}" y2="${totalH - bottom}" stroke="rgba(51,62,78,0.45)" stroke-width="1" style="display:none"/>`;
+    g += `<g class="fc-dots"></g>`;
+    host.innerHTML = X.svgOpen(w, totalH, o.label || "Monthly chart. Hover or use the arrow keys to read any month.") + g + "</svg>";
+    const svg = host.querySelector("svg"), guide = svg.querySelector(".fc-guide"), dots = svg.querySelector(".fc-dots");
+    X.wireTime(svg, n, x, L + padX, w - padX, Rt, i => {
+      if (i === null) { guide.style.display = "none"; dots.innerHTML = ""; if (o.onAt) o.onAt(null); return; }
+      guide.style.display = ""; guide.setAttribute("x1", x(i)); guide.setAttribute("x2", x(i));
+      dots.innerHTML = panels.map((p, pi) => p.series.map(s => fin(s.values[i]) ? `<circle cx="${x(i).toFixed(1)}" cy="${ys[pi].y(s.values[i]).toFixed(1)}" r="4" fill="${s.color}" stroke="#fff" stroke-width="2"/>` : "").join("")).join("");
+      if (o.onAt) o.onAt(i);
+    });
+    return svg;
+  }
+  return { C, k$, sk$, s$, spts, cls, tile, timeChart };
+})();
+
+/* ============================================================
+   UNIT TURNS: property cards and the home-page table
+   ============================================================ */
+const AM_TURNS = (() => {
+  const X = AM_XP, U = AM_FCU, D = AM_TURNS_DATA, { $, esc, fin, int0, pct1 } = X;
+  const SAMPLE = X.SAMPLE;
+  const mdy = d => d ? `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}` : "—";
+  const STATUS_CLS = { "In make-ready": "wat", "Ready, on market": "att", "Leased, moving in": "ok", "Leased, in make-ready": "pre", "Moved in": "book" };
+
+  /* the Turns & Retention card reads these, so every card agrees */
+  function retention(k) {
+    if (!projects[k]) return null;
+    const s = D.stats(k), m = AM_SAMPLE.model(k);
+    return { moveOuts: s.moveOuts90, daysVacant: s.avgTotal, makeReady: s.avgMR, turnCost: s.avgCost, turnover: s.turnover, renewal: s.renewal,
+             maintPerUnit: (m.exp["Repairs & Maintenance"] + m.exp["Make Ready / Turnover"]) / m.U * 12 };
+  }
+
+  /* ---------- Gantt: each turn from move-out to move-in ---------- */
+  let hot = null;
+  function gantt(host, k) {
+    if (!host) return;
+    const R = D.get(k).recs.slice().sort((a, b) => a.moveOut - b.moveOut), asOf = D.asOf();
+    if (!R.length) { host.innerHTML = `<p class="am-empty">No move-outs in the last 120 days.</p>`; return; }
+    const w = X.W(host), L = 92, Rt = 16, rowH = R.length > 40 ? 11 : 15, top = 22, H = top + R.length * rowH + 26;
+    const t0 = new Date(asOf.getTime() - 122 * 864e5), t1 = new Date(asOf.getTime() + 14 * 864e5);
+    const x = d => L + ((d - t0) / (t1 - t0)) * (w - L - Rt);
+    let g = "";
+    for (let i = 0; i <= 5; i++) {
+      const d = new Date(asOf.getFullYear(), asOf.getMonth() - 4 + i, 1); if (d < t0 || d > t1) continue;
+      g += `<line x1="${x(d).toFixed(1)}" x2="${x(d).toFixed(1)}" y1="${top - 6}" y2="${H - 22}" stroke="${U.C.grid}"/><text x="${x(d).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="${U.C.text}">${X.MON[d.getMonth()]}</text>`;
+    }
+    g += `<line x1="${x(asOf).toFixed(1)}" x2="${x(asOf).toFixed(1)}" y1="${top - 12}" y2="${H - 22}" stroke="rgba(51,62,78,0.5)" stroke-dasharray="3 3"/><text x="${x(asOf).toFixed(1)}" y="${top - 13}" text-anchor="middle" font-size="10" fill="${U.C.text}">Rent roll ${mdy(asOf)}</text>`;
+    R.forEach((r, i) => {
+      const y = top + i * rowH, bh = rowH - 4;
+      const rd = r.ready || asOf, end = r.moveIn ? r.moveIn : asOf;
+      g += `<g class="xp-row" data-i="${i}"><rect x="0" y="${y}" width="${w}" height="${rowH}" fill="transparent"/>`;
+      if (rowH >= 13 || i % 2 === 0) g += `<text x="${L - 8}" y="${y + bh - 1}" text-anchor="end" font-size="${rowH >= 13 ? 10.5 : 9}" fill="${U.C.text}">${esc(r.unit)}</text>`;
+      g += `<rect x="${x(r.moveOut).toFixed(1)}" y="${y + 1}" width="${Math.max(2, x(rd) - x(r.moveOut)).toFixed(1)}" height="${bh}" rx="3" fill="${U.C.mr}"/>`;
+      if (r.ready) g += `<rect x="${(x(r.ready) + 1).toFixed(1)}" y="${y + 1}" width="${Math.max(2, x(end) - x(r.ready) - 1).toFixed(1)}" height="${bh}" rx="3" fill="${r.moveIn && r.moveIn <= asOf ? U.C.mkt : r.moveIn ? U.C.pre : U.C.mkt}" ${r.open && !r.moveIn ? 'opacity="0.55"' : ""}/>`;
+      if (r.open && !r.moveIn) g += `<path d="M${x(asOf).toFixed(1)},${y + 1} l5,${bh / 2} l-5,${bh / 2}" fill="${r.ready ? U.C.mkt : U.C.mr}" opacity="0.55"/>`;
+      g += `</g>`;
+    });
+    host.innerHTML = X.svgOpen(w, H, "Every turn in the last 120 days, from move-out to move-in. Hover or use the arrow keys to read one.", "xp-click") + g + "</svg>";
+    const read = host.parentElement.querySelector(".fc-turn-read");
+    X.wireRows(host.querySelector("svg"), R.length, i => {
+      if (!read) return;
+      if (i < 0) { read.classList.remove("is-on"); read.textContent = "Hover a row to read a turn."; return; }
+      const r = R[i];
+      read.classList.add("is-on");
+      read.textContent = `${r.unit} (${r.fp}) · moved out ${mdy(r.moveOut)} · ${r.ready ? `ready ${mdy(r.ready)} after ${r.mrDays} days of make-ready` : `in make-ready ${r.mrDays} days so far`}${r.ready ? ` · ${r.moveIn && r.moveIn <= D.asOf() ? `moved in ${mdy(r.moveIn)} after ${r.mkDays} days on the market` : r.moveIn ? `leased, moving in ${mdy(r.moveIn)}` : `on the market ${r.mkDays} days so far`}` : ""} · ${r.total} days vacant · ${U.k$(r.loss)} of rent lost`;
+    });
+  }
+
+  /* ---------- the property card ---------- */
+  function renderProperty(k) {
+    const body = $("turnsWorkBody"); if (!body || !projects[k]) return;
+    const s = D.stats(k), Dk = D.get(k), R = Dk.recs, B = AM_FC.base(k);
+    const p = AM_SCENARIO.prop(k), cutTo = fin(p.lv.turnDays) ? p.lv.turnDays : B.turnDays;
+    /* by unit type */
+    const byFp = new Map();
+    R.forEach(r => { const o = byFp.get(r.fp) || { fp: r.fp, n: 0, mr: [], mk: [], tot: [], loss: 0, open: 0 }; o.n++; if (r.ready) o.mr.push(r.mrDays); if (!r.open) { o.mk.push(r.mkDays); o.tot.push(r.total); } o.loss += r.loss; if (r.open) o.open++; byFp.set(r.fp, o); });
+    const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const fpRows = [...byFp.values()].sort((a, b) => b.loss - a.loss).map(o => `<tr><td class="excel-row-label">${esc(o.fp)}</td><td class="excel-number">${int0(o.n)}</td><td class="excel-number">${fin(avg(o.mr)) ? avg(o.mr).toFixed(1) : "—"}</td><td class="excel-number">${fin(avg(o.mk)) ? avg(o.mk).toFixed(1) : "—"}</td><td class="excel-number">${fin(avg(o.tot)) ? avg(o.tot).toFixed(1) : "—"}</td><td class="excel-number">${int0(o.open)}</td><td class="excel-number">${U.k$(o.loss)}</td><td class="excel-number">${U.k$(o.loss / o.n)}</td></tr>`).join("");
+    /* what-if: shorter make-ready, run through the forecast */
+    let fcLine = "";
+    try {
+      const c = AM_FC.compare(k);
+      if (c.edited) { const d = c.scen.tot[0], b = c.base.tot[0]; fcLine = `All what-ifs on this property, next 12 months: occupancy ${U.spts(d.occPct - b.occPct)}, vacancy loss ${U.sk$(d.vac - b.vac)}${d.vacMR - b.vacMR <= -0.5 ? ` (${U.k$(b.vacMR - d.vacMR)} less in make-ready)` : ""}, cash flow ${U.sk$(d.cf - b.cf)}.`; }
+    } catch (e) { console.error(e); }
+    const simple = Math.max(0, B.turnDays - cutTo) * s.perDayCut;
+    if (!R.length) {
+      body.innerHTML = `<p class="am-empty">No move-outs yet: nobody lives here on the ${mdy(D.asOf())} rent roll, so there are no turns to track. This card fills in once residents start moving out.</p>`;
+      X.badge("turnsWorkBadge", SAMPLE, true); body.dataset.key = k; renderLog(k); return;
+    }
+    body.innerHTML = `
+      <div class="am-tiles fc-turn-tiles">
+        ${U.tile("Move-outs, last 90 days", int0(s.moveOuts90), `about ${int0(s.annualMoveOuts)} a year · ${pct1(s.turnover)} turnover`)}
+        ${U.tile("Move-out to rent-ready", `${s.avgMR.toFixed(1)} days`, "average make-ready")}
+        ${U.tile("Rent-ready to move-in", `${s.avgMK.toFixed(1)} days`, "average time on the market")}
+        ${U.tile("Move-out to move-in", `${s.avgTotal.toFixed(1)} days`, "total days vacant, finished turns")}
+        ${U.tile("Vacancy loss, last 90 days", U.k$(s.loss90), `${U.k$(s.lossMR90)} in make-ready · ${U.k$(s.lossMK90)} on the market`)}
+        ${U.tile("In turn right now", int0(s.openNow), `${int0(s.inMR)} in make-ready · ${int0(s.onMarket)} ready · ${int0(s.leasedWaiting)} leased`)}
+      </div>
+      <div class="fc-turn-grid">
+        <div class="am-book">
+          <div class="am-book-head"><h4>Every Turn, Last 120 Days</h4><span>${int0(R.length)} units</span></div>
+          <div class="am-legend"><span class="am-legend-item"><span class="am-dot am-dot-sq" style="background:${U.C.mr}"></span>Make-ready</span><span class="am-legend-item"><span class="am-dot am-dot-sq" style="background:${U.C.mkt}"></span>Ready, on the market</span><span class="am-legend-item"><span class="am-dot am-dot-sq" style="background:${U.C.pre}"></span>Leased, not moved in</span></div>
+          <div class="fc-gantt" id="turnsGantt"></div>
+          <div class="xp-readout fc-turn-read">Hover a row to read a turn.</div>
+        </div>
+        <div class="fc-turn-side">
+          <div class="am-book">
+            <div class="am-book-head"><h4>What If Turns Were Faster?</h4><span>a what-if, not a target</span></div>
+            <label class="fc-slider"><span>Make-ready days <strong data-v="turn-days">${cutTo.toFixed(1)}</strong> <em>today ${B.turnDays.toFixed(1)}</em></span>
+              <input type="range" min="0" max="${Math.max(20, Math.ceil(B.turnDays * 2))}" step="0.5" value="${cutTo}" data-turn-days aria-label="What-if make-ready days"></label>
+            <div class="am-strip fc-turn-strip">
+              <div><span>Each day cut is worth</span><strong>${U.k$(s.perDayCut)}</strong><em>a year: ${int0(s.annualMoveOuts)} move-outs × ${U.k$(s.avgDaily)} a day</em></div>
+              <div><span data-v="turn-simple-l">Simple math at ${cutTo.toFixed(1)} days</span><strong data-v="turn-simple" class="${simple > 0 ? "am-pos" : ""}">${simple > 0 ? "+" : ""}${U.k$(simple)}</strong><em>rent kept a year, before re-leasing time</em></div>
+            </div>
+            <p class="am-lede">${esc(fcLine || "Slide to test a shorter or longer make-ready. The forecast then runs it through every move-out it expects, including how fast those units re-lease.")}</p>
+            <div class="am-wi-rowbtns"><button type="button" class="am-btn" data-turn-open>Open in Cash Flow Forecast</button>${fin(p.lv.turnDays) ? '<button type="button" class="am-btn am-btn-ghost" data-turn-clear>Back to Today\'s Days</button>' : ""}</div>
+          </div>
+          <div class="excel-table-wrap fc-mini-wrap"><table class="excel-table"><thead><tr><th>Unit Type</th><th>Turns</th><th>Make-Ready Days</th><th>Market Days</th><th>Total Days</th><th>Open Now</th><th>Vacancy Loss</th><th>Loss per Turn</th></tr></thead><tbody>${fpRows}</tbody></table></div>
+        </div>
+      </div>
+      <div class="am-footnote"><p>A turn runs from move-out to move-in: make-ready (move-out to rent-ready, from make-ready work orders) then time on the market (rent-ready to move-in). Vacancy loss is each day vacant at the unit's market rent. Units vacant on the ${mdy(D.asOf())} rent roll are the turns in progress${Dk.lu ? "; during lease-up most vacant homes are first-generation and are not counted as turns" : ""}. Until make-ready work orders flow from Entrata through the AM Worker, move-out, ready and move-in dates are generated around this property's make-ready average, so this card is labeled Sample Data.</p></div>`;
+    X.badge("turnsWorkBadge", SAMPLE, true);
+    gantt($("turnsGantt"), k);
+    body.dataset.key = k;
+    if (!body.__wired) {
+      body.__wired = true;
+      /* live label while dragging; the what-if is set when the slider is let go */
+      body.addEventListener("input", e => {
+        const r = e.target.closest("[data-turn-days]"); if (!r) return;
+        const v = +r.value, kk = body.dataset.key, B2 = AM_FC.base(kk), s2 = D.stats(kk);
+        const lab = body.querySelector('[data-v="turn-days"]'); if (lab) lab.textContent = v.toFixed(1);
+        const sm = body.querySelector('[data-v="turn-simple"]'), smL = body.querySelector('[data-v="turn-simple-l"]');
+        const val = Math.max(0, B2.turnDays - v) * s2.perDayCut;
+        if (sm) { sm.textContent = `${val > 0 ? "+" : ""}${U.k$(val)}`; sm.classList.toggle("am-pos", val > 0); }
+        if (smL) smL.textContent = `Simple math at ${v.toFixed(1)} days`;
+      });
+      body.addEventListener("change", e => {
+        const r = e.target.closest("[data-turn-days]"); if (!r) return;
+        const v = +r.value, kk = body.dataset.key, base = AM_FC.base(kk).turnDays;
+        AM_SCENARIO.edit(kk, p2 => { if (Math.abs(v - base) < 0.01) delete p2.lv.turnDays; else p2.lv.turnDays = v; });
+      });
+      body.addEventListener("click", e => {
+        const kk = body.dataset.key;
+        if (e.target.closest("[data-turn-open]") && typeof AM_FC_PAGE !== "undefined") AM_FC_PAGE.openFor(kk);
+        if (e.target.closest("[data-turn-clear]")) AM_SCENARIO.edit(kk, p2 => { delete p2.lv.turnDays; });
+      });
+      AM_SCENARIO.on(kk => { if ((kk === body.dataset.key || kk === "*") && body.offsetParent !== null) { const y = window.scrollY; renderProperty(body.dataset.key); window.scrollTo(0, y); } });
+      let rt = null; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (body.offsetParent !== null && body.dataset.key) gantt($("turnsGantt"), body.dataset.key); }, 160); });
+    }
+    renderLog(k);
+  }
+
+  function renderLog(k) {
+    if (!$("turnLogTable")) return;
+    const R = D.get(k).recs, s = D.stats(k);
+    if (!R.length) { X.fillFrozen("turnLog", "", `<thead><tr><th>Unit</th><th>Status</th></tr></thead><tbody><tr><td class="excel-row-label">No turns yet</td><td>—</td></tr></tbody>`, ""); X.badge("turnLogBadge", SAMPLE, true); return; }
+    const rows = R.map(r => `<tr><td class="excel-row-label">${esc(r.unit)}</td><td>${esc(r.fp)}</td><td><span class="am-chip am-chip-${STATUS_CLS[r.status] || "book"}">${esc(r.status)}</span></td>
+      <td class="excel-number" data-sort="${+r.moveOut}">${mdy(r.moveOut)}</td><td class="excel-number" data-sort="${r.ready ? +r.ready : 0}">${mdy(r.ready)}</td><td class="excel-number" data-sort="${r.moveIn ? +r.moveIn : 0}">${r.moveIn ? mdy(r.moveIn) : "—"}</td>
+      <td class="excel-number">${int0(r.mrDays)}${r.ready ? "" : "+"}</td><td class="excel-number">${r.ready ? `${int0(r.mkDays)}${r.open && !r.moveIn ? "+" : ""}` : "—"}</td><td class="excel-number ${r.total > 30 ? "am-neg" : ""}">${int0(r.total)}${r.open && !r.moveIn ? "+" : ""}</td>
+      <td class="excel-number">${X.money0(r.rent)}</td><td class="excel-number">${X.money0(r.lossMR)}</td><td class="excel-number">${X.money0(r.lossMK)}</td><td class="excel-number">${X.money0(r.loss)}</td><td class="excel-number">${X.money0(r.cost)}</td></tr>`).join("");
+    const tot = R.reduce((a, r) => ({ mr: a.mr + r.lossMR, mk: a.mk + r.lossMK, l: a.l + r.loss, c: a.c + r.cost }), { mr: 0, mk: 0, l: 0, c: 0 });
+    X.fillFrozen("turnLog", `<p class="am-lede">${int0(R.length)} turns since ${mdy(new Date(D.asOf().getTime() - 120 * 864e5))}; a + means the turn is still open and the clock is running. Sort by any column.</p>`,
+      `<thead><tr><th>Unit</th><th>Unit Type</th><th>Status</th><th>Move-Out</th><th>Rent-Ready</th><th>Move-In</th><th>Make-Ready Days</th><th>Market Days</th><th>Days Vacant</th><th>Market Rent</th><th>Loss in Make-Ready</th><th>Loss on Market</th><th>Vacancy Loss</th><th>Turn Cost</th></tr></thead>
+       <tbody>${rows}<tr class="excel-total"><td class="excel-row-label">All Turns</td><td></td><td></td><td></td><td></td><td></td><td class="excel-number">${s.avgMR.toFixed(1)} avg</td><td class="excel-number">${s.avgMK.toFixed(1)} avg</td><td class="excel-number">${s.avgTotal.toFixed(1)} avg</td><td></td><td class="excel-number">${X.money0(tot.mr)}</td><td class="excel-number">${X.money0(tot.mk)}</td><td class="excel-number">${X.money0(tot.l)}</td><td class="excel-number">${X.money0(tot.c)}</td></tr></tbody>`,
+      `Days vacant runs to move-in, or to the rent roll date for open turns. Averages cover finished turns (make-ready covers every unit that reached rent-ready). Sample Data until make-ready work orders are connected.`);
+    X.badge("turnLogBadge", SAMPLE, true);
+  }
+
+  /* ---------- home page ---------- */
+  function renderCover(keys) {
+    if (!$("coverTurnsTable")) return;
+    keys = (keys || X.keys()).filter(k => projects[k]);
+    const rows = keys.map(k => ({ k, s: D.stats(k), d: D.get(k) })).filter(x => x.d.recs.length).sort((a, b) => b.s.loss90 - a.s.loss90);
+    const t = rows.reduce((a, { s }) => ({ mo: a.mo + s.moveOuts90, l: a.l + s.loss90, lm: a.lm + s.lossMR90, lk: a.lk + s.lossMK90, open: a.open + s.openNow, mr: a.mr + s.avgMR * s.moveOuts90, mk: a.mk + s.avgMK * s.moveOuts90, tot: a.tot + s.avgTotal * s.moveOuts90, day: a.day + s.perDayCut }), { mo: 0, l: 0, lm: 0, lk: 0, open: 0, mr: 0, mk: 0, tot: 0, day: 0 });
+    const body = rows.map(({ k, s, d }) => `<tr><td class="excel-row-label"><a class="excel-link" data-goto="${k}" data-anchor="turnsWorkCard">${esc(projects[k].name)}</a></td>
+      <td>${d.lu ? "Lease-up" : "Stabilized"}</td><td class="excel-number">${int0(s.moveOuts90)}</td><td class="excel-number ${s.avgMR > 10 ? "am-neg" : ""}">${s.avgMR.toFixed(1)}</td><td class="excel-number">${s.avgMK.toFixed(1)}</td>
+      <td class="excel-number ${s.avgTotal > 35 ? "am-neg" : ""}">${s.avgTotal.toFixed(1)}</td><td class="excel-number">${int0(s.openNow)}</td><td class="excel-number">${int0(s.oldest)}</td>
+      <td class="excel-number">${X.money0(s.lossMR90)}</td><td class="excel-number">${X.money0(s.lossMK90)}</td><td class="excel-number">${X.money0(s.loss90)}</td><td class="excel-number">${X.money0(s.perDayCut)}</td></tr>`).join("");
+    const w = (x) => t.mo ? (x / t.mo).toFixed(1) : "—";
+    X.fillFrozen("coverTurns", `<div class="am-strip">
+        <div><span>Move-outs, last 90 days</span><strong>${int0(t.mo)}</strong><em>${int0(rows.length)} properties</em></div>
+        <div><span>Move-out to move-in</span><strong>${w(t.tot)} days</strong><em>${w(t.mr)} make-ready · ${w(t.mk)} on market</em></div>
+        <div><span>Vacancy loss, last 90 days</span><strong>${U.k$(t.l)}</strong><em>${U.k$(t.lm)} in make-ready · ${U.k$(t.lk)} on market</em></div>
+        <div><span>One day faster, every turn</span><strong>${U.k$(t.day)}</strong><em>rent kept a year at today's move-out pace</em></div></div>`,
+      `<thead><tr><th>Property</th><th>Book</th><th>Move-Outs 90 Days</th><th>Make-Ready Days</th><th>Market Days</th><th>Move-Out to Move-In</th><th>In Turn Now</th><th>Oldest Open, Days</th><th>Loss in Make-Ready</th><th>Loss on Market</th><th>Vacancy Loss 90 Days</th><th>Worth of One Day a Year</th></tr></thead>
+       <tbody>${body}<tr class="excel-total"><td class="excel-row-label">Portfolio</td><td></td><td class="excel-number">${int0(t.mo)}</td><td class="excel-number">${w(t.mr)}</td><td class="excel-number">${w(t.mk)}</td><td class="excel-number">${w(t.tot)}</td><td class="excel-number">${int0(t.open)}</td><td></td><td class="excel-number">${X.money0(t.lm)}</td><td class="excel-number">${X.money0(t.lk)}</td><td class="excel-number">${X.money0(t.l)}</td><td class="excel-number">${X.money0(t.day)}</td></tr></tbody>`,
+      `Make-ready is move-out to rent-ready; market days are rent-ready to move-in. Vacancy loss is days vacant at market rent, inside the last 90 days. Worth of one day: annual move-outs × average daily rent, the rent kept a year if every turn finished one day sooner. Sorted by vacancy loss. Sample Data until make-ready work orders flow from Entrata.`);
+    X.badge("coverTurnsBadge", SAMPLE, true);
+  }
+  return { retention, renderProperty, renderCover };
+})();
+
+/* ============================================================
+   CASH FLOW OUTLOOK: the property page card
+   ============================================================ */
+const AM_CASH_CARD = (() => {
+  const X = AM_XP, U = AM_FCU, { $, esc, fin, pct1, int0, x2 } = X;
+  function render(k) {
+    const body = $("cashOutlookBody"); if (!body || !projects[k]) return;
+    const c = AM_FC.compare(k), b = c.base.tot[0], s = c.scen.tot[0], ed = c.edited, n = AM_SCENARIO.count(k), np = Object.keys(AM_SCENARIO.port()).length;
+    const d = (f, tiny) => ed && Math.abs(s[f] - b[f]) >= (tiny || 0.5) ? s[f] - b[f] : null;
+    const pt = f => ed && Math.abs(s[f] - b[f]) >= 0.0005 ? s[f] - b[f] : null;
+    body.innerHTML = `
+      <div class="am-status-head"><span class="am-chip am-chip-${s.cf < 0 ? "att" : s.dscr < 1.25 ? "wat" : "ok"}">${s.cf < 0 ? "Cash flow negative" : s.dscr < 1.25 ? "Thin coverage" : "Covering debt"}</span>
+        ${ed ? `<span class="am-chip am-chip-wat">${n + np} what-if${n + np === 1 ? "" : "s"} applied</span>` : `<span class="am-chip am-chip-book">Current course</span>`}
+        <span class="am-week-label">${AM_FC.mLong(0)} to ${AM_FC.mLong(11)}</span></div>
+      <div class="am-tiles">
+        ${U.tile("NOI, next 12 months", U.k$(s.noi), `${pct1(s.noi / s.egi)} margin`, d("noi") !== null ? U.sk$(d("noi")) : "", U.cls(d("noi")))}
+        ${U.tile("Cash flow after debt service", U.k$(s.cf), `after ${U.k$(s.ds)} debt service`, d("cf") !== null ? U.sk$(d("cf")) : "", U.cls(d("cf")))}
+        ${U.tile("Debt coverage", x2(s.dscr), "NOI ÷ interest-only debt service", ed && Math.abs(s.dscr - b.dscr) >= 0.005 ? `${s.dscr > b.dscr ? "+" : "−"}${Math.abs(s.dscr - b.dscr).toFixed(2)}x` : "", U.cls(s.dscr - b.dscr, 0.005))}
+        ${U.tile("Average occupancy", pct1(s.occPct), `${pct1(s.occEndPct)} by ${AM_FC.mLabel(11)}`, pt("occPct") !== null ? U.spts(pt("occPct")) : "", U.cls(s.occPct - b.occPct, 0.0005))}
+        ${U.tile("Vacancy loss", U.k$(s.vac), `${U.k$(s.vacMR)} of it in make-ready`, d("vac") !== null ? U.sk$(d("vac")) : "", U.cls(-(s.vac - b.vac)))}
+        ${U.tile(`Value at a ${(c.B.cap * 100).toFixed(2)}% cap`, U.k$(s.value), "recurring NOI ÷ cap rate", d("value", 500) !== null ? U.sk$(d("value", 500)) : "", U.cls(d("value", 500)))}
+      </div>
+      <div class="fc-outlook-chart" id="cashOutlookChart"></div>
+      <div class="xp-readout" id="cashOutlookRead">Hover the chart to read any month.</div>
+      <div class="fc-outlook-foot">
+        <p class="am-lede">${ed ? "Blue is with your what-ifs (rent tests from Pricing Guidance, faster turns, expenses, budget items); grey dashed is the current course." : "This is the current course: today's rent roll rolled forward at today's leasing pace, renewal rate, make-ready time and expense run-rate. Test a rent in Pricing Guidance or a turn time in Unit Turns and it shows here."}</p>
+        <div class="am-wi-rowbtns"><button type="button" class="am-btn" data-cash-open>Open Cash Flow Forecast</button>${n ? '<button type="button" class="am-btn am-btn-ghost" data-cash-clear>Clear This Property\'s What-Ifs</button>' : ""}</div>
+      </div>
+      <div class="am-footnote"><p>Cash flow after debt service is NOI less interest-only debt service, replacement reserves and capital budget items. ${c.B.sample ? "Expenses, other income and debt come from the dashboard's sample financials until the budget feed is connected; occupancy, rents and lease dates come from the rent roll." : "The Gallery's expenses, other income and loan are the Bridge Scenario v06 figures; occupancy, rents and lease dates come from the rent roll."}</p></div>`;
+    X.badge("cashOutlookBadge", c.B.sample ? X.SAMPLE : "AM Model · Rent Roll", c.B.sample);
+    const host = $("cashOutlookChart"), read = $("cashOutlookRead"), M = c.scen.M, MB = c.base.M;
+    U.timeChart(host, { labels: M.map(m => m.label), label: "Monthly cash flow after debt service, what-if and current course",
+      panels: [{ h: 150, fmt: U.k$, zero: true, series: (ed ? [{ values: MB.map(m => m.cf), color: U.C.now, dash: true }] : []).concat([{ values: M.map(m => m.cf), color: U.C.what }]) }],
+      marks: [{ i: 1, label: "2027" }, { i: 13, label: "2028" }],
+      onAt: i => { if (i === null) { read.classList.remove("is-on"); read.textContent = "Hover the chart to read any month."; return; } read.classList.add("is-on");
+        read.textContent = `${AM_FC.mLong(i)} · cash flow ${U.k$(M[i].cf)}${ed ? ` (${U.sk$(M[i].cf - MB[i].cf)} vs current course)` : ""} · NOI ${U.k$(M[i].noi)} · ${pct1(M[i].occPct)} occupied`; } });
+    body.dataset.key = k;
+    if (!body.__wired) {
+      body.__wired = true;
+      body.addEventListener("click", e => {
+        const kk = body.dataset.key;
+        if (e.target.closest("[data-cash-open]") && typeof AM_FC_PAGE !== "undefined") AM_FC_PAGE.openFor(kk);
+        if (e.target.closest("[data-cash-clear]")) AM_SCENARIO.clear(kk);
+      });
+      AM_SCENARIO.on(kk => { if ((kk === body.dataset.key || kk === "*") && body.offsetParent !== null) render(body.dataset.key); });
+      let rt = null; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (body.offsetParent !== null && body.dataset.key) render(body.dataset.key); }, 180); });
+    }
+  }
+  return { render };
+})();
+
+
+/* ============================================================
+   CASH FLOW FORECAST PAGE
+   Left dropdown → Cash Flow Forecast. Full TGC Portfolio shows the
+   portfolio levers and every property; pick a property for its
+   levers, results, drivers, ripple over time, sensitivity, unit
+   types and the monthly statement. Every input is a what-if.
+   ============================================================ */
+const AM_FC_PAGE = (() => {
+  const X = AM_XP, U = AM_FCU, { $, esc, fin, pct1, int0, x2 } = X;
+  const VALUE = "cashforecast";
+  const SECTIONS = [["Levers & Results", "fcTopCard"], ["Over Time", "fcChartCard"], ["Drivers", "fcDriversCard"], ["Sensitivity", "fcSensCard"],
+                    ["Unit Types", "fcRollCard"], ["Monthly Statement", "fcStmtCard"]];
+  const FREEZE = ["fcStmtCard", "fcLandingCard"];
+  const CTRL = AM_FC.CTRL;
+  const FMT = { pct: { mul: 100, suf: "%", dec: 2 }, mul: { mul: 100, suf: "%", dec: 0 }, x: { mul: 1, suf: "x", dec: 2 }, days: { mul: 1, suf: "days", dec: 1 },
+                usd: { mul: 1, pre: "$", dec: 0, sep: true }, usdmo: { mul: 1, pre: "$", suf: "/mo", dec: 0, sep: true }, pp: { mul: 1, suf: "%", dec: 1, signed: true },
+                ppts: { mul: 1, suf: "pts", dec: 2, signed: true }, wk: { mul: 1, suf: "wk", dec: 0, signed: true }, dd: { mul: 1, suf: "days", dec: 1, signed: true } };
+  const TAXPAY = [["mo", "Monthly escrow"], ["semi", "Twice a year (Feb, Jun)"], ["annual", "Once a year (Apr)"]];
+  const INSPAY = [["mo", "Monthly"], ["annual", "All at renewal"]];
+  const LEVERS = [
+    ["Leasing & Renewals", [["traffic", "Leasing traffic, vs today's pace", "mul", 5], ["renewal", "Renewal rate", "pct", 1], ["renInc", "Renewal increase", "pct", 0.5], ["elastic", "Price response", "x", 0.25]]],
+    ["Unit Turns", [["turnDays", "Make-ready days", "days", 0.5], ["turnCost", "Cost per turn", "usd", 25]]],
+    ["Other Income & Bad Debt", [["oiPU", "Other income per occupied home", "usdmo", 1], ["badDebt", "Bad debt, of rent", "pct", 0.25]]],
+    ["Operating Expenses, a Year", CTRL.map(([f, l]) => [f, l, "usd", 500]).concat([["mgmtPct", "Management fee, of EGI", "pct", 0.25]])],
+    ["Taxes & Insurance", [["taxes", "Property taxes, a year", "usd", 1000], ["taxChg", "Tax change from Jan 2027", "pct", 0.5], ["taxPay", "Tax payments", "sel", TAXPAY],
+                           ["insurance", "Insurance, a year", "usd", 500], ["insRenewMi", "Insurance renews", "month"], ["insChg", "Premium change at renewal", "pct", 1], ["insPay", "Premium paid", "sel", INSPAY]]],
+    ["Debt & Reserves", [["rate", "Interest rate", "pct", 0.05], ["reservesPU", "Reserves per home, a year", "usd", 25]]]
+  ];
+  const PORT_LEVERS = [["rentPct", "All asking rents", "pp", 0.5], ["wkDelta", "Weeks free, every new lease", "wk", 1], ["renIncPts", "Renewal increase", "ppts", 0.25], ["turnDaysDelta", "Make-ready days", "dd", 0.5],
+                       ["opexPct", "Controllable expenses", "pp", 1], ["taxPct", "Property taxes", "pp", 1], ["insPct", "Insurance premiums", "pp", 1], ["ratePts", "Interest rate", "ppts", 0.05]];
+  const LIMITS = { traffic: [0, 4], renewal: [0, 0.95], renInc: [-0.2, 0.3], elastic: [0, 8], turnDays: [0, 90], badDebt: [0, 0.3], mgmtPct: [0, 0.1], rate: [0, 0.2], taxChg: [-0.6, 2], insChg: [-0.6, 3],
+                   rentPctAll: [-40, 40], wkDelta: [-16, 16], rentPct: [-40, 40], renIncPts: [-20, 20], turnDaysDelta: [-30, 60], opexPct: [-50, 100], taxPct: [-60, 200], insPct: [-60, 300], ratePts: [-10, 10] };
+  const NEG_OK = new Set(["renInc", "taxChg", "insChg", "rentPctAll", "wkDelta", "rentPct", "renIncPts", "turnDaysDelta", "opexPct", "taxPct", "insPct", "ratePts"]);
+  const state = { w: 0, metric: "cf", stmt: "scen" };
+  const mL = AM_FC.mLabel, mLong = AM_FC.mLong;
+
+  /* ---------- fields ---------- */
+  const shown = (f, v) => { const F = FMT[f], n = (v || 0) * F.mul; const s = F.sep ? Math.round(n).toLocaleString("en-US") : n.toFixed(F.dec); return F.signed && n > 0 ? `+${s}` : s; };
+  const parseIn = s => parseFloat(String(s).replace(/[^0-9.\-]/g, ""));
+  const fmtVal = (f, v, opts) => f === "month" ? mLong(v) : f === "sel" ? ((opts || []).find(o => o[0] === v) || [, v])[1] : `${FMT[f].pre || ""}${shown(f, v)}${FMT[f].suf ? (FMT[f].suf.startsWith("/") ? "" : " ") + FMT[f].suf : ""}`;
+  function field(scope, key, label, f, step, val, baseVal, opts) {
+    const changed = f === "sel" ? val !== baseVal : Math.abs((val ?? 0) - (baseVal ?? 0)) > 1e-9;
+    let input;
+    if (f === "month" || f === "sel") {
+      const list = f === "month" ? Array.from({ length: 12 }, (_, i) => [i, mLong(i)]) : opts;
+      input = `<span class="rf-input"><select class="am-sort" data-fc="${key}" data-f="${f}" data-scope="${scope}" aria-label="${esc(label)}">${list.map(([v, l]) => `<option value="${v}"${String(v) === String(val) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></span>`;
+    } else {
+      const F = FMT[f];
+      input = `<span class="rf-input${F.pre ? " pre" : ""}${F.suf && F.suf.length > 2 ? " wide-suf" : ""}">${F.pre ? `<b>${F.pre}</b>` : ""}<input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-step="${step}" value="${shown(f, val)}" data-fc="${key}" data-f="${f}" data-scope="${scope}" aria-label="${esc(label)}"><em>${F.suf || ""}</em></span>`;
+    }
+    return `<label class="rf-field${changed ? " is-changed" : ""}" data-field="${scope}:${key}"><span class="rf-label">${esc(label)}</span>${input}<span class="rf-was">Today: ${esc(fmtVal(f, baseVal, opts))}<button type="button" data-fc-undo="${scope}:${key}">Undo</button></span></label>`;
+  }
+
+  /* ---------- page state ---------- */
+  let root = null, comm = "all", observer = null, cur = null;
+  const isOpen = () => !!root && root.style.display !== "none";
+  function valueOf(k, key) { const p = AM_SCENARIO.prop(k), B = AM_FC.base(k); return key in p.lv ? p.lv[key] : B[key]; }
+
+  /* ---------- property: levers ---------- */
+  function buildTop() {
+    const k = cur, B = AM_FC.base(k), p = AM_SCENARIO.prop(k), n = AM_SCENARIO.count(k), port = AM_SCENARIO.port(), np = Object.keys(port).length;
+    const chip = (attr, v, l, on) => `<button class="am-fchip ${on ? "on" : ""}" ${attr}="${v}">${esc(l)}</button>`;
+    const rentRows = B.types.map(t => {
+      const tw = t.fp in p.rents ? p.rents[t.fp] : t.ask, wk = t.fp in p.wk ? p.wk[t.fp] : t.wk0;
+      const occ = t.leases.length + t.notices.length;
+      return `<tr data-fp="${esc(t.fp)}"><td class="excel-row-label">${esc(t.fp)}</td><td class="excel-number">${int0(occ)} / ${int0(t.N)}</td><td class="excel-number">${t.inPlace ? X.money0(t.inPlace) : "—"}</td>
+        <td class="excel-number">${X.money0(t.ask)}</td><td class="am-pw-input${t.fp in p.rents ? " am-wi-on" : ""}"><span class="am-dollar">$</span><input type="number" step="5" min="0" value="${Math.round(tw)}" data-fc-rent="${esc(t.fp)}" aria-label="What-if asking rent for ${esc(t.fp)}"></td>
+        <td class="am-pw-input am-pw-wk${t.fp in p.wk ? " am-wi-on" : ""}"><input type="number" step="1" min="0" max="16" value="${wk}" data-fc-wk="${esc(t.fp)}" aria-label="What-if weeks free for ${esc(t.fp)}"><span>now ${int0(t.wk0)}</span></td>
+        <td class="excel-number" data-fcv="eff-${esc(t.fp)}"></td></tr>`;
+    }).join("");
+    const items = AM_FC.inputs(k, "all").items;
+    const itemRows = items.map(it => it.added
+      ? `<tr data-item="${esc(it.id)}" class="fc-item-added"><td><input type="text" class="fc-item-name" value="${esc(it.name)}" data-fc-added="${esc(it.id)}" data-fld="name" aria-label="Item name"></td>
+          <td><select class="am-sort" data-fc-added="${esc(it.id)}" data-fld="mi">${Array.from({ length: 24 }, (_, i) => `<option value="${i}"${i === it.mi ? " selected" : ""}>${mL(i)}</option>`).join("")}</select></td>
+          <td class="am-pw-input"><span class="am-dollar">$</span><input type="number" step="50" min="0" value="${Math.round(it.budget || 0)}" data-fc-added="${esc(it.id)}" data-fld="budget" aria-label="Budget"></td>
+          <td class="am-pw-input am-wi-on"><span class="am-dollar">$</span><input type="number" step="50" min="0" value="${Math.round(it.amt)}" data-fc-added="${esc(it.id)}" data-fld="amt" aria-label="What-if amount"></td>
+          <td class="excel-number" data-fcv="iv-${esc(it.id)}"></td>
+          <td><select class="am-sort" data-fc-added="${esc(it.id)}" data-fld="kind"><option value="opex"${it.kind !== "capex" ? " selected" : ""}>Operating</option><option value="capex"${it.kind === "capex" ? " selected" : ""}>Capital</option></select></td>
+          <td><button type="button" class="fc-x" data-fc-del="${esc(it.id)}" aria-label="Remove ${esc(it.name)}">×</button></td></tr>`
+      : `<tr data-item="${esc(it.id)}"><td class="excel-row-label">${esc(it.name)}</td><td>${mL(it.mi)}</td><td class="excel-number">${X.money0(it.budget)}</td>
+          <td class="am-pw-input${it.id in p.items ? " am-wi-on" : ""}"><span class="am-dollar">$</span><input type="number" step="50" min="0" value="${Math.round(it.amt)}" data-fc-item="${esc(it.id)}" aria-label="What-if amount for ${esc(it.name)} ${mL(it.mi)}"></td>
+          <td class="excel-number" data-fcv="iv-${esc(it.id)}"></td><td>${it.kind === "capex" ? "Capital" : "Operating"}${it.recur ? ' <span class="am-tag">yearly</span>' : ""}</td><td></td></tr>`).join("");
+    const groups = LEVERS.map(([g, fs]) => `<div class="rf-group"><h5>${esc(g)}</h5>${fs.map(([key, label, f, step]) =>
+      field("prop", key, label, f, step, valueOf(k, key), B[key], Array.isArray(step) ? step : null)).join("")}${g === "Leasing & Renewals" ? `
+      <div class="fc-toggle"><span class="rf-label">Renewal rent</span><span>${chip("data-fc-rencap", "0", "In-place + increase", !valueOf(k, "renCap"))}${chip("data-fc-rencap", "1", "Capped at asking", !!valueOf(k, "renCap"))}</span></div>` : ""}</div>`).join("");
+    $("fcTopCardBody").innerHTML = `<div class="rf-top fc-top fc-prop">
+      <div class="rf-presets">
+        <div class="am-filter"><span class="am-filter-label">Show</span>${AM_FC.WINDOWS.map(([, , l], i) => chip("data-fc-w", i, l, state.w === i)).join("")}</div>
+        <div class="rf-spacer"><span class="rf-changed" id="fcChanged"></span><button type="button" class="am-btn am-btn-ghost" data-fc-clear${n ? "" : " disabled"}>Clear What-Ifs</button></div>
+      </div>
+      <div class="fc-main">
+      <div class="rf-groups fc-groups">
+        <div class="rf-group fc-span"><h5>Asking Rents &amp; Concessions</h5>
+          <div class="fc-rent-top">${field("prop", "rentPctAll", "All asking rents ±", "pp", 0.5, valueOf(k, "rentPctAll"), 0)}${field("prop", "wkDelta", "Weeks free, all new leases ±", "wk", 1, valueOf(k, "wkDelta"), 0)}${field("prop", "rentStart", "These start", "month", null, valueOf(k, "rentStart"), 0)}</div>
+          <div class="excel-table-wrap fc-mini-wrap"><table class="excel-table fc-rents"><thead><tr><th>Unit Type</th><th>Occupied</th><th>In-Place</th><th>Asking Now</th><th>What-If Asking</th><th>What-If Wks Free</th><th>Effective Rent Δ</th></tr></thead><tbody>${rentRows}</tbody></table></div>
+          <p class="xp-note">The same tests as Pricing Guidance on the property page. New leases sign at the what-if asking rent; residents already here only see a change when their lease renews. A lower effective rent leases faster, by the price response below.</p>
+        </div>
+        ${groups}
+      </div>
+      <div class="rf-side" id="fcSide"></div>
+      </div>
+        <div class="rf-group fc-items-block"><h5>Budget Items &amp; One-Time Spending</h5>
+          <div class="excel-table-wrap fc-mini-wrap fc-items-wrap"><table class="excel-table fc-items"><thead><tr><th>Item</th><th>Month</th><th>Budget</th><th>What-If</th><th>Variance</th><th>Type</th><th></th></tr></thead><tbody>${itemRows}
+            <tr class="fc-add-row"><td><input type="text" class="fc-item-name" placeholder="Add an item, e.g. Resident event" data-fc-new="name" aria-label="New item name"></td>
+              <td><select class="am-sort" data-fc-new="mi">${Array.from({ length: 24 }, (_, i) => `<option value="${i}">${mL(i)}</option>`).join("")}</select></td>
+              <td class="am-pw-input"><span class="am-dollar">$</span><input type="number" step="50" min="0" placeholder="0" data-fc-new="budget" aria-label="New item budget"></td>
+              <td class="am-pw-input"><span class="am-dollar">$</span><input type="number" step="50" min="0" placeholder="0" data-fc-new="amt" aria-label="New item what-if amount"></td>
+              <td></td><td><select class="am-sort" data-fc-new="kind"><option value="opex">Operating</option><option value="capex">Capital</option></select></td>
+              <td><button type="button" class="am-btn" data-fc-add>Add</button></td></tr></tbody></table></div>
+          <p class="xp-note">Budgeted items are already inside the expense lines above, so only the variance moves the forecast: budget $800 for a holiday party, test $2,000, and that month's cash flow drops $1,200. Operating items hit NOI; capital items sit below NOI. Yearly items count toward value; one-time items do not.</p>
+        </div>
+      <div class="am-footnote"><p>Change any field and every figure on this page re-runs; yellow fields differ from today. Your what-ifs stay in this browser and nothing is sent or approved.${np ? ` Portfolio levers are also on (${PORT_LEVERS.filter(([f]) => port[f]).map(([f, l]) => `${l.toLowerCase()} ${shown(PORT_LEVERS.find(x => x[0] === f)[2], port[f])}${FMT[PORT_LEVERS.find(x => x[0] === f)[2]].suf}`).join(", ")}); change them on Full TGC Portfolio.` : ""} ${B.sample ? "Starting rents, units and lease dates are the rent roll; expenses, other income and the loan are the dashboard's sample financials until the budget feed is connected." : "Starting rents, units and lease dates are the rent roll; expenses, other income, taxes, insurance and the loan are the Bridge Scenario v06 figures."} Leasing pace starts at the last 90 days of new leases (${(B.sign90 / 3).toFixed(1)} a month)${B.preLease ? "; this property has no leasing history yet, so the pace is a placeholder of 5% of homes a month: set Leasing traffic to your plan" : ""}.</p></div>
+    </div>`;
+    syncFields();
+  }
+
+  /* the lever panel stays put while typing; this refreshes what it shows */
+  function syncFields() {
+    if (!cur || !$("fcTopCardBody")) return;
+    const k = cur, B = AM_FC.base(k), p = AM_SCENARIO.prop(k);
+    $("fcTopCardBody").querySelectorAll(".rf-field").forEach(el => {
+      const [scope, key] = el.dataset.field.split(":"); if (scope !== "prop") return;
+      const changed = key in p.lv;
+      el.classList.toggle("is-changed", changed);
+      const inp = el.querySelector("[data-fc]");
+      if (inp && document.activeElement !== inp) { const v = valueOf(k, key); if (inp.tagName === "SELECT") inp.value = String(v); else inp.value = shown(inp.dataset.f, v); }
+    });
+    const I = AM_FC.inputs(k, "all"), top = $("fcTopCardBody");
+    /* inputs changed from elsewhere (Pricing Guidance, Unit Turns, a nudge) show their new values */
+    B.types.forEach(t => {
+      const r = top.querySelector(`input[data-fc-rent="${CSS.escape(t.fp)}"]`), w = top.querySelector(`input[data-fc-wk="${CSS.escape(t.fp)}"]`);
+      if (r) { if (document.activeElement !== r) r.value = Math.round(t.fp in p.rents ? p.rents[t.fp] : t.ask); r.parentElement.classList.toggle("am-wi-on", t.fp in p.rents); }
+      if (w) { if (document.activeElement !== w) w.value = t.fp in p.wk ? p.wk[t.fp] : t.wk0; w.parentElement.classList.toggle("am-wi-on", t.fp in p.wk); }
+    });
+    B.items.forEach(it => {
+      const inp = top.querySelector(`input[data-fc-item="${CSS.escape(it.id)}"]`); if (!inp) return;
+      if (document.activeElement !== inp) inp.value = Math.round(it.id in p.items ? p.items[it.id] : it.budget);
+      inp.parentElement.classList.toggle("am-wi-on", it.id in p.items);
+    });
+    I.types.forEach(t => {
+      const cell = $("fcTopCardBody").querySelector(`[data-fcv="eff-${CSS.escape(t.fp)}"]`); if (!cell) return;
+      const e1 = t.W * (1 - t.wk / (t.term * 4.345)), e0 = t.ask * (1 - t.wk0 / (t.term * 4.345)), d = e1 - e0;
+      cell.textContent = Math.round(d) === 0 ? "—" : `${U.s$(d)} (${d > 0 ? "+" : "−"}${Math.abs(d / e0 * 100).toFixed(1)}%)`;
+      cell.className = `excel-number ${d > 0.5 ? "am-pos" : d < -0.5 ? "am-neg" : ""}`;
+    });
+    I.items.forEach(it => {
+      const cell = $("fcTopCardBody").querySelector(`[data-fcv="iv-${CSS.escape(it.id)}"]`); if (!cell) return;
+      const v = it.amt - (it.budget || 0);
+      cell.textContent = Math.round(v) === 0 ? "—" : U.s$(-v);
+      cell.className = `excel-number ${v > 0.5 ? "am-neg" : v < -0.5 ? "am-pos" : ""}`;
+    });
+    const n = AM_SCENARIO.count(k), ch = $("fcChanged");
+    if (ch) ch.innerHTML = n ? `<strong>${n}</strong> what-if${n === 1 ? "" : "s"} on this property` : "Showing the current course";
+    const clr = $("fcTopCardBody").querySelector("[data-fc-clear]"); if (clr) clr.disabled = !n;
+  }
+
+  /* ---------- property: results beside the levers ---------- */
+  function sentence(c, w) {
+    const b = c.base.tot[w], s = c.scen.tot[w], wl = AM_FC.WINDOWS[w][2].toLowerCase(), M = c.scen.M, MB = c.base.M;
+    const occ0 = c.B.occ0 / c.B.Nrent;
+    if (!c.edited) return `Current course: ${pct1(occ0)} occupied on the rent roll, ${pct1(s.occEndPct)} by ${mLong(AM_FC.WINDOWS[w][1] - 1)}. Over the ${wl}, NOI is ${U.k$(s.noi)} and cash flow after debt service ${U.k$(s.cf)}${s.dscr !== null ? ` (${x2(s.dscr)} coverage)` : ""}. Change any lever to see what follows from it.`;
+    const drv = AM_FC.drivers(cur) || [], top = drv.slice().sort((a, z) => Math.abs(z.d[w].cf) - Math.abs(a.d[w].cf))[0];
+    const at = i => U.sk$(M[i].cf - MB[i].cf);
+    return `With your what-ifs, cash flow over the ${wl} moves ${U.sk$(s.cf - b.cf)} to ${U.k$(s.cf)} (NOI ${U.sk$(s.noi - b.noi)}), and occupancy averages ${pct1(s.occPct)} (${U.spts(s.occPct - b.occPct)}). ${top && Math.abs(top.d[w].cf) >= 500 ? `${top.label} does the most (${U.sk$(top.d[w].cf)}). ` : ""}Month by month the change builds: ${at(0)} in ${mL(0)}, ${at(2)} by ${mL(2)}, ${at(5)} by ${mL(5)}, ${at(11)} by ${mL(11)}${state.w !== 0 ? `, ${at(23)} by ${mL(23)}` : ""}.`;
+  }
+  function renderSide() {
+    const k = cur, c = AM_FC.compare(k), w = state.w, b = c.base.tot[w], s = c.scen.tot[w], ed = c.edited;
+    const dd = (f, tiny = 0.5) => ed && Math.abs(s[f] - b[f]) >= tiny ? s[f] - b[f] : null;
+    const tl = (key, label, val, sub, f, fmtD, tiny, invert) => { const d = dd(f, tiny); return U.tile(label, val, sub, d !== null ? fmtD(d) : "", d === null ? "" : U.cls(invert ? -d : d, 0), key); };
+    const st = s.cf < 0 ? ["att", "Cash flow negative"] : s.dscr !== null && s.dscr < 1.25 ? ["wat", "Thin coverage"] : ["ok", "Covering debt"];
+    const drv = ed ? (AM_FC.drivers(k) || []) : [];
+    const maxD = Math.max(1, ...drv.map(x => Math.abs(x.d[w].cf)));
+    $("fcSide").innerHTML = `
+      <div class="am-status-head"><span class="am-chip am-chip-${st[0]}">${st[1]}</span>${ed ? '<span class="am-chip am-chip-wat">What-if</span>' : '<span class="am-chip am-chip-book">Current course</span>'}<span class="am-week-label">${esc(AM_FC.WINDOWS[w][2])}</span></div>
+      <p class="rf-answer" data-v="fc-answer">${esc(sentence(c, w))}</p>
+      <div class="am-tiles">
+        ${tl("t-noi", "NOI", U.k$(s.noi), `${pct1(s.noi / s.egi)} of EGI`, "noi", U.sk$)}
+        ${tl("t-cf", "Cash flow after debt", U.k$(s.cf), `after ${U.k$(s.ds)} debt service`, "cf", U.sk$)}
+        ${tl("t-occ", "Average occupancy", pct1(s.occPct), `${pct1(s.occEndPct)} at the end`, "occPct", U.spts, 0.0005)}
+        ${tl("t-dscr", "Debt coverage", x2(s.dscr), "NOI ÷ debt service", "dscr", v => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}x`, 0.005)}
+        ${tl("t-rent", "Rent per occupied home", X.money0(s.rentPerOcc), "in-place, last month", "rentPerOcc", U.s$, 0.5)}
+        ${tl("t-vac", "Vacancy loss", U.k$(s.vac), `${U.k$(s.vacMR)} in make-ready`, "vac", U.sk$, 0.5, true)}
+        ${tl("t-conc", "Concessions", U.k$(s.conc), `${int0(s.newLeases)} new leases`, "conc", U.sk$, 0.5, true)}
+        ${tl("t-val", `Value at ${(c.B.cap * 100).toFixed(2)}% cap`, U.k$(s.value), "recurring NOI ÷ cap", "value", U.sk$, 500)}
+      </div>
+      ${ed ? `<div class="fc-drv-mini"><h5>What drives the cash flow change</h5>${drv.filter(x => Math.abs(x.d[w].cf) >= 1).map(x => {
+        const v = x.d[w].cf, wpx = Math.max(2, Math.abs(v) / maxD * 100);
+        return `<div class="fc-drv-row"><span>${esc(x.label)}</span><span class="fc-drv-bar"><i class="${v >= 0 ? "pos" : "neg"}" style="width:${wpx / 2}%;${v >= 0 ? "left:50%" : `right:50%`}"></i></span><strong class="${v >= 0 ? "am-pos" : "am-neg"}">${U.sk$(v)}</strong></div>`;
+      }).join("") || '<p class="am-empty">These what-ifs do not move cash flow in this window.</p>'}</div>` : ""}`;
+    X.badge("fcTopCardBadge", badgeText(), c.B.sample);
+    fitSide();
+  }
+  /* the results panel stays in view beside the levers, unless it is taller than the screen */
+  function fitSide() {
+    const side = $("fcSide"); if (!side) return;
+    const bar = $("amSubnav"), top = 16 + (bar && !bar.hidden ? bar.getBoundingClientRect().height : 0);
+    side.style.top = `${Math.round(top)}px`;
+    side.classList.toggle("fc-nostick", side.offsetHeight > window.innerHeight - top - 16);
+  }
+  const badgeText = () => { const B = AM_FC.base(cur); return B.sample ? X.SAMPLE : "Bridge v06 · Rent Roll"; };
+
+  /* ---------- property: over time ---------- */
+  const METRICS = { cf: ["Cash flow after debt service", m => m.cf, U.k$], noi: ["NOI", m => m.noi, U.k$], rent: ["Rent collected", m => m.rent - m.conc, U.k$], occ: ["Occupancy", m => m.occPct, v => `${(v * 100).toFixed(0)}%`] };
+  function drawChart() {
+    const k = cur, c = AM_FC.compare(k), M = c.scen.M, MB = c.base.M, ed = c.edited, [mlab, get, fmt] = METRICS[state.metric];
+    const host = $("fcChart"), read = $("fcChartRead"); if (!host) return;
+    const panels = [{ h: 180, fmt, zero: state.metric !== "occ", title: mlab, series: (ed ? [{ values: MB.map(get), color: U.C.now, dash: true }] : []).concat([{ values: M.map(get), color: U.C.what }]) }];
+    if (ed) panels.push({ h: 70, fmt: state.metric === "occ" ? (v => `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}`) : U.k$, zero: true, title: "Change vs current course", series: [], bars: { values: M.map((m, i) => get(m) - get(MB[i])), tiny: state.metric === "occ" ? 0.0001 : 1 } });
+    if (state.metric !== "occ") panels.push({ h: 70, fmt: v => `${(v * 100).toFixed(0)}%`, title: "Occupancy", series: (ed ? [{ values: MB.map(m => m.occPct), color: U.C.now, dash: true }] : []).concat([{ values: M.map(m => m.occPct), color: U.C.what }]) });
+    const start = valueOf(k, "rentStart") || 0;
+    U.timeChart(host, { labels: M.map(m => m.label), label: `${mlab} by month, what-if and current course. Hover or use the arrow keys to read a month.`, panels,
+      marks: [{ i: 1, label: "2027" }, { i: 13, label: "2028" }].concat(ed && start > 0 ? [{ i: start, label: "What-ifs start", color: "rgba(176,58,46,0.4)" }] : []),
+      onAt: i => {
+        if (i === null) { read.classList.remove("is-on"); read.textContent = "Hover the chart to read any month."; return; }
+        read.classList.add("is-on"); const m = M[i], mb = MB[i];
+        read.textContent = `${mLong(i)} · ${mlab.toLowerCase()} ${fmt(get(m))}${ed ? ` vs ${fmt(get(mb))} on the current course (${state.metric === "occ" ? U.spts(get(m) - get(mb)) : U.sk$(get(m) - get(mb))})` : ""} · ${pct1(m.occPct)} occupied · ${m.newLeases.toFixed(1)} new leases · ${m.moveOuts.toFixed(1)} move-outs · NOI ${U.k$(m.noi)} · cash flow ${U.k$(m.cf)}`;
+      } });
+  }
+  function renderChart() {
+    const ed = AM_FC.compare(cur).edited;
+    const chip = (v, l) => `<button class="am-fchip ${state.metric === v ? "on" : ""}" data-fc-metric="${v}">${esc(l)}</button>`;
+    $("fcChartCardBody").innerHTML = `<div class="cp-controls"><div class="am-filter"><span class="am-filter-label">Measure</span>${chip("cf", "Cash Flow")}${chip("noi", "NOI")}${chip("rent", "Rent Collected")}${chip("occ", "Occupancy")}</div>
+        <div class="am-legend" style="margin:0">${ed ? X.legendLine("Current course", U.C.now) : ""}${X.legendLine(ed ? "With your what-ifs" : "Current course", U.C.what)}${ed ? X.legendSq("Better", U.C.pos) + X.legendSq("Worse", U.C.neg) : ""}</div></div>
+      <div id="fcChart"></div><div class="xp-readout" id="fcChartRead">Hover the chart to read any month.</div>
+      <p class="am-footnote">Each month on its own. A rent change reaches new leases at once and existing residents only as their leases renew, so its effect grows month by month; a concession costs cash in the month a lease starts; a tax or insurance payment schedule moves cash between months without changing NOI.</p>`;
+    drawChart();
+    X.badge("fcChartCardBadge", badgeText(), AM_FC.base(cur).sample);
+  }
+
+  /* ---------- property: drivers and ripple ---------- */
+  function renderDrivers() {
+    const k = cur, c = AM_FC.compare(k), w = state.w;
+    const M = c.scen.M, MB = c.base.M;
+    const months = [0, 2, 5, 11, 23];
+    const rip = [["Occupancy", m => m.occPct, v => pct1(v), d => U.spts(d), 0.0005], ["Rent per occupied home", m => m.rentPerOcc, X.money0, U.s$, 0.5],
+                 ["New leases", m => m.newLeases, v => v.toFixed(1), d => `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`, 0.05], ["Move-outs", m => m.moveOuts, v => v.toFixed(1), d => `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`, 0.05, true],
+                 ["Rent collected", m => m.rent - m.conc, U.k$, U.sk$, 0.5], ["NOI", m => m.noi, U.k$, U.sk$, 0.5], ["Cash flow after debt", m => m.cf, U.k$, U.sk$, 0.5]];
+    const ripRows = rip.map(([l, f, fv, fd, tiny, inv]) => `<tr><td class="excel-row-label">${esc(l)}</td>${months.map(i => {
+      const v = f(M[i]), d = v - f(MB[i]), show = c.edited && Math.abs(d) >= tiny;
+      return `<td class="excel-number">${fv(v)}${show ? `<span class="fc-d ${(inv ? -d : d) > 0 ? "am-pos" : "am-neg"}">${fd(d)}</span>` : ""}</td>`;
+    }).join("")}</tr>`).join("");
+    let left;
+    if (!c.edited) left = `<p class="am-empty">No what-ifs on this property yet. Change a lever above, test a rent in Pricing Guidance, or try a nudge in Sensitivity below, and this shows how much each group of changes adds or takes away.</p>`;
+    else {
+      const drv = AM_FC.drivers(k), b = c.base.tot[w], s = c.scen.tot[w];
+      const max = Math.max(1, ...drv.map(x => Math.max(Math.abs(x.d[w].cf), Math.abs(x.d[w].noi))));
+      const row = (l, noi, cf, cls) => { const wpx = Math.abs(cf) / max * 50; return `<tr class="${cls || ""}"><td class="excel-row-label">${esc(l)}</td><td class="excel-number ${noi > 0.5 ? "am-pos" : noi < -0.5 ? "am-neg" : ""}">${U.sk$(noi)}</td><td class="excel-number ${cf > 0.5 ? "am-pos" : cf < -0.5 ? "am-neg" : ""}">${U.sk$(cf)}</td><td class="fc-bar-cell"><span class="fc-drv-bar wide"><i class="${cf >= 0 ? "pos" : "neg"}" style="width:${Math.max(Math.abs(cf) > 0.5 ? 1 : 0, wpx)}%;${cf >= 0 ? "left:50%" : "right:50%"}"></i></span></td></tr>`; };
+      left = `<div class="excel-table-wrap"><table class="excel-table fc-drv-table"><thead><tr><th>${esc(AM_FC.WINDOWS[w][2])}</th><th>NOI</th><th>Cash Flow</th><th class="fc-bar-cell">Effect on Cash Flow</th></tr></thead><tbody>
+        <tr class="excel-subtotal"><td class="excel-row-label">Current course</td><td class="excel-number">${U.k$(b.noi)}</td><td class="excel-number">${U.k$(b.cf)}</td><td></td></tr>
+        ${drv.filter(x => Math.abs(x.d[w].noi) >= 0.5 || Math.abs(x.d[w].cf) >= 0.5).map(x => row(x.label, x.d[w].noi, x.d[w].cf)).join("") || '<tr><td class="excel-row-label" colspan="4">These what-ifs do not move this window</td></tr>'}
+        <tr class="excel-total"><td class="excel-row-label">With your what-ifs</td><td class="excel-number">${U.k$(s.noi)}</td><td class="excel-number">${U.k$(s.cf)}</td><td></td></tr></tbody></table></div>
+        <p class="am-footnote">Groups that change nothing are left out. Each group is added in the order of the levers above, so its figure is what it adds on top of the groups above it (a rent cut and a renewal change interact). Debt, reserves, capital items and payment timing move cash flow but not NOI.</p>`;
+    }
+    $("fcDriversCardBody").innerHTML = `<div class="am-books">
+      <div class="am-book"><div class="am-book-head"><h4>What Drives the Change</h4><span>current course to what-if</span></div>${left}</div>
+      <div class="am-book"><div class="am-book-head"><h4>How It Plays Out Over Time</h4><span>one month at a time</span></div>
+        <div class="excel-table-wrap"><table class="excel-table fc-ripple"><thead><tr><th>Month</th>${months.map(i => `<th>${mL(i)}</th>`).join("")}</tr></thead><tbody>${ripRows}</tbody></table></div>
+        <p class="am-footnote">Each cell is that month with your what-ifs; the colored figure under it is the change from the current course. Read across a row to see a change build or fade: a rent cut leases more homes in the first months, then reaches renewals as leases roll over.</p></div></div>`;
+    X.badge("fcDriversCardBadge", badgeText(), AM_FC.base(k).sample);
+  }
+
+  /* ---------- property: sensitivity ---------- */
+  function applyNudge(f, s) {
+    const k = cur, B = AM_FC.base(k), v = key => valueOf(k, key);
+    AM_SCENARIO.edit(k, p => {
+      const setv = (key, val) => { if (Math.abs(val - B[key]) < 1e-9) delete p.lv[key]; else p.lv[key] = val; };
+      if (f === "rentPctAll") setv("rentPctAll", (v("rentPctAll") || 0) + s);
+      else if (f === "wkDelta") setv("wkDelta", (v("wkDelta") || 0) + s);
+      else if (f === "traffic") setv("traffic", Math.round(v("traffic") * (1 + s / 100) * 100) / 100);
+      else if (f === "renewal") setv("renewal", Math.max(0, Math.min(0.95, Math.round((v("renewal") + s / 100) * 100) / 100)));
+      else if (f === "renInc") setv("renInc", Math.round((v("renInc") + s / 100) * 10000) / 10000);
+      else if (f === "turnDays") setv("turnDays", Math.max(0, v("turnDays") + s));
+      else if (f === "oiPU") setv("oiPU", v("oiPU") + s);
+      else if (f === "opexPct") CTRL.forEach(([c]) => setv(c, Math.round(v(c) * (1 + s / 100) / 100) * 100));
+      else if (f === "taxes" || f === "insurance") setv(f, Math.round(v(f) * (1 + s / 100) / 100) * 100);
+      else if (f === "rate") setv("rate", Math.round((v("rate") + s / 100) * 10000) / 10000);
+    });
+  }
+  function renderSens() {
+    const rows = AM_FC.sensitivity(cur).map(r => ({ ...r, mag: Math.max(Math.abs(r.up.cf), Math.abs(r.down.cf)) })).sort((a, b) => b.mag - a.mag);
+    const max = Math.max(1, ...rows.map(r => r.mag));
+    const stepTxt = (r, s) => `${s > 0 ? "+" : "−"}${r.unit.trim() === "$/mo" ? "$" : ""}${Math.abs(s)}${r.unit.trim() === "$/mo" ? "/mo" : r.unit}`;
+    const side = (r, s, o) => { const good = o.cf >= 0; return `<button type="button" class="fc-sens-side ${good ? "pos" : "neg"}" data-fc-nudge="${r.f}" data-s="${s}" title="Add this as a what-if"><em>${esc(stepTxt(r, s))}</em><strong>${U.sk$(o.cf)}</strong></button>`; };
+    const body = rows.map(r => {
+      const [neg, pos] = r.up.cf >= r.down.cf ? [[r.step * -1, r.down], [r.step, r.up]] : [[r.step, r.up], [r.step * -1, r.down]];
+      return `<div class="fc-sens-row"><span class="fc-sens-label">${esc(r.label)}</span>
+        ${side(r, neg[0], neg[1])}
+        <span class="fc-sens-bar"><i class="neg" style="width:${Math.abs(neg[1].cf) / max * 50}%"></i><i class="pos" style="width:${Math.abs(pos[1].cf) / max * 50}%"></i></span>
+        ${side(r, pos[0], pos[1])}</div>`;
+    }).join("");
+    $("fcSensCardBody").innerHTML = `<p class="am-lede">The same nudge on each lever, on top of whatever what-ifs are already in place: the change in cash flow after debt service over the next 12 months. Longest bars first. Click either side to add that nudge as a what-if.</p>
+      <div class="fc-sens">${body}</div>
+      <p class="am-footnote">Rent, concession and leasing nudges work through the rent roll: they reach new leases now and renewals as leases expire, and change how fast vacant homes lease. Make-ready days change how long each move-out sits before it can lease. Expense, tax and insurance nudges flow straight to NOI; interest rate changes debt service only.</p>`;
+    X.badge("fcSensCardBadge", badgeText(), AM_FC.base(cur).sample);
+  }
+
+  /* ---------- property: unit types ---------- */
+  function renderRoll() {
+    const c = AM_FC.compare(cur), S = c.scen.types, Bt = c.base.types, ed = c.edited;
+    const at = [2, 5, 11];
+    const dcell = (v, b, fmt, tiny, inv) => { const d = v - b; return `${fmt(v)}${ed && Math.abs(d) >= tiny ? `<span class="fc-d ${(inv ? -d : d) > 0 ? "am-pos" : "am-neg"}">${d > 0 ? "+" : "−"}${fmt(Math.abs(d)).replace(/^\$?/, m => m)}</span>` : ""}`; };
+    const one = v => v.toFixed(1);
+    const sum = a => a.slice(0, 12).reduce((x, y) => x + y, 0);
+    const rows = S.map((t, i) => { const b = Bt[i];
+      return `<tr><td class="excel-row-label">${esc(t.fp)}</td><td class="excel-number">${int0(t.N)}</td><td class="excel-number">${int0(t.occ0)}</td>
+        ${at.map(m => `<td class="excel-number">${dcell(t.occEnd[m], b.occEnd[m], one, 0.05)}</td>`).join("")}
+        <td class="excel-number">${pct1(t.occEnd[11] / t.N)}</td>
+        <td class="excel-number">${dcell(sum(t.newL), sum(b.newL), one, 0.05)}</td><td class="excel-number">${dcell(sum(t.outs), sum(b.outs), one, 0.05, true)}</td><td class="excel-number">${one(sum(b.expM))}</td>
+        <td class="excel-number">${t.inPlace0 ? X.money0(t.inPlace0) : "—"}</td><td class="excel-number">${dcell(t.rentEnd[11], b.rentEnd[11], X.money0, 0.5)}</td>
+        <td class="excel-number">${dcell(sum(t.rentM), sum(b.rentM), U.k$, 1)}</td></tr>`; }).join("");
+    $("fcRollCardBody").innerHTML = `<div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Unit Type</th><th>Homes</th><th>Occupied Now</th>${at.map(m => `<th>Occupied, ${mL(m)}</th>`).join("")}<th>Occupancy, ${mL(11)}</th>
+      <th>New Leases, 12 Mo</th><th>Move-Outs, 12 Mo</th><th>Leases Expiring, 12 Mo</th><th>In-Place Rent Now</th><th>In-Place, ${mL(11)}</th><th>Rent Billed, 12 Mo</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="am-footnote">Each unit type on its own: homes occupied at the end of each month, leases signed and residents leaving over the next 12 months, and the average in-place rent as leases turn over. Colored figures are the change your what-ifs make. Leases expiring is the current course: when the rent roll says they end, plus any lease signed in the forecast that ends inside it.</p>`;
+    X.badge("fcRollCardBadge", badgeText(), AM_FC.base(cur).sample);
+  }
+
+  /* ---------- property: monthly statement ---------- */
+  function renderStmt() {
+    const c = AM_FC.compare(cur), S = c.scen, Bs = c.base, mode = c.edited ? state.stmt : "scen";
+    const pick = (r, f) => f(r);
+    const val = (i, f) => mode === "base" ? f(Bs.M[i]) : mode === "diff" ? f(S.M[i]) - f(Bs.M[i]) : f(S.M[i]);
+    const tv = (w, f) => mode === "base" ? f(Bs.tot[w]) : mode === "diff" ? f(S.tot[w]) - f(Bs.tot[w]) : f(S.tot[w]);
+    const money = v => mode === "diff" ? (Math.round(v) === 0 ? "—" : U.s$(v)) : X.money0(v);
+    const L = [
+      ["s", "Revenue"], ["Gross potential rent", m => m.gpr], ["Gain (loss) to lease", m => -m.ltl], ["Vacancy: make-ready", m => -m.vacMR], ["Vacancy: on the market", m => -m.vacMkt],
+      ["Rent billed", m => m.rent, "excel-subtotal"], ["Concessions", m => -m.conc], ["Bad debt", m => -m.bad], ["Other income", m => m.other], ["Effective gross income", m => m.egi, "excel-subtotal"],
+      ["s", "Operating expenses"], ...CTRL.map(([f, l]) => [l, m => m[f]]), ["Make-ready & turnover", m => m.turn], ["Management fee", m => m.mgmt], ["Property taxes", m => m.tax], ["Insurance", m => m.ins],
+      ["Budget item variance", m => m.items], ["Total operating expenses", m => m.opex, "excel-subtotal"], ["Net operating income", m => m.noi, "excel-total"],
+      ["s", "Below NOI"], ["Debt service", m => -m.ds], ["Replacement reserves", m => -m.reserves], ["Capital item variance", m => -m.capex], ["Tax & insurance payment timing", m => m.timing],
+      ["Cash flow after debt service", m => m.cf, "excel-total"],
+      ["s", "Operations"], ["Average occupancy", m => m.occPct, "", "pct"], ["New leases", m => m.newLeases, "", "num"], ["Renewals", m => m.renewals, "", "num"], ["Move-outs", m => m.moveOuts, "", "num"]
+    ];
+    const fmtCell = (v, kind) => kind === "pct" ? (mode === "diff" ? U.spts(v) : pct1(v)) : kind === "num" ? (mode === "diff" ? (Math.abs(v) < 0.05 ? "—" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`) : v.toFixed(1)) : money(v);
+    const ncol = AM_FC.MONTHS + 2;
+    const rows = L.map(r => {
+      if (r[0] === "s") return `<tr class="excel-section-header"><td class="excel-row-label">${esc(r[1])}</td><td colspan="${ncol}"></td></tr>`;
+      const [label, f, cls, kind] = r;
+      const cells = Array.from({ length: AM_FC.MONTHS }, (_, i) => { const v = val(i, f); return `<td class="excel-number ${mode === "diff" && Math.abs(v) > 0.5 && kind !== "pct" ? (v > 0 ? "am-pos" : "am-neg") : ""}">${fmtCell(v, kind)}</td>`; }).join("");
+      const tots = [0, 1].map(w => { const v = kind === "pct" ? tv(w, t => t.occPct) : tv(w, f); return `<td class="excel-number fc-yr">${fmtCell(v, kind)}</td>`; }).join("");
+      return `<tr class="${cls || ""}"><td class="excel-row-label">${esc(label)}</td>${tots}${cells}</tr>`;
+    }).join("");
+    const chip = (v, l) => `<button class="am-fchip ${mode === v ? "on" : ""}" data-fc-stmt="${v}"${!c.edited && v !== "scen" ? " disabled" : ""}>${esc(l)}</button>`;
+    X.fillFrozen("fcStmtCard", `<div class="cp-controls"><div class="am-filter"><span class="am-filter-label">Show</span>${chip("scen", c.edited ? "With What-Ifs" : "Current Course")}${chip("base", "Current Course")}${chip("diff", "Difference")}</div></div>`,
+      `<thead><tr><th>Line</th><th class="fc-yr">Next 12 Mo</th><th class="fc-yr">Months 13–24</th>${Bs.M.map(m => `<th>${esc(m.label)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`,
+      `Revenue lines are what the rent roll would bill: gross potential rent at the asking rent, plus or minus the gap between asking and in-place rents (a gain where residents pay more than today's asking rent), less vacant homes (split by whether a home is in make-ready or ready and waiting). Concessions are free weeks, as cash in the month each lease starts. Expenses grow ${(AM_FC.base(cur).expGrowth * 100).toFixed(0)}% each January; taxes and insurance accrue monthly in NOI and the payment timing line moves the cash to when it is paid.`);
+    X.badge("fcStmtCardBadge", badgeText(), AM_FC.base(cur).sample);
+  }
+
+  /* ---------- portfolio ---------- */
+  function renderPortfolio() {
+    const port = AM_SCENARIO.port(), P = AM_FC.portfolio(), w = state.w;
+    const sumT = sel => P.reduce((a, { c }) => { const t = sel(c).tot[w]; ["noi", "cf", "ds", "vac", "egi", "gpr"].forEach(f => { a[f] = (a[f] || 0) + t[f]; }); a.occ = (a.occ || 0) + t.occPct * c.B.Nrent; a.N = (a.N || 0) + c.B.Nrent; return a; }, {});
+    const b = sumT(c => c.base), s = sumT(c => c.scen), ed = P.some(x => x.c.edited);
+    const chip = (attr, v, l, on) => `<button class="am-fchip ${on ? "on" : ""}" ${attr}="${v}">${esc(l)}</button>`;
+    const fields = PORT_LEVERS.map(([key, label, f, step]) => field("port", key, label, f, step, port[key] || 0, 0)).join("");
+    const d = f => ed && Math.abs(s[f] - b[f]) >= 0.5 ? s[f] - b[f] : null;
+    const occB = b.occ / b.N, occS = s.occ / s.N;
+    const edits = AM_SCENARIO.keys().filter(k => projects[k]);
+    $("fcPortCardBody").innerHTML = `<div class="rf-top fc-top">
+      <div class="rf-presets">
+        <div class="am-filter"><span class="am-filter-label">Show</span>${AM_FC.WINDOWS.map(([, , l], i) => chip("data-fc-w", i, l, state.w === i)).join("")}</div>
+        <div class="rf-spacer"><span class="rf-changed">${Object.keys(port).length ? `<strong>${Object.keys(port).length}</strong> portfolio lever${Object.keys(port).length === 1 ? "" : "s"} on` : "No portfolio levers on"}${edits.length ? ` · what-ifs on ${edits.length} propert${edits.length === 1 ? "y" : "ies"}` : ""}</span><button type="button" class="am-btn am-btn-ghost" data-fc-clearport${Object.keys(port).length ? "" : " disabled"}>Clear Portfolio Levers</button></div>
+      </div>
+      <div class="rf-groups"><div class="rf-group"><h5>Every Property, Change By</h5>${fields.slice(0, fields.length)}</div>
+        <div class="rf-group fc-port-note"><h5>How These Work</h5><p class="xp-note">Each lever applies to every property on top of its own what-ifs. Rents and concessions reach new leases now and renewals as leases expire; make-ready days add to or take from every turn; expense, tax and insurance changes scale each property's own figures; the interest rate change moves every loan's debt service. Open a property below for its own levers.</p></div></div>
+      <div class="rf-side"><div class="am-status-head"><span class="am-chip am-chip-${ed ? "wat" : "book"}">${ed ? "What-if" : "Current course"}</span><span class="am-week-label">${esc(AM_FC.WINDOWS[w][2])} · ${int0(P.length)} properties</span></div>
+        <div class="am-tiles">
+          ${U.tile("Portfolio NOI", U.k$(s.noi), `${pct1(s.noi / s.egi)} of EGI`, d("noi") !== null ? U.sk$(d("noi")) : "", U.cls(d("noi")))}
+          ${U.tile("Cash flow after debt", U.k$(s.cf), `after ${U.k$(s.ds)} debt service`, d("cf") !== null ? U.sk$(d("cf")) : "", U.cls(d("cf")))}
+          ${U.tile("Average occupancy", pct1(occS), "every rentable home", ed && Math.abs(occS - occB) >= 0.0005 ? U.spts(occS - occB) : "", U.cls(occS - occB, 0.0005))}
+          ${U.tile("Debt coverage", x2(s.noi / s.ds), "NOI ÷ debt service", ed && Math.abs(s.noi / s.ds - b.noi / b.ds) >= 0.005 ? `${s.noi / s.ds > b.noi / b.ds ? "+" : "−"}${Math.abs(s.noi / s.ds - b.noi / b.ds).toFixed(2)}x` : "", U.cls(s.noi / s.ds - b.noi / b.ds, 0.005))}
+        </div>
+        <div id="fcPortChart" class="fc-port-chart"></div><div class="xp-readout" id="fcPortRead">Hover the chart to read any month.</div></div>
+      <div class="am-footnote"><p>Portfolio levers and property what-ifs stay in this browser; nothing is sent or approved. Lease-up properties carry their leasing pace from the last 90 days; pre-lease properties with no history use a placeholder pace until you set one.</p></div>
+    </div>`;
+    const months = Array.from({ length: AM_FC.MONTHS }, (_, i) => i);
+    const sumM = (sel, f) => months.map(i => P.reduce((a, { c }) => a + f(sel(c).M[i]), 0));
+    const cfS = sumM(c => c.scen, m => m.cf), cfB = sumM(c => c.base, m => m.cf), noiS = sumM(c => c.scen, m => m.noi);
+    const read = $("fcPortRead");
+    U.timeChart($("fcPortChart"), { labels: months.map(mL), label: "Portfolio cash flow after debt service by month",
+      panels: [{ h: 150, fmt: U.k$, zero: true, title: "Cash flow after debt service", series: (ed ? [{ values: cfB, color: U.C.now, dash: true }] : []).concat([{ values: cfS, color: U.C.what }]) }],
+      marks: [{ i: 1, label: "2027" }, { i: 13, label: "2028" }],
+      onAt: i => { if (i === null) { read.classList.remove("is-on"); read.textContent = "Hover the chart to read any month."; return; } read.classList.add("is-on"); read.textContent = `${mLong(i)} · cash flow ${U.k$(cfS[i])}${ed ? ` (${U.sk$(cfS[i] - cfB[i])} vs current course)` : ""} · NOI ${U.k$(noiS[i])}`; } });
+    X.badge("fcPortCardBadge", X.SAMPLE, true);
+
+    const rows = P.map(({ k, c }) => ({ k, c, b: c.base.tot[w], s: c.scen.tot[w] })).sort((a, z) => (a.s.cf - a.b.cf) - (z.s.cf - z.b.cf) || a.s.cf - z.s.cf);
+    const dc = (v, bv) => { const x = v - bv; return Math.abs(x) >= 0.5 ? `<span class="${x > 0 ? "am-pos" : "am-neg"}">${U.sk$(x)}</span>` : "—"; };
+    X.fillFrozen("fcLandingCard", `<p class="am-lede">Choose a property for its own levers and monthly detail, or pick one from the property menu above. Sorted by the change your what-ifs make, then by cash flow.</p>`,
+      `<thead><tr><th>Property</th><th>Book</th><th>Occupied Now</th><th>Occupied, ${mL(AM_FC.WINDOWS[w][1] - 1)}</th><th>NOI</th><th>NOI Δ</th><th>Cash Flow after Debt</th><th>Cash Flow Δ</th><th>Coverage</th><th>What-Ifs</th><th>Read</th></tr></thead>
+       <tbody>${rows.map(({ k, c, b: bb, s: ss }) => { const n = AM_SCENARIO.count(k), st = ss.cf < 0 ? ["att", "Negative"] : ss.dscr < 1.25 ? ["wat", "Thin"] : ["ok", "Covering"];
+         return `<tr data-xp-pick="${esc(k)}" tabindex="0"><td class="excel-row-label">${esc(projects[k].name)}</td><td>${c.B.book === "stab" ? "Stabilized" : "Lease-up"}</td><td class="excel-number">${pct1(c.B.occ0 / c.B.Nrent)}</td><td class="excel-number">${pct1(ss.occEndPct)}</td>
+           <td class="excel-number">${U.k$(ss.noi)}</td><td class="excel-number">${dc(ss.noi, bb.noi)}</td><td class="excel-number">${U.k$(ss.cf)}</td><td class="excel-number">${dc(ss.cf, bb.cf)}</td><td class="excel-number">${x2(ss.dscr)}</td>
+           <td class="excel-number">${n ? int0(n) : "—"}</td><td class="excel-number"><span class="am-chip am-chip-${st[0]}">${st[1]}</span></td></tr>`; }).join("")}
+         <tr class="excel-total"><td class="excel-row-label">Portfolio</td><td></td><td class="excel-number">${pct1(P.reduce((a, { c }) => a + c.B.occ0, 0) / b.N)}</td><td></td><td class="excel-number">${U.k$(s.noi)}</td><td class="excel-number">${dc(s.noi, b.noi)}</td><td class="excel-number">${U.k$(s.cf)}</td><td class="excel-number">${dc(s.cf, b.cf)}</td><td class="excel-number">${x2(s.noi / s.ds)}</td><td class="excel-number">${edits.length ? int0(edits.reduce((a, k) => a + AM_SCENARIO.count(k), 0)) : "—"}</td><td></td></tr></tbody>`,
+      `Read: Negative is cash flow after debt service below zero over the window; Thin is coverage under 1.25x. Debt service is today's loan terms, interest only; the Re-Fi Modeling page covers what happens at each maturity.`);
+    $("fcLandingCardTable").classList.add("xp-pick");
+    X.badge("fcLandingCardBadge", X.SAMPLE, true);
+  }
+
+  /* ---------- page shell ---------- */
+  function mount() {
+    if (root) return;
+    root = document.createElement("div");
+    root.id = "cashForecastContent"; root.style.display = "none";
+    root.innerHTML = `
+      <div class="ps-project-header"><h2>Cash Flow Forecast</h2><h3 id="fcSubtitle">What-Ifs, Ripple Effects &amp; Monthly Cash Flow</h3></div>
+      <div class="main-grid is-portfolio" id="fcLanding">${X.card("fcPortCard", "Portfolio Levers &amp; Results")}<hr class="home-divider">${X.card("fcLandingCard", "Every Property", null, true)}</div>
+      <div class="main-grid is-portfolio" id="fcProperty" style="display:none;">
+        ${X.card("fcTopCard", "What-If Levers &amp; Results")}
+        <hr class="home-divider">
+        ${X.card("fcChartCard", "Month by Month")}
+        <hr class="home-divider">
+        ${X.card("fcDriversCard", "Drivers &amp; Ripple Effects")}
+        <hr class="home-divider">
+        ${X.card("fcSensCard", "What Moves Cash Flow Most")}
+        <hr class="home-divider">
+        ${X.card("fcRollCard", "Unit Types: Where Each Ends Up")}
+        <hr class="home-divider">
+        ${X.card("fcStmtCard", "Monthly Cash Flow Statement", null, true)}
+      </div>`;
+    const anchor = $("projectContent");
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(root, anchor.nextSibling); else document.body.appendChild(root);
+    X.addOption(VALUE, "Cash Flow Forecast", ["amdashboard"]);
+
+    const setLever = (scope, key, v) => {
+      if (scope === "port") AM_SCENARIO.editPort(p => { if (Math.abs(v) < 1e-9) delete p[key]; else p[key] = v; });
+      else { const base = AM_FC.base(cur)[key]; AM_SCENARIO.edit(cur, p => { if (typeof v === "string" ? v === base : Math.abs(v - (base || 0)) < 1e-9) delete p.lv[key]; else p.lv[key] = v; }); }
+    };
+    root.addEventListener("input", e => {
+      const t = e.target;
+      if (t.matches("input[data-fc]")) {
+        const F = FMT[t.dataset.f], raw = parseIn(t.value); if (!isFinite(raw)) return;
+        let v = raw / F.mul; const key = t.dataset.fc;
+        if (LIMITS[key]) v = Math.max(LIMITS[key][0], Math.min(LIMITS[key][1], v));
+        if (v < 0 && !NEG_OK.has(key)) v = 0;
+        setLever(t.dataset.scope, key, v); return;
+      }
+      if (t.matches("input[data-fc-rent]")) { const v = parseIn(t.value); if (isFinite(v) && v > 0) AM_WHATIF.set(cur, t.dataset.fcRent, { rent: v }); return; }
+      if (t.matches("input[data-fc-wk]")) { const v = parseIn(t.value); if (isFinite(v)) AM_WHATIF.set(cur, t.dataset.fcWk, { wk: Math.max(0, Math.min(16, Math.round(v))) }); return; }
+      if (t.matches("input[data-fc-item]")) {
+        const v = parseIn(t.value), id = t.dataset.fcItem, it = AM_FC.base(cur).items.find(x => x.id === id); if (!isFinite(v) || !it) return;
+        AM_SCENARIO.edit(cur, p => { if (Math.abs(v - it.budget) < 0.5) delete p.items[id]; else p.items[id] = Math.max(0, v); }); return;
+      }
+      if (t.matches("input[data-fc-added]")) {
+        const id = t.dataset.fcAdded, fld = t.dataset.fld, v = fld === "name" ? t.value : parseIn(t.value);
+        if (fld !== "name" && !isFinite(v)) return;
+        AM_SCENARIO.edit(cur, p => { const it = p.added.find(x => x.id === id); if (it) it[fld] = fld === "name" ? v : Math.max(0, v); });
+      }
+    });
+    root.addEventListener("change", e => {
+      const t = e.target;
+      if (t.matches("select[data-fc]")) { const key = t.dataset.fc, v = t.dataset.f === "sel" ? t.value : +t.value; setLever(t.dataset.scope, key, v); if (t.dataset.scope === "prop") buildTop(); return; }
+      if (t.matches("select[data-fc-added]")) { const id = t.dataset.fcAdded, fld = t.dataset.fld; AM_SCENARIO.edit(cur, p => { const it = p.added.find(x => x.id === id); if (it) it[fld] = fld === "mi" ? +t.value : t.value; }); return; }
+      if (t.matches("input[data-fc],input[data-fc-rent],input[data-fc-wk],input[data-fc-item]")) { if (t.dataset.scope === "port") renderPortfolio(); else buildTop(); }
+    });
+    root.addEventListener("click", e => {
+      const t = e.target.closest("[data-fc-w],[data-fc-metric],[data-fc-stmt],[data-fc-clear],[data-fc-clearport],[data-fc-undo],[data-fc-rencap],[data-fc-nudge],[data-fc-add],[data-fc-del]"); if (!t) return;
+      if (t.dataset.fcW !== undefined) { state.w = +t.dataset.fcW; render(); return; }
+      if (t.dataset.fcMetric) { state.metric = t.dataset.fcMetric; renderChart(); return; }
+      if (t.dataset.fcStmt) { state.stmt = t.dataset.fcStmt; renderStmt(); return; }
+      if (t.hasAttribute("data-fc-clear")) { AM_SCENARIO.clear(cur); buildTop(); return; }
+      if (t.hasAttribute("data-fc-clearport")) { AM_SCENARIO.clearPort(); return; }
+      if (t.dataset.fcUndo) {
+        e.preventDefault(); const [scope, key] = t.dataset.fcUndo.split(":");
+        if (scope === "port") AM_SCENARIO.editPort(p => { delete p[key]; }); else { AM_SCENARIO.edit(cur, p => { delete p.lv[key]; }); buildTop(); }
+        return;
+      }
+      if (t.dataset.fcRencap !== undefined) { setLever("prop", "renCap", t.dataset.fcRencap === "1"); buildTop(); return; }
+      if (t.dataset.fcNudge) { applyNudge(t.dataset.fcNudge, +t.dataset.s); buildTop(); return; }
+      if (t.hasAttribute("data-fc-add")) {
+        const row = t.closest("tr"), g = n => row.querySelector(`[data-fc-new="${n}"]`);
+        const name = g("name").value.trim() || "New item", budget = parseIn(g("budget").value) || 0, amt = isFinite(parseIn(g("amt").value)) ? parseIn(g("amt").value) : budget;
+        AM_SCENARIO.edit(cur, p => { p.added.push({ id: `u${Date.now().toString(36)}`, name, mi: +g("mi").value, budget, amt, kind: g("kind").value, recur: false }); });
+        buildTop(); return;
+      }
+      if (t.dataset.fcDel) { const id = t.dataset.fcDel; AM_SCENARIO.edit(cur, p => { p.added = p.added.filter(x => x.id !== id); }); buildTop(); }
+    });
+    root.addEventListener("keydown", e => {
+      const inp = e.target.closest && e.target.closest("input[data-fc]");
+      if (inp && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault();
+        const step = +inp.dataset.step || 1, F = FMT[inp.dataset.f], v = parseIn(inp.value) || 0;
+        const nv = Math.round((v + (e.key === "ArrowUp" ? step : -step)) / step) * step;
+        inp.value = F.sep ? Math.round(nv).toLocaleString("en-US") : nv.toFixed(F.dec);
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        return;
+      }
+      if (e.target.matches && e.target.matches("[data-fc-new]") && e.key === "Enter") { e.preventDefault(); root.querySelector("[data-fc-add]")?.click(); return; }
+      const r = e.target.closest("[data-xp-pick]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); r.click(); }
+    });
+    let raf = null;
+    AM_SCENARIO.on(k => {
+      if (!isOpen()) return;
+      if (comm === "all" || k === "*" || k === cur) { if (!raf) raf = requestAnimationFrame(() => { raf = null; refresh(); }); }
+    });
+    let rt = null, lastW = 0;
+    window.addEventListener("resize", () => {
+      if (!isOpen()) return;
+      clearTimeout(rt);
+      rt = setTimeout(() => { const w = root.clientWidth; if (Math.abs(w - lastW) > 2) { lastW = w; if (comm === "all") renderPortfolio(); else { drawChart(); } } if (comm !== "all") fitSide(); }, 160);
+    });
+    X.addScroller({ isOpen, ids: () => FREEZE });
+  }
+
+  /* re-run and redraw everything but the fields being typed into */
+  function refresh() {
+    const before = X.snapshot(root);
+    if (comm === "all") { renderPortfolio(); syncPortFields(); }
+    else { syncFields(); renderSide(); renderChart(); renderDrivers(); renderSens(); renderRoll(); renderStmt(); }
+    X.flashChanged(root, before);
+  }
+  function syncPortFields() {
+    const port = AM_SCENARIO.port();
+    root.querySelectorAll('#fcPortCardBody .rf-field').forEach(el => { const key = el.dataset.field.split(":")[1]; el.classList.toggle("is-changed", !!port[key]); });
+  }
+  function render() {
+    if (!isOpen()) return;
+    root.dataset.view = comm;
+    $("fcLanding").style.display = comm === "all" ? "" : "none";
+    $("fcProperty").style.display = comm === "all" ? "none" : "";
+    if (comm === "all") {
+      cur = null;
+      $("fcSubtitle").textContent = "What-Ifs, Ripple Effects & Monthly Cash Flow";
+      renderPortfolio();
+      X.subnav("Cash Flow Forecast", [["Portfolio Levers", "fcPortCard"], ["Every Property", "fcLandingCard"]]);
+    } else {
+      cur = comm;
+      const P = projects[cur], B = AM_FC.base(cur);
+      $("fcSubtitle").textContent = `${P.name} · ${int0(B.Nrent)} homes · ${B.book === "stab" ? "Stabilized" : "Lease-up"}`;
+      buildTop(); renderSide(); renderChart(); renderDrivers(); renderSens(); renderRoll(); renderStmt();
+      X.subnav("Cash Flow Forecast", SECTIONS);
+    }
+    X.clampCards(); X.bars({ ids: () => FREEZE });
+    if (typeof AM_PHONE_LOCK !== "undefined") AM_PHONE_LOCK.refresh();
+    if (typeof updateExcelScrollbarPadding === "function") try { updateExcelScrollbarPadding(root); } catch (e) {}
+  }
+  function setProp(k, silent) {
+    comm = k && k !== "tgcportfolio" && projects[k] ? k : "all";
+    const sel = $("projectSelector"); if (sel) sel.value = comm === "all" ? "tgcportfolio" : comm;
+    const b = $("fcLandingCardTableWrap"); if (b) { b.scrollTop = 0; b.scrollLeft = 0; }
+    if (!silent) { if (typeof amScrollTop === "function") amScrollTop(); render(); }
+  }
+  function open(prefer) {
+    mount();
+    const sel = $("projectSelector"), prev = prefer || (sel && !sel.disabled ? sel.value : comm);
+    X.hideRest(api);
+    if (observer) observer.disconnect();
+    root.style.display = "block";
+    root.style.animation = "none"; void root.offsetHeight; root.style.animation = "";
+    if (typeof amScrollTop === "function") amScrollTop(); else window.scrollTo(0, 0);
+    if (typeof populateProjectDropdown === "function") populateProjectDropdown();
+    const st = $("stateSelector"); if (st) st.value = VALUE;
+    setProp(prev, true);
+    render();
+    observer = X.watch(api);
+  }
+  function close() {
+    if (observer) { observer.disconnect(); observer = null; }
+    if (root) root.style.display = "none";
+  }
+  /* from a property page: open the forecast on that property */
+  function openFor(k) { open(k); }
+  const api = { value: VALUE, open: () => open(), openFor, close, isOpen, setProp, render, root: () => root };
+  X.register(api);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  return api;
+})();
+
+/* The home page can draw before this script loads: fill in what it skipped */
+(function () {
+  const late = () => {
+    try {
+      if (document.getElementById("coverTurnsCard")?.offsetParent && typeof AM_COVER_UI !== "undefined") {
+        AM_TURNS.renderCover(AM_COVER_UI.filteredKeys());
+        AM_COVER_UI.refreshDecisions();
+      }
+    } catch (e) { console.error(e); }
+  };
+  late();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", late);
+})();
+
+</script>
+<!-- ===== END CASH FLOW FORECAST & UNIT TURNS ===== -->
 </body>
 </html>

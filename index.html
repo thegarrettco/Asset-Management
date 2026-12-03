@@ -13523,6 +13523,8 @@ const AM_FC_PAGE = (() => {
     </div>`;
     if (keepRents) { $("fcRentsSlot").replaceWith(kept); keptWrap.scrollTop = keptPos[0]; keptWrap.scrollLeft = keptPos[1]; }
     syncFields();
+    /* the rebuild above replaced the results panel with an empty one: fill it again */
+    renderSide();
     X.clampCards(); X.bars({ ids: () => ["fcRents"] });
     if (typeof AM_PHONE_LOCK !== "undefined") AM_PHONE_LOCK.refresh();
   }
@@ -13569,12 +13571,12 @@ const AM_FC_PAGE = (() => {
 
   /* ---------- property: results beside the levers ---------- */
   function sentence(c, w) {
-    const b = c.base.tot[w], s = c.scen.tot[w], wl = AM_FC.WINDOWS[w][2].toLowerCase(), M = c.scen.M, MB = c.base.M;
+    const b = c.base.tot[w], s = c.scen.tot[w], wl = ["the next 12 months", "months 13–24", "all 24 months"][w], M = c.scen.M, MB = c.base.M;
     const occ0 = c.B.occ0 / c.B.Nrent;
-    if (!c.edited) return `Current course: ${pct1(occ0)} occupied on the rent roll, ${pct1(s.occEndPct)} by ${mLong(AM_FC.WINDOWS[w][1] - 1)}. Over the ${wl}, NOI is ${U.k$(s.noi)} and cash flow after debt service ${U.k$(s.cf)}${s.dscr !== null ? ` (${x2(s.dscr)} coverage)` : ""}. Change any lever to see what follows from it.`;
+    if (!c.edited) return `Current course: ${pct1(occ0)} occupied on the rent roll, ${pct1(s.occEndPct)} by ${mLong(AM_FC.WINDOWS[w][1] - 1)}. Over ${wl}, NOI is ${U.k$(s.noi)} and cash flow after debt service ${U.k$(s.cf)}${s.dscr !== null ? ` (${x2(s.dscr)} coverage)` : ""}. Change any lever to see what follows from it.`;
     const drv = AM_FC.drivers(cur) || [], top = drv.slice().sort((a, z) => Math.abs(z.d[w].cf) - Math.abs(a.d[w].cf))[0];
     const at = i => U.sk$(M[i].cf - MB[i].cf);
-    return `With your what-ifs, cash flow over the ${wl} moves ${U.sk$(s.cf - b.cf)} to ${U.k$(s.cf)} (NOI ${U.sk$(s.noi - b.noi)}), and occupancy averages ${pct1(s.occPct)} (${U.spts(s.occPct - b.occPct)}). ${top && Math.abs(top.d[w].cf) >= 500 ? `${top.label} does the most (${U.sk$(top.d[w].cf)}). ` : ""}Month by month the change builds: ${at(0)} in ${mL(0)}, ${at(2)} by ${mL(2)}, ${at(5)} by ${mL(5)}, ${at(11)} by ${mL(11)}${state.w !== 0 ? `, ${at(23)} by ${mL(23)}` : ""}.`;
+    return `With your what-ifs, cash flow over ${wl} moves ${U.sk$(s.cf - b.cf)} to ${U.k$(s.cf)} (NOI ${U.sk$(s.noi - b.noi)}), and occupancy averages ${pct1(s.occPct)} (${U.spts(s.occPct - b.occPct)}). ${top && Math.abs(top.d[w].cf) >= 500 ? `${top.label} does the most (${U.sk$(top.d[w].cf)}). ` : ""}Month by month the change builds: ${at(0)} in ${mL(0)}, ${at(2)} by ${mL(2)}, ${at(5)} by ${mL(5)}, ${at(11)} by ${mL(11)}${state.w !== 0 ? `, ${at(23)} by ${mL(23)}` : ""}.`;
   }
   function renderSide() {
     const k = cur, c = AM_FC.compare(k), w = state.w, b = c.base.tot[w], s = c.scen.tot[w], ed = c.edited;

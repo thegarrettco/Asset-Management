@@ -11954,13 +11954,26 @@ const AM_REFI = (() => {
 .fc-rent-top .rf-input select.am-sort { width: 8.4rem !important; }
 .fc-rent-top .rf-field { border-top: 0; }
 .fc-mini-wrap { max-height: 540px; overflow: auto; border-radius: 8px; }
-.fc-mini-wrap, #cashForecastContent .am-book .excel-table-wrap, #turnsWorkCard .excel-table-wrap { --excel-min-width: 0px; }
+.fc-mini-wrap, .fc-rents-wrap, #cashForecastContent .am-book .excel-table-wrap, #turnsWorkCard .excel-table-wrap { --excel-min-width: 0px; }
+/* Asking Rents & Concessions works like every big table: capped at the screen's height, no
+   scrollbar, header row frozen, and the wheel moves the page until the block reaches the top,
+   then the rows, then the page again */
+.fc-rents-card { display: flex; flex-direction: column; position: relative; }
+.fc-rents-card > h5, .fc-rents-card > .fc-rent-top, .fc-rents-card > .xp-note { flex: none; }
+.fc-rents-note { margin: 0 0 0.5rem; }
+.fc-rents th, .fc-rents td { padding-left: 0.65rem !important; padding-right: 0.65rem !important; }
+.fc-rents td.am-pw-input input { width: 78px !important; }
+.fc-rents td.am-pw-wk input { width: 46px !important; }
+.fc-rents-wrap { border-radius: 8px; }
+.fc-rents-wrap .excel-table { min-width: 0; width: 100%; }
+.fc-rents-wrap .excel-table th, .fc-rents-wrap .excel-table td { white-space: nowrap; }
+.fc-rents-card > .ps-xbar { flex: none; }
 #cashForecastContent .am-book .excel-table { width: 100%; }
 .fc-items select.am-sort { width: auto; max-width: 9rem; }
 .fc-mini-wrap .excel-table { min-width: 0; width: 100%; }
 .fc-items-block { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--am-line); }
 .fc-items-block .xp-note { max-width: 70rem; }
-.fc-items-wrap { max-height: none; }
+.fc-items-wrap, .fc-full { max-height: none; overflow-y: visible; }
 .fc-mini-wrap .excel-table th, .fc-mini-wrap .excel-table td { white-space: nowrap; }
 .fc-rents td.am-pw-input input, .fc-items td.am-pw-input input { width: 88px; }
 .fc-rents td.am-pw-wk input { width: 52px; }
@@ -12047,7 +12060,7 @@ const AM_REFI = (() => {
   #cashForecastContent { font-size: 0.85rem; }
   .fc-top .rf-groups { grid-template-columns: minmax(0, 1fr); }
   .fc-col { gap: 1rem; }
-  .fc-mini-wrap .excel-table { min-width: 620px !important; }
+  .fc-mini-wrap .excel-table, .fc-rents-wrap .excel-table { min-width: 620px !important; }
   .fc-rent-top .rf-field { grid-template-columns: minmax(0, 1fr) auto; }
   #fcSide .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fc-sens-row { grid-template-columns: minmax(0, 1fr) 6rem 6rem; }
@@ -12727,7 +12740,7 @@ const AM_TURNS = (() => {
             <p class="am-lede">${esc(fcLine || "Slide to test a shorter or longer make-ready. The forecast then runs it through every move-out it expects, including how fast those units re-lease.")}</p>
             <div class="am-wi-rowbtns"><button type="button" class="am-btn" data-turn-open>Open in Cash Flow Forecast</button>${fin(p.lv.turnDays) ? '<button type="button" class="am-btn am-btn-ghost" data-turn-clear>Back to Today\'s Days</button>' : ""}</div>
           </div>
-          <div class="excel-table-wrap fc-mini-wrap"><table class="excel-table"><thead><tr><th>Unit Type</th><th>Turns</th><th>Make-Ready Days</th><th>Market Days</th><th>Total Days</th><th>Open Now</th><th>Vacancy Loss</th><th>Loss per Turn</th></tr></thead><tbody>${fpRows}</tbody></table></div>
+          <div class="excel-table-wrap fc-mini-wrap fc-full"><table class="excel-table"><thead><tr><th>Unit Type</th><th>Turns</th><th>Make-Ready Days</th><th>Market Days</th><th>Total Days</th><th>Open Now</th><th>Vacancy Loss</th><th>Loss per Turn</th></tr></thead><tbody>${fpRows}</tbody></table></div>
         </div>
       </div>
       <div class="am-footnote"><p>A turn runs from move-out to move-in: make-ready (move-out to rent-ready, from make-ready work orders) then time on the market (rent-ready to move-in). Vacancy loss is each day vacant at the unit's market rent. Units vacant on the ${mdy(D.asOf())} rent roll are the turns in progress${Dk.lu ? "; during lease-up most vacant homes are first-generation and are not counted as turns" : ""}. Until make-ready work orders flow from Entrata through the AM Worker, move-out, ready and move-in dates are generated around this property's make-ready average, so this card is labeled Sample Data.</p></div>`;
@@ -12866,7 +12879,7 @@ const AM_FC_PAGE = (() => {
   const VALUE = "cashforecast";
   const SECTIONS = [["Levers & Results", "fcTopCard"], ["Over Time", "fcChartCard"], ["Drivers", "fcDriversCard"], ["Sensitivity", "fcSensCard"],
                     ["Unit Types", "fcRollCard"], ["Monthly Statement", "fcStmtCard"]];
-  const FREEZE = ["fcStmtCard", "fcLandingCard"];
+  const FREEZE = ["fcRents", "fcStmtCard", "fcLandingCard"];
   const CTRL = AM_FC.CTRL;
   const FMT = { pct: { mul: 100, suf: "%", dec: 2 }, mul: { mul: 100, suf: "%", dec: 0 }, x: { mul: 1, suf: "x", dec: 2 }, days: { mul: 1, suf: "days", dec: 1 },
                 usd: { mul: 1, pre: "$", dec: 0, sep: true }, usdmo: { mul: 1, pre: "$", suf: "/mo", dec: 0, sep: true }, pp: { mul: 1, suf: "%", dec: 1, signed: true },
@@ -12915,6 +12928,9 @@ const AM_FC_PAGE = (() => {
   /* ---------- property: levers ---------- */
   function buildTop() {
     const k = cur, B = AM_FC.base(k), p = AM_SCENARIO.prop(k), n = AM_SCENARIO.count(k), port = AM_SCENARIO.port(), np = Object.keys(port).length;
+    const kept = $("fcRents"), keepRents = !!kept && kept.dataset.key === k;
+    const keptWrap = keepRents ? kept.querySelector(".fc-rents-wrap") : null, keptPos = keptWrap ? [keptWrap.scrollTop, keptWrap.scrollLeft] : null;
+    if (keepRents) kept.remove();
     const chip = (attr, v, l, on) => `<button class="am-fchip ${on ? "on" : ""}" ${attr}="${v}">${esc(l)}</button>`;
     const rentRows = B.types.map(t => {
       const tw = t.fp in p.rents ? p.rents[t.fp] : t.ask, wk = t.fp in p.wk ? p.wk[t.fp] : t.wk0;
@@ -12951,11 +12967,11 @@ const AM_FC_PAGE = (() => {
       </div>
       <div class="fc-main">
       <div class="rf-groups fc-groups">
-        <div class="rf-group fc-span"><h5>Asking Rents &amp; Concessions</h5>
+        ${keepRents ? '<div id="fcRentsSlot" class="fc-span"></div>' : `<div class="rf-group fc-span am-freeze-card fc-rents-card" id="fcRents" data-key="${esc(k)}"><h5>Asking Rents &amp; Concessions</h5>
+          <p class="xp-note fc-rents-note">The same tests as Pricing Guidance on the property page. New leases sign at the what-if asking rent; residents already here only see a change when their lease renews. A lower effective rent leases faster, by the price response below.</p>
           <div class="fc-rent-top">${field("prop", "rentPctAll", "All asking rents ±", "pp", 0.5, valueOf(k, "rentPctAll"), 0)}${field("prop", "wkDelta", "Weeks free, all new leases ±", "wk", 1, valueOf(k, "wkDelta"), 0)}${field("prop", "rentStart", "These start", "month", null, valueOf(k, "rentStart"), 0)}</div>
-          <div class="excel-table-wrap fc-mini-wrap"><table class="excel-table fc-rents"><thead><tr><th>Unit Type</th><th>Occupied</th><th>In-Place</th><th>Asking Now</th><th>What-If Asking</th><th>What-If Wks Free</th><th>Effective Rent Δ</th></tr></thead><tbody>${rentRows}</tbody></table></div>
-          <p class="xp-note">The same tests as Pricing Guidance on the property page. New leases sign at the what-if asking rent; residents already here only see a change when their lease renews. A lower effective rent leases faster, by the price response below.</p>
-        </div>
+          <div class="excel-table-wrap am-freeze-wrap fc-rents-wrap" id="fcRentsTableWrap"><table class="excel-table fc-rents" id="fcRentsTable"><thead><tr><th>Unit Type</th><th>Occupied</th><th>In-Place</th><th>Asking Now</th><th>What-If Asking</th><th>What-If Wks Free</th><th>Effective Rent Δ</th></tr></thead><tbody>${rentRows}</tbody></table></div>
+        </div>`}
         ${groups}
       </div>
       <div class="rf-side" id="fcSide"></div>
@@ -12972,7 +12988,10 @@ const AM_FC_PAGE = (() => {
         </div>
       <div class="am-footnote"><p>Change any field and every figure on this page re-runs; yellow fields differ from today. Your what-ifs stay in this browser and nothing is sent or approved.${np ? ` Portfolio levers are also on (${PORT_LEVERS.filter(([f]) => port[f]).map(([f, l]) => `${l.toLowerCase()} ${shown(PORT_LEVERS.find(x => x[0] === f)[2], port[f])}${FMT[PORT_LEVERS.find(x => x[0] === f)[2]].suf}`).join(", ")}); change them on Full TGC Portfolio.` : ""} ${B.sample ? "Starting rents, units and lease dates are the rent roll; expenses, other income and the loan are the dashboard's sample financials until the budget feed is connected." : "Starting rents, units and lease dates are the rent roll; expenses, other income, taxes, insurance and the loan are the Bridge Scenario v06 figures."} Leasing pace starts at the last 90 days of new leases (${(B.sign90 / 3).toFixed(1)} a month)${B.preLease ? "; this property has no leasing history yet, so the pace is a placeholder of 5% of homes a month: set Leasing traffic to your plan" : ""}.</p></div>
     </div>`;
+    if (keepRents) { $("fcRentsSlot").replaceWith(kept); keptWrap.scrollTop = keptPos[0]; keptWrap.scrollLeft = keptPos[1]; }
     syncFields();
+    X.clampCards(); X.bars({ ids: () => ["fcRents"] });
+    if (typeof AM_PHONE_LOCK !== "undefined") AM_PHONE_LOCK.refresh();
   }
 
   /* the lever panel stays put while typing; this refreshes what it shows */

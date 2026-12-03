@@ -5109,13 +5109,10 @@ const AM_COVER_UI = (() => {
       <div class="am-mf-row">
         <button type="button" class="am-mf-toggle${mPanelOpen ? " open" : ""}" aria-expanded="${mPanelOpen}" data-mf-toggle>
           Filters${active ? `<span class="am-mf-count">${active}</span>` : ""}<span class="am-mf-caret" aria-hidden="true"></span></button>
-        <select class="am-sort am-mf-sort" aria-label="Sort properties">${[["attention", "Needs attention first"], ["move", "Biggest move"], ["exposure", "Exposure"], ["leased", "Leased %"], ["signed", "Signings"], ["delq", "Delinquency"], ["az", "A–Z"]]
-            .map(([v, l]) => `<option value="${v}" ${F.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       </div>
       <div class="am-mf-panel"${mPanelOpen ? "" : " hidden"}>
         ${sel("book", "Book", [["all", "All"], ["stab", "Stabilized"], ["lu", "Lease-up"]])}
         ${sel("status", "Status", [["all", "All"], ["att", "Needs attention"], ["wat", "Watch"], ["ok", "On track"], ["pre", "Pre-lease"]])}
-        ${sel("rm", "Regional", [["all", "All"]].concat(rms.map(r => [r, r])))}
         ${sel("mgmt", "Management", [["all", "All"], ["Garrett Residential", "Garrett"], ["Pegasus Residential", "Pegasus"]])}
         ${active ? `<button type="button" class="am-mf-clear" data-mf-clear>Clear filters</button>` : ""}
       </div>
@@ -5130,12 +5127,8 @@ const AM_COVER_UI = (() => {
     const el = $("amFilters"); if (!el) return;
     el.innerHTML = chips("Book", [["all", "All", ks.length], ["stab", "Stabilized", count(T => T.book === "stab")], ["lu", "Lease-up", count(T => T.book === "lu")]])
       + chips("Status", [["all", "All"], ["att", "Needs attention", count(T => T.status === "att")], ["wat", "Watch", count(T => T.status === "wat")], ["ok", "On track", count(T => T.status === "ok")], ["pre", "Pre-lease", count(T => T.status === "pre")]])
-      + chips("Regional", [["all", "All"]].concat(rms.map(r => [r, r.split(" ")[0]])))
       + chips("Management", [["all", "All"], ["Garrett Residential", "Garrett"], ["Pegasus Residential", "Pegasus"]])
-      + `<div class="am-filter"><span class="am-filter-label">Sort</span><select class="am-sort" aria-label="Sort properties">
-          ${[["attention", "Needs attention first"], ["move", "Biggest move"], ["exposure", "Exposure"], ["leased", "Leased %"], ["signed", "Signings"], ["delq", "Delinquency"], ["az", "A–Z"]]
-            .map(([v, l]) => `<option value="${v}" ${F.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-        <div class="am-filter-count">Showing ${filteredKeys().length} of ${allKeys().length} properties</div>`
+      + `<div class="am-filter-count">Showing ${filteredKeys().length} of ${allKeys().length} properties</div>`
       + mobileFilters(ks, rms);
     if (!el.__wired) {
       el.__wired = true;
@@ -8492,7 +8485,6 @@ const AM_LEADS = (() => {
     const group = (label, html) => `<div class="am-filter"><span class="am-filter-label">${label}</span>${html}</div>`;
     return `<div class="am-filters">
       ${group("Period", PERIODS.map(([w, l]) => chip("weeks", w, l)).join(""))}
-      ${group("Regional", chip("rm", "all", "All") + rms.map(r => chip("rm", r, r.split(" ")[0], I.filter(x => x.rm === r).length)).join(""))}
       ${mg.length > 1 ? group("Management", chip("mgmt", "all", "All") + mg.map(m => chip("mgmt", m, m.split(" ")[0], I.filter(x => x.mgmt === m).length)).join("")) : ""}
       <div class="am-filter-count">${comm === "all" ? `Showing ${scopeKeys().length} of ${all.length} communities` : `Showing ${esc(info(comm).name)} only`}</div>
     </div>`;

@@ -720,6 +720,7 @@ hr.home-divider {
       "amnotes"
       "div1"
       "cashout"
+      "propdebt"
       "budget"
       "rrsummary"
       "rentroll"
@@ -768,6 +769,7 @@ hr.home-divider {
   .main-grid.is-project #reputationCard               { grid-area: reputation; }
   .main-grid.is-project #technicianCard               { grid-area: techs; }
   .main-grid.is-project #cashOutlookCard              { grid-area: cashout; }
+  .main-grid.is-project #propDebtCard                 { grid-area: propdebt; }
   .main-grid.is-project #turnsWorkCard                { grid-area: turnswork; }
   .main-grid.is-project #turnLogCard                  { grid-area: turnlog; }
   .main-grid.is-project #reviewsCard                  { grid-area: reviews; }
@@ -1910,6 +1912,14 @@ hr.home-divider {
         <div class="am-movers-grid" id="amMovers"></div>
         <div class="am-footnote" id="amOverviewFoot"></div>
       </div>
+      <hr class="home-divider" id="homeDividerS" style="display:none;">
+      <div class="financial-section excel-card span-two am-freeze-card" id="amSectorCard" style="display:none;">
+        <div class="excel-card-header">
+          <h4 class="excel-card-title" style="margin:0;">What Needs Attention, by Sector</h4>
+          <div class="excel-card-badge" id="amSectorBadge" style="display:none;"></div>
+        </div>
+        <div id="amSectorBody"><div class="am-card-slot-top" id="amSectorTop" hidden></div><div class="excel-table-wrap am-freeze-wrap" id="amSectorTableWrap"><table class="excel-table" id="amSectorTable" aria-label="What Needs Attention, by Sector"></table></div><div class="am-footnote" id="amSectorFoot" hidden></div></div>
+      </div>
       <hr class="home-divider" id="homeDividerA" style="display:none;">
       <div class="financial-section excel-card span-two am-freeze-card" id="amBoardCard" style="display:none;">
         <div class="excel-card-header">
@@ -1949,6 +1959,15 @@ hr.home-divider {
         </div>
       </div>
 
+      <hr class="home-divider" id="homeDividerF" style="display:none;">
+      <div class="financial-section excel-card span-two am-freeze-card" id="coverFinCard" style="display:none;">
+        <div class="excel-card-header">
+          <h4 class="excel-card-title" style="margin:0;">NOI, CNOI &amp; Occupancy</h4>
+          <div class="excel-card-badge" id="coverFinBadge" style="display:none;"></div>
+        </div>
+        <div id="coverFinBody"><div class="am-card-slot-top" id="coverFinTop" hidden></div><div class="excel-table-wrap am-freeze-wrap" id="coverFinTableWrap"><table class="excel-table" id="coverFinTable" aria-label="NOI, CNOI and Occupancy"></table></div><div class="am-footnote" id="coverFinFoot" hidden></div></div>
+      </div>
+
       <hr class="home-divider" id="homeDivider2" style="display:none;">
 
       <div class="financial-section excel-card span-two am-freeze-card" id="coverServiceSummaryCard" style="display:none;">
@@ -1986,14 +2005,15 @@ hr.home-divider {
       <hr class="home-divider" id="homeDivider4" style="display:none;">
       <div class="financial-section excel-card span-two am-freeze-card" id="coverDebtSummaryCard" style="display:none;">
         <div class="excel-card-header">
-          <h4 class="excel-card-title" style="margin:0;">Debt &amp; Maturities</h4>
+          <h4 class="excel-card-title" style="margin:0;">Debt, Covenants &amp; Refinance</h4>
           <div class="excel-card-badge" id="coverDebtSummaryBadge" style="display:none;"></div>
         </div>
         <div class="am-strip am-debt-strip" id="coverDebtStrip"></div>
+        <div id="coverDebtTerms"></div>
         <div class="excel-table-wrap am-freeze-wrap" id="coverDebtSummaryTableWrap">
           <table class="excel-table" id="coverDebtSummaryTable" aria-label="Debt and Maturities"></table>
         </div>
-        <div class="am-footnote"><p>Estimated value uses a per-door estimate, so LTV reads the same way for stabilized and lease-up properties. DSCR is trailing NOI over interest-only debt service.</p></div>
+        <div class="am-footnote"><p>For each loan: coverage on the next 12 months of forecast NOI over interest-only debt service at today's rate, tested against the covenant (stabilized loans, and every loan within 12 months of maturity; The Gallery against its 1.15x extension test). At maturity, a new permanent loan sizes to the smallest of three tests on NOI annualized from the three months before maturity (the forecast's last quarter for loans maturing after November 2028): coverage at the new loan rate and amortization, loan-to-value at the cap rate, and debt yield. If that comes in under today's balance, the gap is a bridge loan or equity, and the Shop By date leaves the lead time set above to line one up. Change any test above; it stays in this browser. Balances, rates and maturities are the dashboard's sample debt except The Gallery (Bridge Scenario v06).</p></div>
       </div>
 
       <!-- ==========================================================
@@ -2224,6 +2244,14 @@ hr.home-divider {
               <div class="excel-card-badge" id="cashOutlookBadge" style="display:none;"></div>
             </div>
             <div id="cashOutlookBody"></div>
+          </div>
+
+          <div class="financial-section excel-card" id="propDebtCard">
+            <div class="excel-card-header">
+              <h4 class="excel-card-title" style="margin:0;">Debt, Covenants &amp; Refinance</h4>
+              <div class="excel-card-badge" id="propDebtBadge" style="display:none;"></div>
+            </div>
+            <div id="propDebtBody"></div>
           </div>
 
 
@@ -4659,10 +4687,11 @@ const AM_TRACKER_UI = (() => {
     const T = get(key), host = $("pricingWorkstation"); if (!host) return;
     if (!T || !T.rows.length) { fillCard("pricing", `<div class="excel-table-wrap"><table class="excel-table"><tbody><tr><td class="am-empty">No pricing data for this property.</td></tr></tbody></table></div>`); return; }
     const S = AM_WHATIF.summary(key);
+    const MI = typeof AM_FC !== "undefined" ? AM_FC.modelImpact(key) : null;
     const rowsHtml = [];
     const tiers = [...new Set(T.rows.map(r => r.tier))];
     tiers.forEach(tier => {
-      rowsHtml.push(`<tr class="excel-section-header"><td class="excel-row-label">${esc(AMT.tierLabel(tier))}</td><td colspan="20"></td></tr>`);
+      rowsHtml.push(`<tr class="excel-section-header"><td class="excel-row-label">${esc(AMT.tierLabel(tier))}</td><td colspan="21"></td></tr>`);
       T.rows.filter(r => r.tier === tier).forEach(r => {
         const d = AM_WHATIF.get(key, r), isOpen = open.has(r.fp);
         const ch = (d.rent || 0) - (r.rent || 0), mch = (d.model.rent || 0) - (r.rent || 0);
@@ -4674,6 +4703,7 @@ const AM_TRACKER_UI = (() => {
           <td class="excel-number">${signedInt(r.net4)}</td>
           <td>${actionChip(r.action)}</td>
           <td class="excel-number">${money0(d.model.rent)}${Math.round(mch) ? ` <span class="am-wi-sub ${mch > 0 ? "am-pos" : "am-neg"}">${signedMoney(mch)}</span>` : ""}</td>
+          ${(() => { const x = MI && MI.byType[r.fp]; if (!x) return `<td class="excel-number">—</td>`; return `<td class="excel-number ${x.noi > 0.5 ? "am-pos" : x.noi < -0.5 ? "am-neg" : ""}" title="The model's rate for this unit type alone, through the forecast: ${x.occ >= 0 ? "+" : "−"}${Math.abs(x.occ * 100).toFixed(2)} pts occupancy, ${signedMoney(Math.round(-x.vac))} vacancy loss">${signedMoney(Math.round(x.noi))}</td>`; })()}
           <td class="am-pw-input am-pw-key${d.rentTested ? " am-wi-on" : ""}"><span class="am-dollar">$</span><input type="number" step="5" min="0" data-act="rent" value="${Math.round(d.rent || 0)}" aria-label="What-if rent for ${esc(r.fp)}"></td>
           <td class="excel-number am-pw-key ${ch > 0 ? "am-pos" : ch < 0 ? "am-neg" : ""}">${Math.round(ch) === 0 ? "—" : signedMoney(ch)}</td>
           <td class="excel-number">${int0(r.concWk || 0)} wk</td>
@@ -4692,7 +4722,7 @@ const AM_TRACKER_UI = (() => {
         if (isOpen) {
           const reasons = (r.reasons || []).map(x => `<li class="${x[2] ? "on" : ""}"><strong>${esc(x[0])}:</strong> ${esc(x[1])}</li>`).join("");
           const units = r.drill.map(u => `<tr><td>${esc(u[0])}</td><td>${esc((u[2] || "").trim())}</td><td class="excel-number">${money0(u[4])}</td><td class="excel-number">${u[5] ? money0(u[5]) : "—"}</td><td class="excel-number">${u[6] ? money0(u[6]) : "—"}</td><td>${esc(u[7] || "—")}</td></tr>`).join("");
-          rowsHtml.push(`<tr class="am-pw-detail"><td colspan="21"><div class="am-pw-detail-grid">
+          rowsHtml.push(`<tr class="am-pw-detail"><td colspan="22"><div class="am-pw-detail-grid">
             <div><h5>Why the model says ${esc((r.action || "").toLowerCase())}</h5><ul class="am-reasons">${reasons}</ul>
               ${r.notes ? `<p class="am-notes">${esc(r.notes)}</p>` : ""}
               <p class="am-notes"><strong>Concession:</strong> ${esc(r.concLabel || "none on file")} · model reads it as ${esc((r.concVerdict || "—").toLowerCase())}${r.concWhy ? ` (${esc(r.concWhy)})` : ""}${r.concRisk ? ` · ${money0(r.concRisk)}/mo at risk on exposed units` : ""}</p>
@@ -4705,7 +4735,7 @@ const AM_TRACKER_UI = (() => {
     fillCard("pricing", `
       <div class="am-wi-banner"><strong>Guidance only.</strong> Nothing here changes a rent. Type a test rent or weeks free to see what it does; tests stay in this browser and flow into the Cash Flow Outlook and the Cash Flow Forecast.</div>
       <div class="am-pw-toolbar">
-        <div class="am-pw-summary">Model: <strong>${S.modelUp} up, ${S.modelDown} down</strong> of ${S.n} · <span title="The model's changes × every unit of that type, at full occupancy">${signedMoney(S.modelImpact)}/mo if followed</span>
+        <div class="am-pw-summary">Model: <strong>${S.modelUp} up, ${S.modelDown} down</strong> of ${S.n} · ${MI ? `<span title="The model's rates through the cash flow forecast: slower or faster leasing, vacancy and renewals included">net of vacancy, NOI ${signedMoney(Math.round(MI.all.noi))} over 12 months</span> · ` : ""}<span title="The model's changes × every unit of that type, at full occupancy">at full occupancy, ${signedMoney(S.modelImpact)}/mo</span>
           · Your what-ifs: <strong>${S.tested}</strong>${S.tested ? ` · <span title="Your test rents × every unit of that type, at full occupancy">${signedMoney(S.impact)}/mo at full occupancy</span>` : ""}${forecastLine(key)}</div>
         <div class="am-pw-actions">
           <button class="am-btn am-btn-ghost" data-bulk="model">Test All Model Rates</button>
@@ -4715,11 +4745,11 @@ const AM_TRACKER_UI = (() => {
         </div>
       </div>
       <div class="excel-table-wrap am-pw-wrap"><table class="excel-table am-pw-table">
-        <thead><tr><th>Unit Type</th><th>Units</th><th>Current</th><th>Exp %</th><th>Net Leases 4 Wk</th><th>Model Says</th><th>Model Rate</th>
+        <thead><tr><th>Unit Type</th><th>Units</th><th>Current</th><th>Exp %</th><th>Net Leases 4 Wk</th><th>Model Says</th><th>Model Rate</th><th title="NOI over the next 12 months if only this unit type took the model's rate, net of vacancy">Model Net, 12 Mo</th>
           <th class="am-pw-key">What-If Rent</th><th class="am-pw-key">Δ Rent</th><th>Wks Free Now</th><th class="am-pw-key">What-If Wks</th><th class="am-pw-key">Revenue Δ /Mo</th>
           <th>Sqft</th><th>$/SF</th><th>vs Curve</th><th>Exposed</th><th>Net Leases Wk</th><th>Net Apps Wk</th><th>Net Apps 4 Wk</th><th>Rate Δ 4 Wk</th><th>Why</th></tr></thead>
         <tbody>${rowsHtml.join("")}</tbody></table></div>
-      <div class="am-footnote"><p>Click a unit type to see the model's reasoning and its units. What-if rents start at today's asking rent; yellow cells are your tests. Revenue Δ is the test change times every unit of that type at full occupancy; the forecast figure above runs every what-if on this property through the cash flow model, where a lower rent also leases faster and only reaches residents as their leases turn over. Current rent is the average base market rent of each plan's available units; vs Curve compares it with the fitted rent-per-size curve for its tier.</p></div>`);
+      <div class="am-footnote"><p>Click a unit type to see the model's reasoning and its units. What-if rents start at today's asking rent; yellow cells are your tests. Model Net is NOI over the next 12 months if only that unit type took the model's rate, run through the forecast so slower or faster leasing (vacancy) counts; hover it for the occupancy and vacancy change. Revenue Δ is the test change times every unit of that type at full occupancy; the forecast figure above runs every what-if on this property through the cash flow model, where a lower rent also leases faster and only reaches residents as their leases turn over. Current rent is the average base market rent of each plan's available units; vs Curve compares it with the fitted rent-per-size curve for its tier.</p></div>`);
     const wrap = host.querySelector(".am-pw-wrap");
     if (wrap) host.style.setProperty("--am-pw-w", `${Math.max(320, wrap.clientWidth - 2)}px`);
     badge("pricingBadge", AMT.BADGE);
@@ -5081,13 +5111,13 @@ const AM_TRACKER_UI = (() => {
 const AM_COVER_UI = (() => {
   const { get, money0, signedMoney, pct1, pts, int0, signedInt, esc, STATUS, BOOK } = AMT;
   const $ = id => document.getElementById(id);
-  const F = { book: "all", status: "all", rm: "all", mgmt: "all", sort: "attention" };
+  const F = { book: "all", status: "all", rm: "all", mgmt: "all", sort: "attention", sector: "all", show: "flagged" };
   const allKeys = () => Object.keys(projects).filter(k => k !== "tgcportfolio");
 
   function filteredKeys() {
     return allKeys().filter(k => {
-      const T = get(k); if (!T) return F.book === "all" && F.status === "all" && F.rm === "all" && F.mgmt === "all";
-      return (F.book === "all" || T.book === F.book) && (F.status === "all" || T.status === F.status)
+      const T = get(k); if (!T) return F.book === "all" && F.sector === "all" && F.rm === "all" && F.mgmt === "all";
+      return (F.book === "all" || T.book === F.book) && (F.sector === "all" || typeof AM_SECTORS === "undefined" || AM_SECTORS.match(k, F.sector, F.show))
           && (F.rm === "all" || (T.rmFull || T.rm) === F.rm) && (F.mgmt === "all" || T.mgmt === F.mgmt);
     });
   }
@@ -5102,7 +5132,7 @@ const AM_COVER_UI = (() => {
      four filters open as native dropdowns in a small panel. */
   let mPanelOpen = false;
   function mobileFilters(ks, rms) {
-    const active = ["book", "status", "rm", "mgmt"].filter(k => F[k] !== "all").length;
+    const active = ["book", "sector", "mgmt"].filter(k => F[k] !== "all").length;
     const sel = (key, label, opts) => `<label class="am-mf-field"><span>${label}</span><select data-mf="${key}">${opts.map(([v, l]) =>
       `<option value="${esc(v)}"${F[key] === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
     return `<div class="am-mfilters">
@@ -5112,7 +5142,7 @@ const AM_COVER_UI = (() => {
       </div>
       <div class="am-mf-panel"${mPanelOpen ? "" : " hidden"}>
         ${sel("book", "Book", [["all", "All"], ["stab", "Stabilized"], ["lu", "Lease-up"]])}
-        ${sel("status", "Status", [["all", "All"], ["att", "Needs attention"], ["wat", "Watch"], ["ok", "On track"], ["pre", "Pre-lease"]])}
+        ${typeof AM_SECTORS !== "undefined" ? sel("sector", "Sector", [["all", "All"]].concat(AM_SECTORS.LIST)) + (F.sector !== "all" ? sel("show", "Show", SHOWS) : "") : ""}
         ${sel("mgmt", "Management", [["all", "All"], ["Garrett Residential", "Garrett"], ["Pegasus Residential", "Pegasus"]])}
         ${active ? `<button type="button" class="am-mf-clear" data-mf-clear>Clear filters</button>` : ""}
       </div>
@@ -5120,26 +5150,41 @@ const AM_COVER_UI = (() => {
     </div>`;
   }
 
+  /* Sector: each person filters to their own area (leasing, NOI & value, debt, delinquency,
+     reputation, operations); Show narrows that to what needs attention */
+  const SHOWS = [["att", "Needs attention"], ["flagged", "Attention + watch"], ["all", "Every property"]];
+  function sectorBase() { return allKeys().filter(k => { const T = get(k); return !T || ((F.book === "all" || T.book === F.book) && (F.mgmt === "all" || T.mgmt === F.mgmt)); }); }
+  function sectorChips() {
+    if (typeof AM_SECTORS === "undefined") return "";
+    const base = sectorBase(), n = (s, show) => base.filter(k => AM_SECTORS.match(k, s, show)).length;
+    let html = `<div class="am-filter"><span class="am-filter-label">Sector</span>${[["all", "All"]].concat(AM_SECTORS.LIST).map(([v, l]) =>
+      `<button class="am-fchip ${F.sector === v ? "on" : ""}" data-f="sector" data-v="${v}"${v === "all" ? "" : ` title="${n(v, "att")} need attention, ${n(v, "flagged") - n(v, "att")} to watch"`}>${esc(l)}${v === "all" ? "" : ` <span>${n(v, "flagged")}</span>`}</button>`).join("")}</div>`;
+    if (F.sector !== "all") html += `<div class="am-filter"><span class="am-filter-label">Show</span>${SHOWS.map(([v, l]) =>
+      `<button class="am-fchip ${F.show === v ? "on" : ""}" data-f="show" data-v="${v}">${l} <span>${v === "all" ? base.length : n(F.sector, v)}</span></button>`).join("")}</div>`;
+    return html;
+  }
+  function setSector(s) { F.sector = s || "all"; F.show = "flagged"; refresh(); }
+
   function filters() {
     const ks = allKeys().map(get).filter(Boolean);
     const count = f => ks.filter(f).length;
     const rms = [...new Set(ks.map(T => T.rmFull || T.rm).filter(Boolean))].sort();
     const el = $("amFilters"); if (!el) return;
     el.innerHTML = chips("Book", [["all", "All", ks.length], ["stab", "Stabilized", count(T => T.book === "stab")], ["lu", "Lease-up", count(T => T.book === "lu")]])
-      + chips("Status", [["all", "All"], ["att", "Needs attention", count(T => T.status === "att")], ["wat", "Watch", count(T => T.status === "wat")], ["ok", "On track", count(T => T.status === "ok")], ["pre", "Pre-lease", count(T => T.status === "pre")]])
+      + sectorChips()
       + chips("Management", [["all", "All"], ["Garrett Residential", "Garrett"], ["Pegasus Residential", "Pegasus"]])
       + `<div class="am-filter-count">Showing ${filteredKeys().length} of ${allKeys().length} properties</div>`
       + mobileFilters(ks, rms);
     if (!el.__wired) {
       el.__wired = true;
-      el.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; F[b.dataset.f] = b.dataset.v; refresh(); });
+      el.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; F[b.dataset.f] = b.dataset.v; if (b.dataset.f === "sector") F.show = "flagged"; refresh(); });
       el.addEventListener("change", e => {
         if (e.target.matches(".am-sort")) { F.sort = e.target.value; refresh(); }
-        if (e.target.matches("[data-mf]")) { F[e.target.dataset.mf] = e.target.value; refresh(); }
+        if (e.target.matches("[data-mf]")) { F[e.target.dataset.mf] = e.target.value; if (e.target.dataset.mf === "sector") F.show = "flagged"; refresh(); }
       });
       el.addEventListener("click", e => {
         if (e.target.closest("[data-mf-toggle]")) { mPanelOpen = !mPanelOpen; filters(); }
-        if (e.target.closest("[data-mf-clear]")) { F.book = F.status = F.rm = F.mgmt = "all"; refresh(); }
+        if (e.target.closest("[data-mf-clear]")) { F.book = F.status = F.rm = F.mgmt = F.sector = "all"; F.show = "flagged"; refresh(); }
       });
     }
   }
@@ -5169,7 +5214,7 @@ const AM_COVER_UI = (() => {
         <div><span>Leases signed this week</span><strong>${int0(sum(w => w.newLeases) + sum(w => w.renewals))}</strong><em>${int0(sum(w => w.newLeases))} new · ${int0(sum(w => w.renewals))} renewal</em></div>
         <div><span>Net applications</span><strong>${signedInt(sum(w => w.net))}</strong><em>gross less cancels and denials</em></div>
         <div><span>Delinquency</span><strong>${money0(dq.amt)}</strong><em>${int0(dq.n)} units carrying a balance${peg ? ` · ${peg} Pegasus ${peg === 1 ? "property" : "properties"} not included` : ""}</em></div>
-        <div><span>Needs attention</span><strong>${ks.filter(T => T.status === "att").length}</strong><em>${ks.filter(T => T.status === "wat").length} watch · ${ks.filter(T => T.status === "ok").length} on track · ${ks.filter(T => T.status === "pre").length} pre-lease</em></div>
+        <div><span>Leasing needs attention</span><strong>${ks.filter(T => T.status === "att").length}</strong><em>${ks.filter(T => T.status === "wat").length} watch · ${ks.filter(T => T.status === "ok").length} on track · ${ks.filter(T => T.status === "pre").length} pre-lease</em></div>
       </div>
       <div class="am-books">${card("stab", "protect rate, manage renewals")}${card("lu", "velocity first, rate second")}</div>`;
     const foot = $("amOverviewFoot");
@@ -5185,7 +5230,7 @@ const AM_COVER_UI = (() => {
     const val = (k, T) => {
       const d = AMT.deltas(T, "leased"), w = AMT.week(T);
       switch (F.sort) {
-        case "attention": return [STATUS[T.status].rank, -(T.bud?.behind?.slice(-1)[0] ?? 0)];
+        case "attention": return F.sector !== "all" && typeof AM_SECTORS !== "undefined" ? [AM_SECTORS.rank(k, F.sector), -AM_SECTORS.sev(k, F.sector)] : [STATUS[T.status].rank, -(T.bud?.behind?.slice(-1)[0] ?? 0)];
         case "move": return [-Math.abs((d.w1 || 0) * T.units)];
         case "exposure": return [-(AMT.last(T.trend.exp) || 0)];
         case "leased": return [-(d.now || 0)];
@@ -5231,30 +5276,34 @@ const AM_COVER_UI = (() => {
   function decisions() {
     const el = $("amDecisionsBody"); if (!el) return;
     const keys = sorted(filteredKeys());
-    let tot = { n: 0, modelUp: 0, modelDown: 0, modelImpact: 0, tested: 0, impact: 0, fcCf: 0, fcAny: false };
+    let tot = { n: 0, modelUp: 0, modelDown: 0, modelImpact: 0, modelNet: 0, tested: 0, impact: 0, testNet: 0, testAny: false, fcCf: 0, fcAny: false };
+    const fc = typeof AM_FC !== "undefined";
+    const net = (v, gross, unit) => `<td class="excel-number ${v > 0.5 ? "am-pos" : v < -0.5 ? "am-neg" : ""}" data-sort="${Math.round(v || 0)}">${v === null ? "—" : `${signedMoney(Math.round(v))}<span class="fc-sub">${gross ? `${signedMoney(gross)}/mo at full occupancy` : "no rent change"}</span>`}</td>`;
     const rows = keys.map(k => {
       const T = get(k), S = AM_WHATIF.summary(k);
+      const mNet = fc ? AM_FC.modelImpact(k).all.noi : null, rt = fc ? AM_FC.rentTestImpact(k) : null;
       tot.n += S.n; tot.modelUp += S.modelUp; tot.modelDown += S.modelDown; tot.modelImpact += S.modelImpact; tot.tested += S.tested; tot.impact += S.impact;
+      tot.modelNet += mNet || 0; if (rt) { tot.testNet += rt.noi; tot.testAny = true; }
       const diag = T.rows.filter(r => /DIAGNOSE/.test(r.action || "")).length;
-      let fc = null;
-      if (typeof AM_FC !== "undefined" && AM_SCENARIO.count(k)) { try { const c = AM_FC.compare(k); fc = c.scen.tot[0].cf - c.base.tot[0].cf; tot.fcCf += fc; tot.fcAny = true; } catch (e) {} }
+      let cf = null;
+      if (fc && AM_SCENARIO.count(k)) { try { const c = AM_FC.compare(k); cf = c.scen.tot[0].cf - c.base.tot[0].cf; tot.fcCf += cf; tot.fcAny = true; } catch (e) {} }
       return `<tr><td class="excel-row-label"><a class="excel-link" data-goto="${k}" data-anchor="pricingCard">${esc(projects[k]?.name || T.name)}</a></td>
         <td>${esc(T.rmFull || T.rm || "—")}</td><td class="excel-number">${int0(S.n)}</td>
         <td class="excel-number">${int0(S.modelUp)} up · ${int0(S.modelDown)} down${diag ? ` · ${int0(diag)} diagnose` : ""}</td>
-        <td class="excel-number ${S.modelImpact > 0 ? "am-pos" : S.modelImpact < 0 ? "am-neg" : ""}">${S.modelImpact ? `${signedMoney(S.modelImpact)}/mo` : "—"}</td>
+        ${S.modelImpact || mNet ? net(mNet, S.modelImpact) : `<td class="excel-number">—</td>`}
         <td class="excel-number">${S.tested ? int0(S.tested) : "—"}</td>
-        <td class="excel-number ${S.impact > 0 ? "am-pos" : S.impact < 0 ? "am-neg" : ""}">${S.impact ? `${signedMoney(S.impact)}/mo` : "—"}</td>
-        <td class="excel-number ${fc > 0 ? "am-pos" : fc < 0 ? "am-neg" : ""}">${fc === null ? "—" : signedMoney(fc)}</td></tr>`;
+        ${rt ? net(rt.noi, Math.round(rt.gross)) : `<td class="excel-number">—</td>`}
+        <td class="excel-number ${cf > 0 ? "am-pos" : cf < 0 ? "am-neg" : ""}">${cf === null ? "—" : signedMoney(Math.round(cf))}</td></tr>`;
     }).join("");
     amFillCard("amDecisions", `
       <div class="am-wi-banner"><strong>Guidance only.</strong> The model's proposals and your what-ifs, side by side. Nothing here approves or changes a rent; open a property to test rents against its forecast.</div>
       <div class="am-pw-toolbar">
-        <div class="am-pw-summary">Model proposes <strong>${int0(tot.modelUp)} up, ${int0(tot.modelDown)} down</strong> across ${int0(tot.n)} unit types · ${signedMoney(tot.modelImpact)}/mo if followed · ${int0(tot.tested)} what-ifs on file</div>
+        <div class="am-pw-summary">Model proposes <strong>${int0(tot.modelUp)} up, ${int0(tot.modelDown)} down</strong> across ${int0(tot.n)} unit types · net of vacancy, ${signedMoney(Math.round(tot.modelNet))} of NOI over the next 12 months · at full occupancy, ${signedMoney(tot.modelImpact)}/mo · ${int0(tot.tested)} what-if${tot.tested === 1 ? "" : "s"} on file</div>
         <div class="am-pw-actions"><button class="am-btn am-btn-ghost" data-cover="csv">Export Guidance</button><button class="am-btn" data-cover="forecast">Open Cash Flow Forecast</button></div>
       </div>
-      <div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Property</th><th>Regional</th><th>Unit Types</th><th>Model Proposes</th><th>Model Impact</th><th>Your What-Ifs</th><th>What-If Impact</th><th>What-If Cash Flow, 12 Mo</th></tr></thead>
-      <tbody>${rows}<tr class="excel-total"><td class="excel-row-label">Total</td><td></td><td class="excel-number">${int0(tot.n)}</td><td class="excel-number">${int0(tot.modelUp)} up · ${int0(tot.modelDown)} down</td><td class="excel-number">${tot.modelImpact ? `${signedMoney(tot.modelImpact)}/mo` : "—"}</td><td class="excel-number">${tot.tested ? int0(tot.tested) : "—"}</td><td class="excel-number">${tot.impact ? `${signedMoney(tot.impact)}/mo` : "—"}</td><td class="excel-number">${tot.fcAny ? signedMoney(tot.fcCf) : "—"}</td></tr></tbody></table></div>
-      <div class="am-footnote"><p>Model and what-if impact are each change times every unit of that type, a month, at full occupancy. What-if cash flow runs every what-if on the property (rents, concessions, turns, expenses, budget items) through the forecast for the next 12 months, including how fast units lease at the tested price. What-ifs stay in this browser.</p></div>`);
+      <div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Property</th><th>Regional</th><th>Unit Types</th><th>Model Proposes</th><th>Model Impact, Net of Vacancy</th><th>Your Rent Tests</th><th>Rent-Test Impact, Net of Vacancy</th><th>All What-Ifs: Cash Flow, 12 Mo</th></tr></thead>
+      <tbody>${rows}<tr class="excel-total"><td class="excel-row-label">Total</td><td></td><td class="excel-number">${int0(tot.n)}</td><td class="excel-number">${int0(tot.modelUp)} up · ${int0(tot.modelDown)} down</td>${net(tot.modelNet, tot.modelImpact)}<td class="excel-number">${tot.tested ? int0(tot.tested) : "—"}</td>${tot.testAny ? net(tot.testNet, tot.impact) : `<td class="excel-number">—</td>`}<td class="excel-number">${tot.fcAny ? signedMoney(tot.fcCf) : "—"}</td></tr></tbody></table></div>
+      <div class="am-footnote"><p>Impact net of vacancy runs the rents through the cash flow forecast for the next 12 months: a higher rent leases more slowly, so vacant homes sit longer, and a lower one fills them sooner; the change only reaches current residents as their leases renew. It is NOI, so concessions, bad debt and the management fee move with it. The small figure under it is the simple version, the rent change times every home of that type at full occupancy, a month. All what-ifs cash flow runs every what-if on the property (rents, concessions, turns, expenses, budget items) through the forecast for the next 12 months, including how fast units lease at the tested price. What-ifs stay in this browser.</p></div>`);
     setBadge($("amDecisionsBadge"), AMT.BADGE); $("amDecisionsBadge")?.classList.add("is-tracker");
     if (!el.__wired) {
       el.__wired = true;
@@ -5280,10 +5329,11 @@ const AM_COVER_UI = (() => {
   function refresh() {
     filters(); books(); board(); decisions();
     if (typeof AM_TURNS !== "undefined") AM_TURNS.renderCover(filteredKeys());
+    if (typeof AM_HOME !== "undefined") AM_HOME.renderCover(filteredKeys(), F);
     if (typeof rerenderCoverTablesForFilter === "function") rerenderCoverTablesForFilter();
   }
   function render() { wireNav(); refresh(); }
-  return { render, refresh, refreshDecisions: () => { if ($("amDecisionsBody")?.offsetParent) { decisions(); board(); } }, filteredKeys };
+  return { render, refresh, setSector, sector: () => F.sector, sectorBase, refreshDecisions: () => { if ($("amDecisionsBody")?.offsetParent) { decisions(); board(); } }, filteredKeys };
 })();
 
 
@@ -5314,14 +5364,14 @@ function renderDebtStrip(rows) {
    ============================================================ */
 const AM_SUBNAV = (() => {
   const PAGES = {
-    cover: [["Overview", "amOverviewCard"], ["Every Property", "amBoardCard"], ["Pricing Guidance", "amDecisionsCard"],
-            ["Leasing", "coverLeasingSummaryCard"], ["Budget", "coverBudgetSummaryCard"], ["Service", "coverServiceSummaryCard"], ["Unit Turns", "coverTurnsCard"],
-            ["Reputation", "coverReputationSummaryCard"], ["Debt & Maturities", "coverDebtSummaryCard"]],
+    cover: [["Overview", "amOverviewCard"], ["By Sector", "amSectorCard"], ["Every Property", "amBoardCard"], ["Pricing Guidance", "amDecisionsCard"],
+            ["Leasing", "coverLeasingSummaryCard"], ["Budget", "coverBudgetSummaryCard"], ["NOI & CNOI", "coverFinCard"], ["Service", "coverServiceSummaryCard"], ["Unit Turns", "coverTurnsCard"],
+            ["Reputation", "coverReputationSummaryCard"], ["Debt & Refinance", "coverDebtSummaryCard"]],
     property: [["This Week", "amStatusCard"], ["Box Score", "leasingCard"], ["Renewals & Notices", "renewalsCard"],
                ["Pricing Guidance", "pricingCard"], ["Price Ladder", "priceLadderCard"], ["Asked vs Signed", "askedSignedCard"],
                ["Concessions", "concTruthCard"], ["Delinquency", "delqUnitsCard"], ["Exposure", "futureExposureCard"],
                ["Trade-Outs & Turns", "tradeOutsCard"], ["Lease Expirations", "leaseExpirationsCard"],
-               ["Cash Flow", "cashOutlookCard"], ["Budget vs Actuals", "budgetActualsCard"], ["Rent Roll", "rentRollSummaryCard"], ["Service", "workOrdersCard"], ["Unit Turns", "turnsWorkCard"],
+               ["Cash Flow", "cashOutlookCard"], ["Debt", "propDebtCard"], ["Budget vs Actuals", "budgetActualsCard"], ["Rent Roll", "rentRollSummaryCard"], ["Service", "workOrdersCard"], ["Unit Turns", "turnsWorkCard"],
                ["Reputation", "reputationCard"], ["Property Details", "propertyDetailsCard"]]
   };
   let items = [], raf = null, pinned = null;
@@ -6918,7 +6968,7 @@ async function renderCover() {
     AM_COVER_UI.render();
     const ob = document.getElementById("amOverviewBadge"); setBadge(ob, AMT.BADGE); ob?.classList.add("is-tracker");
   }
-  await Promise.all(Object.keys(COVER_TABLES).map(renderCoverTable));
+  await Promise.all(Object.keys(COVER_TABLES).filter(n => n !== "debt").map(renderCoverTable));
   updateExcelScrollbarPadding(content);
   attachExcelWrapObservers(content);
   injectCoverLeasingLive();   // runs in the background with its own spinner
@@ -7005,7 +7055,7 @@ function renderAssetDirectory() {
 /* ============================================================
    MAIN RENDER
    ============================================================ */
-const COVER_CARD_IDS = ["homeDividerT", "coverTurnsCard", "homeDivider4", "coverDebtSummaryCard", "amOverviewCard", "homeDividerA", "amBoardCard", "homeDividerB", "amDecisionsCard", "homeDividerC", "coverLeasingSummaryCard", "coverBudgetSummaryCard", "coverServiceSummaryCard",
+const COVER_CARD_IDS = ["homeDividerS", "amSectorCard", "homeDividerF", "coverFinCard", "homeDividerT", "coverTurnsCard", "homeDivider4", "coverDebtSummaryCard", "amOverviewCard", "homeDividerA", "amBoardCard", "homeDividerB", "amDecisionsCard", "homeDividerC", "coverLeasingSummaryCard", "coverBudgetSummaryCard", "coverServiceSummaryCard",
                         "coverReputationSummaryCard", "homeDivider1", "homeDivider2", "homeDivider3"];
 const PROJECT_CARD_IDS = ["leasingWrapperCard", "dividerAfterLeasing", "financialsWrapperCard", "dividerAfterFinancials",
                           "operationsWrapperCard", "dividerAfterOperations", "propertyDetailsCard", "galleryCard",
@@ -7157,7 +7207,8 @@ async function renderProject(key) {
     renderExcelSection("technicians",      key, "technicianTable",       "technicianBadge"),
     renderExcelSection("reviews",          key, "reviewsTable",          "reviewsBadge"),
     Promise.resolve(typeof AM_TURNS !== "undefined" ? AM_TURNS.renderProperty(key) : null),
-    Promise.resolve(typeof AM_CASH_CARD !== "undefined" ? AM_CASH_CARD.render(key) : null)
+    Promise.resolve(typeof AM_CASH_CARD !== "undefined" ? AM_CASH_CARD.render(key) : null),
+    Promise.resolve(typeof AM_HOME !== "undefined" ? AM_HOME.renderPropDebt(key) : null)
   ]);
   if (token !== __renderToken) return;
 
@@ -7792,6 +7843,8 @@ egInitAuth();
     { cardId: "technicianCard", boxId: "technicianTableWrap" },
     { cardId: "turnLogCard", boxId: "turnLogTableWrap" },
     { cardId: "coverTurnsCard", boxId: "coverTurnsTableWrap" },
+    { cardId: "amSectorCard", boxId: "amSectorTableWrap" },
+    { cardId: "coverFinCard", boxId: "coverFinTableWrap" },
     { cardId: "reviewsCard", boxId: "reviewsTableWrap" }
   ];
 
@@ -7978,6 +8031,8 @@ egInitAuth();
     { cardId: "technicianCard", boxId: "technicianTableWrap", tableId: "technicianTable" },
     { cardId: "turnLogCard", boxId: "turnLogTableWrap", tableId: "turnLogTable" },
     { cardId: "coverTurnsCard", boxId: "coverTurnsTableWrap", tableId: "coverTurnsTable" },
+    { cardId: "amSectorCard", boxId: "amSectorTableWrap", tableId: "amSectorTable" },
+    { cardId: "coverFinCard", boxId: "coverFinTableWrap", tableId: "coverFinTable" },
     { cardId: "reviewsCard", boxId: "reviewsTableWrap", tableId: "reviewsTable" }
   ];
 
@@ -12086,6 +12141,51 @@ const AM_REFI = (() => {
   .fc-panel { padding: 0.7rem 0.8rem 0.4rem; }
 }
 
+/* What Needs Attention, by Sector */
+.fc-sector-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.fc-sector-tile { font: inherit; text-align: left; border: 0; cursor: pointer; background: #f7f9fb; border-radius: 10px; padding: 0.7rem 0.85rem; display: flex; flex-direction: column; gap: 0.15rem;
+  box-shadow: inset 0 0 0 1px transparent; transition: box-shadow 0.15s ease, background 0.15s ease; }
+.fc-sector-tile:hover { box-shadow: inset 0 0 0 1px var(--primary); background: #fff; }
+.fc-sector-tile.on { box-shadow: inset 0 0 0 2px var(--primary); background: #fff; }
+.fc-sector-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.fc-sector-tile > span { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--am-muted); }
+.fc-sector-tile > strong { font-size: 1.35rem; font-weight: 700; color: var(--secondary); line-height: 1.2; }
+.fc-sector-tile > strong em { font-size: 0.74rem; font-weight: 500; font-style: normal; color: var(--am-att); margin-left: 0.3rem; }
+.fc-sector-tile > em { font-style: normal; font-size: 0.74rem; color: var(--am-muted); }
+.fc-th-btn { font: inherit; font-weight: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.fc-th-btn:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.fc-cell-link { display: flex; align-items: center; gap: 0.45rem; color: inherit; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.fc-cell-metric { font-size: 0.78rem; color: var(--am-muted); }
+.fc-cell-link:hover .fc-cell-metric { color: var(--primary); }
+.fc-sector-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.fc-sector-head .am-lede { margin: 0; }
+.fc-sub { display: block; font-size: 0.7rem; color: var(--am-muted); font-weight: 400; }
+.fc-warn { color: #9a6700; }
+/* CNOI benchmark input in the strip */
+.fc-bench input { width: 2.6rem; font: inherit; font-size: inherit; font-weight: inherit; color: inherit; text-align: right; border: 0; border-bottom: 1px dashed rgba(51,62,78,0.35); background: transparent; padding: 0; }
+.fc-bench input:focus { outline: none; border-bottom: 2px solid var(--primary); }
+/* refinance test inputs on the Debt card */
+.fc-terms { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.4rem 0 0.8rem; }
+.fc-term { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--secondary); }
+.fc-term .rf-input input { width: 4.4rem; padding-right: 1.9rem; }
+.fc-term.is-changed input { background: #fff7db; border-color: rgba(253, 184, 43, 0.9); }
+/* property Debt card */
+.fc-debt-books { margin-top: 1rem; }
+.fc-size-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(80px, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.35rem 0; border-top: 1px solid var(--am-line); font-size: 0.8rem; color: var(--secondary); }
+.fc-size-row strong { font-variant-numeric: tabular-nums; min-width: 4.6rem; text-align: right; }
+.fc-size-bar { display: block; height: 10px; background: #eef2f6; border-radius: 4px; overflow: hidden; }
+.fc-size-bar i { display: block; height: 100%; background: #9fb6cc; border-radius: 4px; }
+.fc-size-row.binds .fc-size-bar i { background: var(--primary); }
+.fc-size-row.binds span:first-child { font-weight: 600; }
+.fc-debt-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .fc-sector-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .fc-sector-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc-debt-strip { grid-template-columns: 1fr; } }
+
+#coverDebtStrip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#amSectorTable .am-why-cell, #coverDebtSummaryTable .am-why-cell { white-space: normal; min-width: 16rem; max-width: 26rem; line-height: 1.4; }
+@media (max-width: 1100px) { #coverDebtStrip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { #coverDebtStrip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 </style>
 <script>
 /* ============================================================
@@ -12484,8 +12584,11 @@ const AM_FC = (() => {
       const insPaid = I.insPay === "annual" ? ((i - I.insRenewMi) % 12 === 0 && i >= I.insRenewMi ? insAcc * 12 : 0) : insAcc;
       const timing = (taxAcc - taxPaid) + (insAcc - insPaid);
       const cf = noi - ds - reserves - capex + timing;
+      /* controllable NOI: everything but property taxes and insurance */
+      const cnoi = noi + taxAcc + insAcc;
       M.push({ i, label: mLabel(i), occ, occPct: occ / I.Nrent, occEnd: A.occEnd[i], gpr, ltl, vacMR, vacMkt, vac, rent, conc, bad, other, egi,
-               ...ctrl, turn: A.turnCost[i], mgmt, tax: taxAcc, ins: insAcc, items: itOpex, oneOff: itOneOff, opex, noi, ds, reserves, capex, timing, taxPaid, insPaid, cf,
+               ...ctrl, turn: A.turnCost[i], mgmt, tax: taxAcc, ins: insAcc, items: itOpex, oneOff: itOneOff, opex, noi, ds, reserves, capex, timing, taxPaid, insPaid, cf, cnoi, cnoiMargin: egi > 0 ? cnoi / egi : null,
+               econOcc: gpr > 0 ? (rent - conc - bad) / gpr : null,
                newLeases: A.newLeases[i], moveOuts: A.moveOuts[i], renewals: A.renewals[i], expiring: A.expiring[i],
                rentPerOcc: A.occEnd[i] > 0 ? A.rentEnd[i] / A.occEnd[i] : 0 });
     }
@@ -12496,7 +12599,9 @@ const AM_FC = (() => {
   }
   function total(M, a, b, I) {
     const sl = M.slice(a, b), sum = f => sl.reduce((s, m) => s + m[f], 0);
-    const o = {}; ["gpr", "ltl", "vacMR", "vacMkt", "vac", "rent", "conc", "bad", "other", "egi", ...CTRL.map(c => c[0]), "turn", "mgmt", "tax", "ins", "items", "oneOff", "opex", "noi", "ds", "reserves", "capex", "timing", "cf", "newLeases", "moveOuts", "renewals", "expiring"].forEach(f => { o[f] = sum(f); });
+    const o = {}; ["gpr", "ltl", "vacMR", "vacMkt", "vac", "rent", "conc", "bad", "other", "egi", ...CTRL.map(c => c[0]), "turn", "mgmt", "tax", "ins", "items", "oneOff", "opex", "noi", "ds", "reserves", "capex", "timing", "cf", "cnoi", "newLeases", "moveOuts", "renewals", "expiring"].forEach(f => { o[f] = sum(f); });
+    o.cnoiMargin = o.egi > 0 ? o.cnoi / o.egi : null;
+    o.econOcc = o.gpr > 0 ? (o.rent - o.conc - o.bad) / o.gpr : null;
     o.occPct = sl.reduce((s, m) => s + m.occPct, 0) / sl.length;
     o.occEndPct = sl[sl.length - 1].occEnd / I.Nrent;
     o.dscr = o.ds > 0 ? o.noi / o.ds : null;
@@ -12559,10 +12664,47 @@ const AM_FC = (() => {
       });
     });
   }
+  /* The model's proposed rents and weeks free, run through the same forecast: what they
+     would do to the next 12 months once slower or faster leasing (vacancy) is counted.
+     Independent of any what-ifs, so it is cached for the session. */
+  const mcache = new Map();
+  function withRents(k, pick) {
+    const I = inputs(k, "none");
+    I.types = I.types.map(t => { const m = pick(t); return m ? Object.assign({}, t, { W: m.rent, wk: m.wk }) : t; });
+    return run(I);
+  }
+  const modelOf = t => t.row ? { rent: t.row.newRent || t.row.rent || t.ask, wk: t.row.recConcWk ?? t.row.concWk ?? t.wk0 } : null;
+  function impactOf(r, b) {
+    return { noi: r.tot[0].noi - b.tot[0].noi, egi: r.tot[0].egi - b.tot[0].egi, rent: (r.tot[0].rent - r.tot[0].conc) - (b.tot[0].rent - b.tot[0].conc),
+             vac: r.tot[0].vac - b.tot[0].vac, occ: r.tot[0].occPct - b.tot[0].occPct, cf: r.tot[0].cf - b.tot[0].cf };
+  }
+  function modelImpact(k) {
+    if (mcache.has(k)) return mcache.get(k);
+    const B = base(k), b = baseRun(k);
+    const all = impactOf(withRents(k, modelOf), b);
+    all.gross = B.types.reduce((a, t) => { const m = modelOf(t); return a + (m ? (m.rent - t.ask) * t.N : 0); }, 0);
+    const byType = {};
+    B.types.forEach(t => {
+      const m = modelOf(t); if (!m || (Math.round(m.rent) === Math.round(t.ask) && m.wk === t.wk0)) return;
+      byType[t.fp] = impactOf(withRents(k, x => x.fp === t.fp ? modelOf(x) : null), b);
+    });
+    const out = { all, byType };
+    mcache.set(k, out);
+    return out;
+  }
+  /* your rent and weeks-free tests alone (not the other what-ifs), net of vacancy */
+  function rentTestImpact(k) {
+    return memo("rt:" + k, () => {
+      const p = AM_SCENARIO.prop(k); if (!Object.keys(p.rents).length && !Object.keys(p.wk).length) return null;
+      const r = run(inputs(k, new Set(["rents", "conc"]))), out = impactOf(r, baseRun(k));
+      out.gross = base(k).types.reduce((a, t) => a + ((t.fp in p.rents ? p.rents[t.fp] : t.ask) - t.ask) * t.N, 0);
+      return out;
+    });
+  }
   function portfolio() {
     return memo("port", () => X.keys().map(k => ({ k, c: compare(k) })));
   }
-  return { base, inputs, run, compare, drivers, sensitivity, portfolio, CTRL, GROUPS, GROUP_OF, WINDOWS, MONTHS, mLabel, mLong, mDate, NUDGES, defaultItems };
+  return { base, inputs, run, compare, drivers, sensitivity, portfolio, modelImpact, rentTestImpact, START, mStart, CTRL, GROUPS, GROUP_OF, WINDOWS, MONTHS, mLabel, mLong, mDate, NUDGES, defaultItems };
 })();
 
 
@@ -12840,11 +12982,11 @@ const AM_CASH_CARD = (() => {
         <span class="am-week-label">${AM_FC.mLong(0)} to ${AM_FC.mLong(11)}</span></div>
       <div class="am-tiles">
         ${U.tile("NOI, next 12 months", U.k$(s.noi), `${pct1(s.noi / s.egi)} margin`, d("noi") !== null ? U.sk$(d("noi")) : "", U.cls(d("noi")))}
+        ${U.tile("CNOI margin", pct1(s.cnoiMargin), `before taxes & insurance · benchmark ${pct1(typeof AM_DEBT !== "undefined" ? AM_DEBT.terms().cnoiBench : 0.8)}`, pt("cnoiMargin") !== null ? U.spts(pt("cnoiMargin")) : "", U.cls(s.cnoiMargin - b.cnoiMargin, 0.0005))}
         ${U.tile("Cash flow after debt service", U.k$(s.cf), `after ${U.k$(s.ds)} debt service`, d("cf") !== null ? U.sk$(d("cf")) : "", U.cls(d("cf")))}
         ${U.tile("Debt coverage", x2(s.dscr), "NOI ÷ interest-only debt service", ed && Math.abs(s.dscr - b.dscr) >= 0.005 ? `${s.dscr > b.dscr ? "+" : "−"}${Math.abs(s.dscr - b.dscr).toFixed(2)}x` : "", U.cls(s.dscr - b.dscr, 0.005))}
-        ${U.tile("Average occupancy", pct1(s.occPct), `${pct1(s.occEndPct)} by ${AM_FC.mLabel(11)}`, pt("occPct") !== null ? U.spts(pt("occPct")) : "", U.cls(s.occPct - b.occPct, 0.0005))}
-        ${U.tile("Vacancy loss", U.k$(s.vac), `${U.k$(s.vacMR)} of it in make-ready`, d("vac") !== null ? U.sk$(d("vac")) : "", U.cls(-(s.vac - b.vac)))}
-        ${U.tile(`Value at a ${(c.B.cap * 100).toFixed(2)}% cap`, U.k$(s.value), "recurring NOI ÷ cap rate", d("value", 500) !== null ? U.sk$(d("value", 500)) : "", U.cls(d("value", 500)))}
+        ${U.tile("Physical occupancy", pct1(s.occPct), `homes occupied · ${pct1(s.occEndPct)} by ${AM_FC.mLabel(11)}`, pt("occPct") !== null ? U.spts(pt("occPct")) : "", U.cls(s.occPct - b.occPct, 0.0005))}
+        ${U.tile("Economic occupancy", pct1(s.econOcc), `rent collected ÷ potential · ${((s.occPct - s.econOcc) * 100).toFixed(1)} pts under physical`, pt("econOcc") !== null ? U.spts(pt("econOcc")) : "", U.cls(s.econOcc - b.econOcc, 0.0005))}
       </div>
       <div class="fc-outlook-chart" id="cashOutlookChart"></div>
       <div class="xp-readout" id="cashOutlookRead">Hover the chart to read any month.</div>
@@ -12852,7 +12994,7 @@ const AM_CASH_CARD = (() => {
         <p class="am-lede">${ed ? "Blue is with your what-ifs (rent tests from Pricing Guidance, faster turns, expenses, budget items); grey dashed is the current course." : "This is the current course: today's rent roll rolled forward at today's leasing pace, renewal rate, make-ready time and expense run-rate. Test a rent in Pricing Guidance or a turn time in Unit Turns and it shows here."}</p>
         <div class="am-wi-rowbtns"><button type="button" class="am-btn" data-cash-open>Open Cash Flow Forecast</button>${n ? '<button type="button" class="am-btn am-btn-ghost" data-cash-clear>Clear This Property\'s What-Ifs</button>' : ""}</div>
       </div>
-      <div class="am-footnote"><p>Cash flow after debt service is NOI less interest-only debt service, replacement reserves and capital budget items. ${c.B.sample ? "Expenses, other income and debt come from the dashboard's sample financials until the budget feed is connected; occupancy, rents and lease dates come from the rent roll." : "The Gallery's expenses, other income and loan are the Bridge Scenario v06 figures; occupancy, rents and lease dates come from the rent roll."}</p></div>`;
+      <div class="am-footnote"><p>Cash flow after debt service is NOI less interest-only debt service, replacement reserves and capital budget items. CNOI margin is NOI before property taxes and insurance, divided by effective gross income. Physical occupancy is homes occupied; economic occupancy is rent collected after loss to lease, concessions and bad debt, divided by gross potential rent. ${c.B.sample ? "Expenses, other income and debt come from the dashboard's sample financials until the budget feed is connected; occupancy, rents and lease dates come from the rent roll." : "The Gallery's expenses, other income and loan are the Bridge Scenario v06 figures; occupancy, rents and lease dates come from the rent roll."}</p></div>`;
     X.badge("cashOutlookBadge", c.B.sample ? X.SAMPLE : "AM Model · Rent Roll", c.B.sample);
     const host = $("cashOutlookChart"), read = $("cashOutlookRead"), M = c.scen.M, MB = c.base.M;
     U.timeChart(host, { labels: M.map(m => m.label), label: "Monthly cash flow after debt service, what-if and current course",
@@ -12873,6 +13015,384 @@ const AM_CASH_CARD = (() => {
     }
   }
   return { render };
+})();
+
+
+/* ============================================================
+   DEBT WATCH: covenants, maturities and the refinance test
+   For every loan: does today's forecast pass its coverage covenant,
+   when does it mature, and at maturity what would a new permanent
+   loan size to on the NOI the forecast expects then? If that loan
+   comes in short of today's balance, the gap has to be bridged
+   (a bridge loan) or paid down (equity), and the earlier that is
+   known the more time there is to shop lenders.
+   Terms below are assumptions anyone can change on the Debt card;
+   they stay in this browser. Loan balances, rates and maturities
+   are the dashboard's sample debt, except The Gallery, which uses
+   its Bridge Scenario v06 loan (matures Feb 2027, 18-month
+   extension at a 1.15x coverage test).
+   ============================================================ */
+const AM_DEBT = (() => {
+  const X = AM_XP;
+  const KEY = "am_debt_terms_v1";
+  const DEFAULTS = { permRate: 0.060, amortYrs: 30, minDscr: 1.25, maxLtv: 0.70, minDy: 0.08, cap: 0.055, covenant: 1.20, leadMo: 9, cnoiBench: 0.80 };
+  const LIMIT = { permRate: [0.01, 0.15], amortYrs: [0, 40], minDscr: [1, 2], maxLtv: [0.3, 0.9], minDy: [0.04, 0.15], cap: [0.035, 0.1], covenant: [1, 2], leadMo: [3, 24], cnoiBench: [0.5, 0.95] };
+  let terms = (() => { try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return Object.assign({}, DEFAULTS); } })();
+  const listeners = new Set();
+  let version = 0;
+  function setTerm(f, v) {
+    if (!(f in DEFAULTS) || !isFinite(v)) return;
+    terms[f] = Math.max(LIMIT[f][0], Math.min(LIMIT[f][1], v));
+    try { localStorage.setItem(KEY, JSON.stringify(terms)); } catch (e) {}
+    version++; cache.clear(); listeners.forEach(fn => fn());
+  }
+  function resetTerms() { terms = Object.assign({}, DEFAULTS); try { localStorage.removeItem(KEY); } catch (e) {} version++; cache.clear(); listeners.forEach(fn => fn()); }
+
+  const START = new Date(2026, 11, 1);
+  const monthsFrom = d => (d.getFullYear() - START.getFullYear()) * 12 + (d.getMonth() - START.getMonth());
+  const mdy = d => `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
+  const monLong = d => `${X.MON[d.getMonth()]} ${d.getFullYear()}`;
+  const constant = (r, yrs) => yrs > 0 ? 12 * (r / 12) / (1 - Math.pow(1 + r / 12, -12 * yrs)) : r;   // annual payment per $ of loan
+
+  /* the loan as it stands */
+  function loanOf(k) {
+    const isG = k === "thegallery" && typeof RF_GALLERY !== "undefined";
+    if (isG) {
+      const c = RF_GALLERY.common, mat = new Date(c.startYear, c.startMonth + c.maturityIdx, 1);
+      const rate = Math.max(c.exFloor, RF_GALLERY.bridge.sofr) + c.exSpread;
+      return { lender: projects[k]?.lender || "—", balance: c.exBal, rate, maturity: mat, ext: { months: c.extMonths, minDscr: c.extMinDscr, rateFloor: c.extRateFloor }, src: "Bridge v06" };
+    }
+    const t = AM_SAMPLE.tracker(k);
+    const [mm, dd, yy] = String(t.bank_maturity_date).split("/").map(Number);
+    return { lender: projects[k]?.lender || "—", balance: t.loan_balance, rate: t.interest_rate, maturity: new Date(yy < 100 ? 2000 + yy : yy, mm - 1, dd || 1), ext: null, src: "Sample" };
+  }
+
+  const cache = new Map();
+  function analyze(k) {
+    const ck = `${k}:${AM_SCENARIO.version()}:${version}`;
+    if (cache.has(ck)) return cache.get(ck);
+    const L = loanOf(k), c = AM_FC.compare(k), B = c.B, M = c.scen.M, T = terms;
+    const mi = monthsFrom(L.maturity);
+    const ds = L.balance * L.rate;                                   // interest only, today's rate
+    const noi12 = c.scen.tot[0].noi;
+    const dscr = ds > 0 ? noi12 / ds : null;
+    /* NOI a lender would underwrite at maturity: the three months ending at maturity,
+       annualized (past the 24-month forecast, its last three months) */
+    const endIdx = Math.max(2, Math.min(M.length - 1, mi - 1));
+    const t3 = (M[endIdx].noi + M[endIdx - 1].noi + M[endIdx - 2].noi) * 4;
+    const beyond = mi - 1 > M.length - 1;
+    const value = t3 > 0 ? t3 / T.cap : 0;
+    const k1 = constant(T.permRate, T.amortYrs);
+    const byLtv = T.maxLtv * value, byDscr = t3 > 0 ? t3 / (T.minDscr * k1) : 0, byDy = t3 > 0 ? t3 / T.minDy : 0;
+    const proceeds = Math.max(0, Math.min(byLtv, byDscr, byDy));
+    const binds = proceeds === byDscr ? "coverage" : proceeds === byLtv ? "loan-to-value" : "debt yield";
+    const gap = L.balance - proceeds;                               // > 0: the new loan comes in short
+    const stab = B.book === "stab";
+    /* covenant on the current loan: tested on stabilized loans, and on any loan within a year of
+       maturity (where the extension test applies) */
+    const covMin = L.ext ? L.ext.minDscr : T.covenant;
+    const covTested = stab || mi <= 12;
+    const covFail = covTested && dscr !== null && dscr < covMin;
+    const covThin = covTested && !covFail && dscr !== null && dscr < covMin + 0.10;
+    const shopBy = new Date(L.maturity.getFullYear(), L.maturity.getMonth() - T.leadMo, 1);
+    const shopNow = shopBy <= START;
+    let level = "ok", headline, action;
+    const short = gap > 0;
+    if (covFail && mi <= 12) { level = "att"; headline = `Fails the ${covMin.toFixed(2)}x ${L.ext ? "extension" : "coverage"} test (${dscr.toFixed(2)}x) and matures ${monLong(L.maturity)}`; }
+    else if (short && mi <= 12) { level = "att"; headline = `Refinance comes up ${X.moneyM(gap, 1)} short at maturity (${monLong(L.maturity)})`; }
+    else if (covFail) { level = "att"; headline = `Below its ${covMin.toFixed(2)}x coverage covenant (${dscr.toFixed(2)}x on the next 12 months)`; }
+    else if (mi <= 4) { level = "att"; headline = `Matures ${monLong(L.maturity)}, ${mi <= 0 ? "now" : `in ${mi} month${mi === 1 ? "" : "s"}`}: refinance has to close`; }
+    else if (short && mi <= 24) { level = "wat"; headline = `Refinance looks ${X.moneyM(gap, 1)} short at maturity (${monLong(L.maturity)})`; }
+    else if (mi <= T.leadMo + 3) { level = "wat"; headline = `Matures ${monLong(L.maturity)}: refinance window is open`; }
+    else if (covThin) { level = "wat"; headline = `Coverage is thin: ${dscr.toFixed(2)}x against a ${covMin.toFixed(2)}x covenant`; }
+    else if (short && mi <= 36) { level = "wat"; headline = `Refinance short by ${X.moneyM(gap, 1)} on today's forecast (${monLong(L.maturity)})`; }
+    else headline = short ? `Matures ${monLong(L.maturity)}; refinance short on today's forecast, time to recover` : `Matures ${monLong(L.maturity)}; refinance sizes to cover the balance`;
+    const when = shopNow ? "now" : `by ${monLong(shopBy)}`;
+    if (covFail && mi > 12) action = `Talk to the lender before the next covenant test: a cure, waiver or paydown may be needed.${short ? ` The refinance also looks ${X.moneyM(gap, 1)} short at maturity on today's forecast.` : ""}`;
+    else if (short && L.ext && covFail) action = `Extension test fails, so plan on a bridge loan or ${X.moneyM(gap, 1)} of equity; start shopping ${when}.`;
+    else if (short && L.ext) action = `Extension may buy ${L.ext.months} months; line up a bridge loan or ${X.moneyM(gap, 1)} of equity as the fallback, shopping ${when}.`;
+    else if (short) action = mi <= 24 ? `Plan on a bridge loan or ${X.moneyM(gap, 1)} of equity at maturity; start shopping ${when}.` : `Revisit as NOI builds; if the gap holds, start bridge conversations ${when}.`;
+    else if (covFail) action = `Talk to the lender before the next covenant test; a cure, waiver or paydown may be needed.`;
+    else action = mi <= T.leadMo + 3 ? `A permanent loan sizes to ${X.moneyM(proceeds, 1)}; start shopping ${when}.` : `Nothing due yet; start shopping ${when}.`;
+    const out = { k, L, mi, ds, noi12, dscr, covMin, covTested, covFail, covThin, t3, beyond, value, proceeds, binds, byLtv, byDscr, byDy, gap, short,
+                  dy: L.balance > 0 ? noi12 / L.balance : null, ltv: value > 0 ? L.balance / value : null, shopBy, shopNow, level, headline, action, stab };
+    cache.set(ck, out);
+    return out;
+  }
+  return { analyze, loanOf, terms: () => Object.assign({}, terms), DEFAULTS, setTerm, resetTerms, on: fn => listeners.add(fn), version: () => version, monLong, mdy, monthsFrom };
+})();
+
+/* ============================================================
+   SECTORS: what needs attention, by area of expertise
+   Each property gets a read in each sector (attention, watch or
+   fine) with the reason in a sentence. The home page filters by
+   sector so a lender, an operator or a leasing lead sees their
+   own list first.
+   ============================================================ */
+const AM_SECTORS = (() => {
+  const X = AM_XP;
+  const LIST = [["leasing", "Leasing"], ["value", "NOI & Value"], ["debt", "Debt & Lending"], ["delinquency", "Delinquency"], ["reputation", "Reputation"], ["operations", "Operations"]];
+  const RANK = { att: 0, wat: 1, ok: 2, pre: 3 };
+  const pct = v => `${(v * 100).toFixed(1)}%`;
+  const cache = new Map();
+  function read(k) {
+    const ck = `${k}:${AM_SCENARIO.version()}:${AM_DEBT.version()}`;
+    if (cache.has(ck)) return cache.get(ck);
+    const T = typeof AMT !== "undefined" ? AMT.get(k) : null, m = AM_SAMPLE.model(k), out = {};
+    const bench = AM_DEBT.terms().cnoiBench;
+    /* leasing: the weekly tracker's own read */
+    if (T) out.leasing = { level: T.status === "pre" ? "pre" : T.status, why: T.why && T.why.length ? T.why.join(" · ") : "On plan", metric: `${pct(T.leased)} leased · ${pct(T.occ)} occupied`, sev: (T.bud?.behind?.slice(-1)[0] ?? 0) / Math.max(1, T.units) };
+    /* NOI & value: controllable margin against the benchmark, physical vs economic occupancy */
+    const c = AM_FC.compare(k), s = c.scen.tot[0], B = c.B, end = c.scen.M[11];
+    const lu = B.book !== "stab";
+    if (B.preLease) out.value = { level: "pre", why: "Pre-lease: no operating history yet", metric: "—" };
+    else {
+      const last = c.scen.M[c.scen.M.length - 1];
+      const margin = lu ? last.cnoiMargin : s.cnoiMargin;          // lease-ups judged on their run-rate at the end of the forecast
+      const gapOcc = s.occPct - s.econOcc;
+      let level = "ok", why = [];
+      const when = lu ? ` by ${AM_FC.mLong(c.scen.M.length - 1)}` : "";
+      if (margin < bench - 0.08) { level = "att"; why.push(`CNOI margin ${pct(margin)}${when}, well under the ${pct(bench)} benchmark`); }
+      else if (margin < bench) { level = "wat"; why.push(`CNOI margin ${pct(margin)}${when}, under the ${pct(bench)} benchmark`); }
+      if (!lu && gapOcc > 0.08) { if (level === "ok") level = "wat"; why.push(`economic occupancy ${pct(s.econOcc)} trails physical ${pct(s.occPct)} by ${(gapOcc * 100).toFixed(1)} pts`); }
+      if (!lu && s.noi < 0) { level = "att"; why.unshift("NOI negative over the next 12 months"); }
+      out.value = { level, why: why.length ? why.join(" · ").replace(/^./, ch => ch.toUpperCase()) : `CNOI margin ${pct(margin)} meets the ${pct(bench)} benchmark`, metric: `CNOI ${pct(margin)} · econ ${pct(s.econOcc)} · phys ${pct(s.occPct)}`, margin, lu, sev: bench - margin };
+    }
+    /* debt */
+    const d = AM_DEBT.analyze(k);
+    out.debt = { level: d.level, why: d.headline, metric: `${d.dscr !== null ? d.dscr.toFixed(2) + "x" : "—"} DSCR · matures ${AM_DEBT.monLong(d.L.maturity)}`, action: d.action, sev: -d.mi + (d.short ? Math.min(24, d.gap / 1e6) : 0) };
+    /* delinquency: the tracker's live ledger */
+    if (T && T.dq) {
+      const q = T.dq.pct || 0;
+      out.delinquency = !T.dq.live ? { level: "pre", why: "No live ledger", metric: "—" }
+        : { level: q >= 0.08 ? "att" : q >= 0.04 ? "wat" : "ok", why: `${X.money0(T.dq.amt)} owed by ${T.dq.n} household${T.dq.n === 1 ? "" : "s"}, ${pct(q)} of billed`, metric: pct(q), sev: q };
+    }
+    /* reputation */
+    const r = m.rep, rw = [];
+    let rl = "ok";
+    if (r.stars < 3.8) { rl = "att"; rw.push(`${r.stars.toFixed(2)} stars`); } else if (r.stars < 4.0) { rl = "wat"; rw.push(`${r.stars.toFixed(2)} stars`); }
+    if (r.responseRate < 0.85) { if (rl === "ok") rl = "wat"; rw.push(`${pct(r.responseRate)} of reviews answered`); }
+    if (r.nps < 0) { if (rl === "ok") rl = "wat"; rw.push(`NPS ${r.nps}`); }
+    out.reputation = { level: rl, why: rw.length ? rw.join(" · ") : `${r.stars.toFixed(2)} stars, ${pct(r.responseRate)} answered, NPS ${r.nps}`, metric: `${r.stars.toFixed(2)}★ · NPS ${r.nps}`, sev: 5 - r.stars };
+    /* operations: service and turns */
+    const w = m.wo, ts = AM_TURNS_DATA.stats(k), ow = [];
+    let ol = "ok";
+    if (w.pastDue >= 8) { ol = "att"; ow.push(`${w.pastDue} work orders past due`); } else if (w.pastDue >= 6) { ol = "wat"; ow.push(`${w.pastDue} work orders past due`); }
+    if (ts.moveOuts90 || ts.openNow) {
+      if (ts.avgMR > 12) { ol = "att"; ow.push(`make-ready ${ts.avgMR.toFixed(1)} days`); } else if (ts.avgMR > 9) { if (ol === "ok") ol = "wat"; ow.push(`make-ready ${ts.avgMR.toFixed(1)} days`); }
+    }
+    if (w.within24 < 0.65) { if (ol === "ok") ol = "wat"; ow.push(`${pct(w.within24)} of work orders done in 24 hours`); }
+    out.operations = { level: ol, why: ow.length ? ow.join(" · ").replace(/^./, ch => ch.toUpperCase()) : `${w.pastDue} past due, make-ready ${ts.avgMR.toFixed(1)} days`, metric: `${w.pastDue} past due · ${ts.avgMR.toFixed(1)}-day turns`, sev: w.pastDue + ts.avgMR / 2 };
+    cache.set(ck, out);
+    return out;
+  }
+  const flagged = (lv, show) => show === "all" ? true : show === "att" ? lv === "att" : (lv === "att" || lv === "wat");
+  function match(k, sector, show) { const r = read(k)[sector]; return !!r && flagged(r.level, show || "flagged"); }
+  function rank(k, sector) { const r = read(k)[sector]; return r ? RANK[r.level] ?? 3 : 4; }
+  /* worst first inside a level */
+  function sev(k, sector) { const r = read(k)[sector]; return r && isFinite(r.sev) ? r.sev : -1e9; }
+  function worst(k) { const r = read(k); return Object.values(r).reduce((a, x) => Math.min(a, RANK[x.level] ?? 3), 3); }
+  return { LIST, read, match, rank, sev, worst, RANK };
+})();
+
+
+/* ============================================================
+   HOME PAGE: Attention by Sector, NOI / CNOI & Occupancy, and
+   Debt, Covenants & Refinance; plus the property page's Debt card
+   ============================================================ */
+const AM_HOME = (() => {
+  const X = AM_XP, U = AM_FCU, { $, esc, fin, int0, pct1, x2 } = X;
+  const CHIP = { att: ["att", "Attention"], wat: ["wat", "Watch"], ok: ["ok", "On track"], pre: ["pre", "Not yet"] };
+  /* where each sector lives: on a property page, and on this page */
+  const PROP_ANCHOR = { leasing: "amStatusCard", value: "cashOutlookCard", debt: "propDebtCard", delinquency: "delinquencyCard", reputation: "reputationCard", operations: "workOrdersCard" };
+  const HOME_ANCHOR = { leasing: ["coverLeasingSummaryCard", "Leasing Summary"], value: ["coverFinCard", "NOI, CNOI & Occupancy"], debt: ["coverDebtSummaryCard", "Debt, Covenants & Refinance"],
+                        delinquency: ["amBoardCard", "Every Property"], reputation: ["coverReputationSummaryCard", "Reputation Summary"], operations: ["coverServiceSummaryCard", "Service Work Orders"] };
+  const chip = lv => { const c = CHIP[lv] || CHIP.pre; return `<span class="am-chip am-chip-${c[0]}">${c[1]}</span>`; };
+  const name = k => esc(projects[k]?.name || k);
+  let state = { sector: "all", show: "flagged" };
+
+  /* ---------- Attention by Sector ---------- */
+  function renderSectors(keys, F) {
+    if (!$("amSectorTable")) return;
+    state = { sector: F && F.sector || "all", show: F && F.show || "flagged" };
+    const L = AM_SECTORS.LIST;
+    const reads = keys.map(k => ({ k, r: AM_SECTORS.read(k) }));
+    /* the tiles count every property in view (book and management filters), whatever sector is picked */
+    const baseKeys = typeof AM_COVER_UI !== "undefined" && AM_COVER_UI.sectorBase ? AM_COVER_UI.sectorBase() : keys;
+    const baseReads = baseKeys.map(k => ({ k, r: AM_SECTORS.read(k) }));
+    const tally = s => baseReads.reduce((a, x) => { const lv = x.r[s]?.level; if (lv === "att") a.att++; else if (lv === "wat") a.wat++; return a; }, { att: 0, wat: 0 });
+    const strip = `<div class="am-strip fc-sector-strip">${L.map(([s, l]) => { const t = tally(s); return `<button type="button" class="fc-sector-tile${state.sector === s ? " on" : ""}" data-sector="${s}">
+        <span>${esc(l)}</span><strong>${int0(t.att)}<em> need attention</em></strong><em>${int0(t.wat)} to watch</em></button>`; }).join("")}</div>`;
+    if (state.sector === "all") {
+      const score = r => L.reduce((a, [s]) => a + (r[s]?.level === "att" ? 10 : r[s]?.level === "wat" ? 1 : 0), 0);
+      const rows = reads.sort((a, b) => score(b.r) - score(a.r) || (projects[a.k]?.name || "").localeCompare(projects[b.k]?.name || ""));
+      X.fillFrozen("amSector", `${strip}<p class="am-lede">Every property, read sector by sector. Click a sector above (or pick it in the filters) to see only what needs attention there, with the reason and where to look.</p>`,
+        `<thead><tr><th>Property</th><th>Book</th>${L.map(([s, l]) => `<th><button type="button" class="fc-th-btn" data-sector="${s}">${esc(l)}</button></th>`).join("")}<th>Needs Attention</th></tr></thead>
+         <tbody>${rows.map(({ k, r }) => `<tr><td class="excel-row-label"><a class="excel-link" data-goto="${k}">${name(k)}</a></td><td>${AM_FC.base(k).book === "stab" ? "Stabilized" : "Lease-up"}</td>
+           ${L.map(([s]) => { const x = r[s]; return `<td data-sort="${x ? AM_SECTORS.RANK[x.level] : 9}" title="${esc(x ? x.why : "")}"><a class="fc-cell-link" data-goto="${k}" data-anchor="${PROP_ANCHOR[s]}">${x ? chip(x.level) : "—"}<span class="fc-cell-metric">${esc(x ? x.metric : "")}</span></a></td>`; }).join("")}
+           <td class="excel-number" data-sort="${-score(r)}">${int0(L.filter(([s]) => r[s]?.level === "att").length)} of ${L.length}</td></tr>`).join("")}</tbody>`,
+        `Attention and Watch follow the rules under each sector's own card: leasing is the weekly tracker's read; NOI & Value tests the controllable NOI margin against the ${pct1(AM_DEBT.terms().cnoiBench)} benchmark (lease-ups on their run-rate at the end of the forecast) and, for stabilized properties, economic against physical occupancy; Debt tests covenants, maturities and the refinance at maturity; delinquency is the live ledger (4% watch, 8% attention); reputation and operations read the review and work-order feeds. Hover a cell for the reason; click it to open that part of the property page.`);
+    } else {
+      const [s, label] = L.find(x => x[0] === state.sector);
+      const rows = reads.filter(x => x.r[s]).sort((a, b) => AM_SECTORS.RANK[a.r[s].level] - AM_SECTORS.RANK[b.r[s].level] || AM_SECTORS.sev(b.k, s) - AM_SECTORS.sev(a.k, s));
+      const t = tally(s), [hid, hl] = HOME_ANCHOR[s];
+      X.fillFrozen("amSector", `${strip}<div class="fc-sector-head"><p class="am-lede"><strong>${esc(label)}:</strong> ${int0(t.att)} need attention and ${int0(t.wat)} to watch in this view.${state.show === "all" ? " Showing every property." : state.show === "att" ? " Showing only those that need attention." : " Showing attention and watch."}</p>
+          <button type="button" class="am-btn am-btn-ghost" data-jump="${hid}">Jump to ${esc(hl)}</button></div>`,
+        `<thead><tr><th>Property</th><th>Read</th><th>Why</th><th>Key Figures</th>${s === "debt" ? "<th>What To Do</th>" : ""}<th>Open</th></tr></thead>
+         <tbody>${rows.length ? rows.map(({ k, r }) => { const x = r[s]; return `<tr><td class="excel-row-label"><a class="excel-link" data-goto="${k}" data-anchor="${PROP_ANCHOR[s]}">${name(k)}</a></td>
+           <td data-sort="${AM_SECTORS.RANK[x.level]}">${chip(x.level)}</td><td class="am-why-cell">${esc(x.why)}</td><td class="am-why-cell">${esc(x.metric)}</td>${s === "debt" ? `<td class="am-why-cell">${esc(x.action || "")}</td>` : ""}
+           <td><a class="excel-link" data-goto="${k}" data-anchor="${PROP_ANCHOR[s]}">Property page</a></td></tr>`; }).join("") : `<tr><td class="excel-row-label">Nothing flagged</td><td colspan="${s === "debt" ? 5 : 4}">No property in this view needs attention in ${esc(label.toLowerCase())}.</td></tr>`}</tbody>`,
+        `The home page below is filtered to this list. Change "Show" in the filters to widen or narrow it.`);
+    }
+    X.badge("amSectorBadge", "Tracker + Model", false);
+    $("amSectorTable")?.classList.remove("xp-pick");
+  }
+
+  /* ---------- NOI, CNOI & Occupancy ---------- */
+  function renderFin(keys) {
+    if (!$("coverFinTable")) return;
+    const bench = AM_DEBT.terms().cnoiBench;
+    const rows = keys.map(k => { const c = AM_FC.compare(k), s = c.scen.tot[0], B = c.B, last = c.scen.M[c.scen.M.length - 1]; return { k, B, s, last }; });
+    const T = rows.reduce((a, { s, B }) => { ["egi", "cnoi", "noi", "tax", "ins", "gpr", "rent", "conc", "bad"].forEach(f => { a[f] = (a[f] || 0) + s[f]; }); a.occ = (a.occ || 0) + s.occPct * B.Nrent; a.N = (a.N || 0) + B.Nrent; return a; }, {});
+    const pm = T.egi > 0 ? T.cnoi / T.egi : null, econ = T.gpr > 0 ? (T.rent - T.conc - T.bad) / T.gpr : null, phys = T.N ? T.occ / T.N : null;
+    const stab = rows.filter(r => r.B.book === "stab"), below = rows.filter(r => !r.B.preLease && (r.B.book === "stab" ? r.s.cnoiMargin : r.last.cnoiMargin) < bench).length;
+    const ctrl = s => s.opex - s.tax - s.ins;
+    const body = rows.map(({ k, B, s, last }) => {
+      const m = s.cnoiMargin, d = m - bench, gap = s.occPct - s.econOcc;
+      return `<tr><td class="excel-row-label"><a class="excel-link" data-goto="${k}" data-anchor="cashOutlookCard">${name(k)}</a></td><td>${B.book === "stab" ? "Stabilized" : "Lease-up"}</td>
+        <td class="excel-number">${pct1(s.occPct)}</td><td class="excel-number">${pct1(s.econOcc)}</td><td class="excel-number ${gap > 0.08 && B.book === "stab" ? "am-neg" : ""}">${(gap * 100).toFixed(1)} pts</td>
+        <td class="excel-number">${X.money0(s.egi)}</td><td class="excel-number">${X.money0(ctrl(s))}</td><td class="excel-number">${X.money0(s.cnoi)}</td>
+        <td class="excel-number ${d < -0.08 ? "am-neg" : d >= 0 ? "am-pos" : ""}">${pct1(m)}</td><td class="excel-number ${d < 0 ? "am-neg" : "am-pos"}">${U.spts(d)}</td>
+        <td class="excel-number">${B.book === "stab" ? "—" : pct1(last.cnoiMargin)}</td>
+        <td class="excel-number">${X.money0(s.tax + s.ins)}</td><td class="excel-number">${X.money0(s.noi)}</td><td class="excel-number">${s.egi > 0 ? pct1(s.noi / s.egi) : "—"}</td></tr>`;
+    }).join("");
+    X.fillFrozen("coverFin", `<div class="am-strip">
+        <div><span>Controllable NOI margin</span><strong>${pct1(pm)}</strong><em>next 12 months, ${int0(rows.length)} properties</em></div>
+        <div><span>Benchmark</span><strong class="fc-bench"><input type="text" inputmode="decimal" value="${(bench * 100).toFixed(0)}" data-bench aria-label="CNOI margin benchmark, percent">%</strong><em>${int0(below)} of ${int0(rows.filter(r => !r.B.preLease).length)} operating properties under it</em></div>
+        <div><span>Physical occupancy</span><strong>${pct1(phys)}</strong><em>homes occupied</em></div>
+        <div><span>Economic occupancy</span><strong>${pct1(econ)}</strong><em>rent collected ÷ potential rent</em></div></div>`,
+      `<thead><tr><th>Property</th><th>Book</th><th>Physical Occupancy</th><th>Economic Occupancy</th><th>Gap</th><th>EGI, 12 Mo</th><th>Controllable Expenses</th><th>CNOI</th><th>CNOI Margin</th><th>vs Benchmark</th><th>CNOI Margin, ${AM_FC.mLabel(AM_FC.MONTHS - 1)}</th><th>Taxes &amp; Insurance</th><th>NOI</th><th>NOI Margin</th></tr></thead>
+       <tbody>${body}<tr class="excel-total"><td class="excel-row-label">Portfolio</td><td></td><td class="excel-number">${pct1(phys)}</td><td class="excel-number">${pct1(econ)}</td><td class="excel-number">${((phys - econ) * 100).toFixed(1)} pts</td>
+         <td class="excel-number">${X.money0(T.egi)}</td><td class="excel-number">${X.money0(T.egi - T.cnoi)}</td><td class="excel-number">${X.money0(T.cnoi)}</td><td class="excel-number">${pct1(pm)}</td><td class="excel-number">${U.spts(pm - bench)}</td><td></td>
+         <td class="excel-number">${X.money0(T.tax + T.ins)}</td><td class="excel-number">${X.money0(T.noi)}</td><td class="excel-number">${pct1(T.noi / T.egi)}</td></tr></tbody>`,
+      `Next 12 months from the cash flow forecast, with any what-ifs on file. CNOI (controllable NOI) is NOI before property taxes and insurance, the two lines management cannot control; CNOI margin is CNOI ÷ effective gross income. Physical occupancy is homes occupied; economic occupancy is rent actually collected (after loss to lease, concessions and bad debt) ÷ gross potential rent, so the gap is what vacancy alone does not explain. Lease-ups are judged on their margin at the end of the forecast. Expenses are the dashboard's sample financials until the budget feed is connected.`);
+    X.badge("coverFinBadge", "Model · Rent Roll", false);
+  }
+
+  /* ---------- Debt, Covenants & Refinance ---------- */
+  const TERMS = [["permRate", "New loan rate", "%", 100, 2], ["amortYrs", "Amortization", "yrs", 1, 0], ["minDscr", "Min coverage", "x", 1, 2], ["maxLtv", "Max loan-to-value", "%", 100, 0],
+                 ["minDy", "Min debt yield", "%", 100, 1], ["cap", "Cap rate", "%", 100, 2], ["covenant", "Current-loan covenant", "x", 1, 2], ["leadMo", "Shop this early", "mo", 1, 0]];
+  function termsHtml() {
+    const t = AM_DEBT.terms(), D = AM_DEBT.DEFAULTS;
+    return `<div class="fc-terms"><span class="am-filter-label">Refinance test</span>${TERMS.map(([f, l, suf, mul, dec]) =>
+      `<label class="fc-term${Math.abs(t[f] - D[f]) > 1e-9 ? " is-changed" : ""}"><span>${esc(l)}</span><span class="rf-input"><input type="text" inputmode="decimal" value="${(t[f] * mul).toFixed(dec)}" data-term="${f}" data-mul="${mul}" aria-label="${esc(l)}"><em>${suf}</em></span></label>`).join("")}
+      <button type="button" class="am-btn am-btn-ghost" data-terms-reset>Reset</button></div>`;
+  }
+  function renderDebt(keys) {
+    if (!$("coverDebtSummaryTable")) return;
+    const A = keys.map(k => AM_DEBT.analyze(k)).sort((a, b) => AM_SECTORS.RANK[a.level] - AM_SECTORS.RANK[b.level] || a.mi - b.mi);
+    const sum = f => A.reduce((a, x) => a + f(x), 0), debt = sum(x => x.L.balance);
+    const m12 = sum(x => x.mi <= 12 ? x.L.balance : 0), m24 = sum(x => x.mi <= 24 ? x.L.balance : 0);
+    const shorts = A.filter(x => x.short && x.mi <= 24), cov = A.filter(x => x.covFail), shop = A.filter(x => x.shopNow);
+    const strip = $("coverDebtStrip");
+    if (strip) strip.innerHTML = `
+      <div><span>Total debt</span><strong>${X.moneyM(debt, 1)}</strong><em>${int0(A.length)} loans · ${(sum(x => x.L.rate * x.L.balance) / debt * 100).toFixed(2)}% avg rate</em></div>
+      <div><span>Matures within 12 months</span><strong>${X.moneyM(m12, 1)}</strong><em>${X.moneyM(m24, 1)} within 24 months</em></div>
+      <div><span>Covenant breaches</span><strong class="${cov.length ? "am-neg" : ""}">${int0(cov.length)}</strong><em>coverage under the covenant now</em></div>
+      <div><span>Refinance short within 24 months</span><strong class="${shorts.length ? "am-neg" : ""}">${int0(shorts.length)} · ${X.moneyM(shorts.reduce((a, x) => a + x.gap, 0), 1)}</strong><em>bridge or equity needed</em></div>
+      <div><span>Should be shopping now</span><strong class="${shop.length ? "am-neg" : ""}">${int0(shop.length)}</strong><em>maturity inside ${AM_DEBT.terms().leadMo} months</em></div>`;
+    const termsHost = $("coverDebtTerms"); if (termsHost) termsHost.innerHTML = termsHtml();
+    const body = A.map(x => `<tr><td class="excel-row-label"><a class="excel-link" data-goto="${x.k}" data-anchor="propDebtCard">${name(x.k)}</a></td>
+      <td data-sort="${AM_SECTORS.RANK[x.level]}">${chip(x.level)}</td><td>${esc(x.L.lender)}</td><td class="excel-number">${X.money0(x.L.balance)}</td><td class="excel-number">${(x.L.rate * 100).toFixed(2)}%</td>
+      <td class="excel-number" data-sort="${+x.L.maturity}">${AM_DEBT.monLong(x.L.maturity)}</td><td class="excel-number ${x.mi <= 12 ? "am-neg" : ""}">${int0(x.mi)}</td>
+      <td class="excel-number ${x.covFail ? "am-neg" : x.covThin ? "fc-warn" : ""}">${x.dscr === null ? "—" : `${x.dscr.toFixed(2)}x`}</td><td class="excel-number">${x.covTested ? `${x.covMin.toFixed(2)}x${x.L.ext ? " ext." : ""}` : "not tested"}</td>
+      <td class="excel-number">${x.dy === null ? "—" : pct1(x.dy)}</td><td class="excel-number">${X.money0(x.t3)}</td><td class="excel-number">${X.money0(x.value)}</td><td class="excel-number">${x.ltv === null ? "—" : pct1(x.ltv)}</td>
+      <td class="excel-number">${X.money0(x.proceeds)}</td><td>${esc(x.binds)}</td><td class="excel-number ${x.short ? "am-neg" : "am-pos"}">${x.short ? `(${X.money0(x.gap)})` : X.money0(-x.gap)}</td>
+      <td class="excel-number ${x.shopNow ? "am-neg" : ""}" data-sort="${+x.shopBy}">${x.shopNow ? "Now" : AM_DEBT.monLong(x.shopBy)}</td><td class="am-why-cell">${esc(x.headline)}. ${esc(x.action)}</td></tr>`).join("");
+    const tbl = $("coverDebtSummaryTable");
+    tbl.innerHTML = `<thead><tr><th>Property</th><th>Read</th><th>Lender</th><th>Balance</th><th>Rate</th><th>Maturity</th><th>Months Left</th><th>DSCR, Next 12 Mo</th><th>Covenant</th><th>Debt Yield</th><th>NOI at Maturity</th><th>Value at Cap</th><th>LTV</th><th>New Loan Sizes To</th><th>Binds</th><th>Surplus (Short)</th><th>Shop By</th><th>What It Means</th></tr></thead>
+      <tbody>${body}<tr class="excel-total"><td class="excel-row-label">Portfolio</td><td></td><td></td><td class="excel-number">${X.money0(debt)}</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="excel-number">${X.money0(sum(x => x.t3))}</td><td class="excel-number">${X.money0(sum(x => x.value))}</td><td class="excel-number">${pct1(debt / sum(x => x.value))}</td><td class="excel-number">${X.money0(sum(x => x.proceeds))}</td><td></td><td class="excel-number">${X.money0(-sum(x => x.gap))}</td><td></td><td></td></tr></tbody>`;
+    X.badge("coverDebtSummaryBadge", "Sample Debt · Model", true);
+    wireTerms($("coverDebtSummaryCard"));
+  }
+  function wireTerms(card) {
+    if (!card || card.__terms) return; card.__terms = true;
+    card.addEventListener("change", e => { const i = e.target.closest("[data-term]"); if (!i) return; const v = parseFloat(String(i.value).replace(/[^0-9.\-]/g, "")); if (isFinite(v)) AM_DEBT.setTerm(i.dataset.term, v / +i.dataset.mul); });
+    card.addEventListener("keydown", e => { const i = e.target.closest("[data-term]"); if (i && e.key === "Enter") { e.preventDefault(); i.blur(); } });
+    card.addEventListener("click", e => { if (e.target.closest("[data-terms-reset]")) AM_DEBT.resetTerms(); });
+  }
+
+  /* ---------- property page: Debt, Covenants & Refinance ---------- */
+  function renderPropDebt(k) {
+    const body = $("propDebtBody"); if (!body || !projects[k]) return;
+    const x = AM_DEBT.analyze(k), t = AM_DEBT.terms(), L = x.L;
+    const bar = (label, v, bind) => `<div class="fc-size-row${bind ? " binds" : ""}"><span>${esc(label)}</span><span class="fc-size-bar"><i style="width:${Math.max(2, Math.min(100, v / Math.max(L.balance, x.byLtv, x.byDscr, x.byDy) * 100))}%"></i></span><strong>${X.moneyM(v, 1)}</strong></div>`;
+    body.innerHTML = `
+      <div class="am-status-head">${chip(x.level)}<span class="am-week-label">${esc(L.lender)} · ${L.src === "Bridge v06" ? "Bridge Scenario v06 loan" : "sample loan terms"}</span></div>
+      <p class="rf-answer">${esc(x.headline)}. ${esc(x.action)}</p>
+      <div class="am-tiles">
+        ${U.tile("Loan balance", X.moneyM(L.balance, 2), `${(L.rate * 100).toFixed(2)}% · interest only`)}
+        ${U.tile("Matures", AM_DEBT.monLong(L.maturity), `${int0(x.mi)} months · shop ${x.shopNow ? "now" : `by ${AM_DEBT.monLong(x.shopBy)}`}`)}
+        ${U.tile("Coverage, next 12 months", x.dscr === null ? "—" : `${x.dscr.toFixed(2)}x`, x.covTested ? `${x.covFail ? "below" : "vs"} the ${x.covMin.toFixed(2)}x ${L.ext ? "extension test" : "covenant"}` : "covenant not tested in lease-up")}
+        ${U.tile("Debt yield", x.dy === null ? "—" : pct1(x.dy), "NOI, next 12 months ÷ balance")}
+        ${U.tile("NOI at maturity", X.moneyM(x.t3, 2), x.beyond ? "the forecast's last quarter, annualized" : "3 months to maturity, annualized")}
+        ${U.tile(x.short ? "Refinance short by" : "Refinance surplus", X.moneyM(Math.abs(x.gap), 2), x.short ? "bridge loan or equity" : "new loan covers the balance")}
+      </div>
+      <div class="am-books fc-debt-books">
+        <div class="am-book"><div class="am-book-head"><h4>What a New Loan Sizes To</h4><span>the smallest of three tests</span></div>
+          ${bar(`By coverage (${t.minDscr.toFixed(2)}x at ${(t.permRate * 100).toFixed(2)}%, ${t.amortYrs}-yr amortization)`, x.byDscr, x.binds === "coverage")}
+          ${bar(`By loan-to-value (${(t.maxLtv * 100).toFixed(0)}% of ${X.moneyM(x.value, 1)} at a ${(t.cap * 100).toFixed(2)}% cap)`, x.byLtv, x.binds === "loan-to-value")}
+          ${bar(`By debt yield (${(t.minDy * 100).toFixed(1)}%)`, x.byDy, x.binds === "debt yield")}
+          ${bar("Today's balance to repay", L.balance, false)}
+          <p class="am-footnote">A new permanent loan sizes to ${X.moneyM(x.proceeds, 2)}, set by ${esc(x.binds)}, against ${X.moneyM(L.balance, 2)} owed: ${x.short ? `${X.moneyM(x.gap, 2)} short` : `${X.moneyM(-x.gap, 2)} to spare`}. Change the test on the home page's Debt card; change NOI with the Cash Flow Forecast, and this updates.</p></div>
+        <div class="am-book"><div class="am-book-head"><h4>Covenant & Timing</h4><span>${esc(AM_DEBT.monLong(L.maturity))}</span></div>
+          <div class="am-strip fc-debt-strip">
+            <div><span>Covenant</span><strong>${x.covTested ? `${x.covMin.toFixed(2)}x` : "—"}</strong><em>${L.ext ? `extension test · ${L.ext.months}-month extension` : x.covTested ? "current loan" : "not tested in lease-up"}</em></div>
+            <div><span>Headroom</span><strong class="${x.covFail ? "am-neg" : ""}">${x.covTested && x.dscr !== null ? `${x.dscr - x.covMin >= 0 ? "+" : "−"}${Math.abs(x.dscr - x.covMin).toFixed(2)}x` : "—"}</strong><em>${x.covTested && x.dscr !== null ? (x.dscr >= x.covMin ? `NOI could fall ${pct1(1 - x.covMin / x.dscr)} before a breach` : x.dscr > 0 ? `NOI must rise ${pct1(x.covMin / x.dscr - 1)} to pass` : "NOI must turn positive to pass") : ""}</em></div>
+            <div><span>Shop by</span><strong class="${x.shopNow ? "am-neg" : ""}">${x.shopNow ? "Now" : AM_DEBT.monLong(x.shopBy)}</strong><em>${t.leadMo} months before maturity</em></div>
+          </div>
+          <div class="am-wi-rowbtns"><button type="button" class="am-btn" data-debt-refi>Open in Re-Fi Modeling</button><button type="button" class="am-btn am-btn-ghost" data-debt-fc>Open Cash Flow Forecast</button></div></div>
+      </div>
+      <div class="am-footnote"><p>Coverage is NOI over interest-only debt service at today's rate. Covenants: ${L.ext ? `this loan's extension requires ${x.covMin.toFixed(2)}x` : `stabilized loans tested at ${t.covenant.toFixed(2)}x, and every loan within 12 months of maturity`}. ${L.src === "Bridge v06" ? "Loan terms are the Gallery's Bridge Scenario v06; Re-Fi Modeling tests the same loan with the Gallery's own refinance model, so its sizing can differ." : "Lender, balance, rate and maturity are the dashboard's sample debt until the debt schedule is connected."}</p></div>`;
+    X.badge("propDebtBadge", L.src === "Bridge v06" ? "Bridge v06 · Model" : X.SAMPLE, L.src !== "Bridge v06");
+    body.dataset.key = k;
+    if (!body.__wired) {
+      body.__wired = true;
+      body.addEventListener("click", e => {
+        const kk = body.dataset.key;
+        if (e.target.closest("[data-debt-fc]") && typeof AM_FC_PAGE !== "undefined") AM_FC_PAGE.openFor(kk);
+        if (e.target.closest("[data-debt-refi]")) { const s = $("stateSelector"); if (s) { s.value = "refimodeling"; s.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { const p = $("projectSelector"); if (p) { p.value = kk; p.dispatchEvent(new Event("change", { bubbles: true })); } }, 60); } }
+      });
+      const re = () => { if (body.offsetParent !== null && body.dataset.key) renderPropDebt(body.dataset.key); };
+      AM_SCENARIO.on(kk => { if (kk === body.dataset.key || kk === "*") re(); });
+      AM_DEBT.on(re);
+    }
+  }
+
+  /* everything on the home page that reads the filters */
+  function renderCover(keys, F) {
+    try { renderSectors(keys, F); } catch (e) { console.error(e); }
+    try { renderFin(keys); } catch (e) { console.error(e); }
+    try { renderDebt(keys); } catch (e) { console.error(e); }
+  }
+  /* home page interactions owned here */
+  (function wire() {
+    const go = () => {
+      const root = $("projectContent"); if (!root || root.__home) return; root.__home = true;
+      root.addEventListener("click", e => {
+        const s = e.target.closest("[data-sector]");
+        if (s && typeof AM_COVER_UI !== "undefined") { e.preventDefault(); AM_COVER_UI.setSector(s.dataset.sector === state.sector ? "all" : s.dataset.sector); return; }
+        const j = e.target.closest("[data-jump]"); if (j) { $(j.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      });
+      root.addEventListener("change", e => {
+        const b = e.target.closest("[data-bench]"); if (!b) return;
+        const v = parseFloat(String(b.value).replace(/[^0-9.]/g, "")); if (isFinite(v)) AM_DEBT.setTerm("cnoiBench", v / 100);
+      });
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+    AM_DEBT.on(() => { if ($("amSectorCard")?.offsetParent && typeof AM_COVER_UI !== "undefined") AM_COVER_UI.refresh(); });
+  })();
+  return { renderCover, renderPropDebt, PROP_ANCHOR };
 })();
 
 
@@ -13069,7 +13589,9 @@ const AM_FC_PAGE = (() => {
       <div class="am-tiles">
         ${tl("t-noi", "NOI", U.k$(s.noi), `${pct1(s.noi / s.egi)} of EGI`, "noi", U.sk$)}
         ${tl("t-cf", "Cash flow after debt", U.k$(s.cf), `after ${U.k$(s.ds)} debt service`, "cf", U.sk$)}
-        ${tl("t-occ", "Average occupancy", pct1(s.occPct), `${pct1(s.occEndPct)} at the end`, "occPct", U.spts, 0.0005)}
+        ${tl("t-cnoi", "CNOI margin", pct1(s.cnoiMargin), `before taxes & insurance · benchmark ${pct1(AM_DEBT.terms().cnoiBench)}`, "cnoiMargin", U.spts, 0.0005)}
+        ${tl("t-occ", "Physical occupancy", pct1(s.occPct), `homes occupied · ${pct1(s.occEndPct)} at the end`, "occPct", U.spts, 0.0005)}
+        ${tl("t-econ", "Economic occupancy", pct1(s.econOcc), "rent collected ÷ potential rent", "econOcc", U.spts, 0.0005)}
         ${tl("t-dscr", "Debt coverage", x2(s.dscr), "NOI ÷ debt service", "dscr", v => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}x`, 0.005)}
         ${tl("t-rent", "Rent per occupied home", X.money0(s.rentPerOcc), "in-place, last month", "rentPerOcc", U.s$, 0.5)}
         ${tl("t-vac", "Vacancy loss", U.k$(s.vac), `${U.k$(s.vacMR)} in make-ready`, "vac", U.sk$, 0.5, true)}
@@ -13125,7 +13647,7 @@ const AM_FC_PAGE = (() => {
     const k = cur, c = AM_FC.compare(k), w = state.w;
     const M = c.scen.M, MB = c.base.M;
     const months = [0, 2, 5, 11, 23];
-    const rip = [["Occupancy", m => m.occPct, v => pct1(v), d => U.spts(d), 0.0005], ["Rent per occupied home", m => m.rentPerOcc, X.money0, U.s$, 0.5],
+    const rip = [["Physical occupancy", m => m.occPct, v => pct1(v), d => U.spts(d), 0.0005], ["Economic occupancy", m => m.econOcc, v => pct1(v), d => U.spts(d), 0.0005], ["CNOI margin", m => m.cnoiMargin, v => pct1(v), d => U.spts(d), 0.0005], ["Rent per occupied home", m => m.rentPerOcc, X.money0, U.s$, 0.5],
                  ["New leases", m => m.newLeases, v => v.toFixed(1), d => `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`, 0.05], ["Move-outs", m => m.moveOuts, v => v.toFixed(1), d => `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`, 0.05, true],
                  ["Rent collected", m => m.rent - m.conc, U.k$, U.sk$, 0.5], ["NOI", m => m.noi, U.k$, U.sk$, 0.5], ["Cash flow after debt", m => m.cf, U.k$, U.sk$, 0.5]];
     const ripRows = rip.map(([l, f, fv, fd, tiny, inv]) => `<tr><td class="excel-row-label">${esc(l)}</td>${months.map(i => {
@@ -13218,10 +13740,11 @@ const AM_FC_PAGE = (() => {
       ["s", "Revenue"], ["Gross potential rent", m => m.gpr], ["Gain (loss) to lease", m => -m.ltl], ["Vacancy: make-ready", m => -m.vacMR], ["Vacancy: on the market", m => -m.vacMkt],
       ["Rent billed", m => m.rent, "excel-subtotal"], ["Concessions", m => -m.conc], ["Bad debt", m => -m.bad], ["Other income", m => m.other], ["Effective gross income", m => m.egi, "excel-subtotal"],
       ["s", "Operating expenses"], ...CTRL.map(([f, l]) => [l, m => m[f]]), ["Make-ready & turnover", m => m.turn], ["Management fee", m => m.mgmt], ["Property taxes", m => m.tax], ["Insurance", m => m.ins],
-      ["Budget item variance", m => m.items], ["Total operating expenses", m => m.opex, "excel-subtotal"], ["Net operating income", m => m.noi, "excel-total"],
+      ["Budget item variance", m => m.items], ["Total operating expenses", m => m.opex, "excel-subtotal"],
+      ["Controllable NOI (before taxes & insurance)", m => m.cnoi, "excel-subtotal"], ["CNOI margin", m => m.cnoiMargin, "", "pct"], ["Net operating income", m => m.noi, "excel-total"],
       ["s", "Below NOI"], ["Debt service", m => -m.ds], ["Replacement reserves", m => -m.reserves], ["Capital item variance", m => -m.capex], ["Tax & insurance payment timing", m => m.timing],
       ["Cash flow after debt service", m => m.cf, "excel-total"],
-      ["s", "Operations"], ["Average occupancy", m => m.occPct, "", "pct"], ["New leases", m => m.newLeases, "", "num"], ["Renewals", m => m.renewals, "", "num"], ["Move-outs", m => m.moveOuts, "", "num"]
+      ["s", "Operations"], ["Physical occupancy", m => m.occPct, "", "pct"], ["Economic occupancy", m => m.econOcc, "", "pct"], ["New leases", m => m.newLeases, "", "num"], ["Renewals", m => m.renewals, "", "num"], ["Move-outs", m => m.moveOuts, "", "num"]
     ];
     const fmtCell = (v, kind) => kind === "pct" ? (mode === "diff" ? U.spts(v) : pct1(v)) : kind === "num" ? (mode === "diff" ? (Math.abs(v) < 0.05 ? "—" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`) : v.toFixed(1)) : money(v);
     const ncol = AM_FC.MONTHS + 2;
@@ -13229,13 +13752,14 @@ const AM_FC_PAGE = (() => {
       if (r[0] === "s") return `<tr class="excel-section-header"><td class="excel-row-label">${esc(r[1])}</td><td colspan="${ncol}"></td></tr>`;
       const [label, f, cls, kind] = r;
       const cells = Array.from({ length: AM_FC.MONTHS }, (_, i) => { const v = val(i, f); return `<td class="excel-number ${mode === "diff" && Math.abs(v) > 0.5 && kind !== "pct" ? (v > 0 ? "am-pos" : "am-neg") : ""}">${fmtCell(v, kind)}</td>`; }).join("");
-      const tots = [0, 1].map(w => { const v = kind === "pct" ? tv(w, t => t.occPct) : tv(w, f); return `<td class="excel-number fc-yr">${fmtCell(v, kind)}</td>`; }).join("");
+      const ratio = { "Physical occupancy": t => t.occPct, "Economic occupancy": t => t.econOcc, "CNOI margin": t => t.cnoiMargin };
+      const tots = [0, 1].map(w => { const v = kind === "pct" ? tv(w, ratio[label] || (t => t.occPct)) : tv(w, f); return `<td class="excel-number fc-yr">${fmtCell(v, kind)}</td>`; }).join("");
       return `<tr class="${cls || ""}"><td class="excel-row-label">${esc(label)}</td>${tots}${cells}</tr>`;
     }).join("");
     const chip = (v, l) => `<button class="am-fchip ${mode === v ? "on" : ""}" data-fc-stmt="${v}"${!c.edited && v !== "scen" ? " disabled" : ""}>${esc(l)}</button>`;
     X.fillFrozen("fcStmtCard", `<div class="cp-controls"><div class="am-filter"><span class="am-filter-label">Show</span>${chip("scen", c.edited ? "With What-Ifs" : "Current Course")}${chip("base", "Current Course")}${chip("diff", "Difference")}</div></div>`,
       `<thead><tr><th>Line</th><th class="fc-yr">Next 12 Mo</th><th class="fc-yr">Months 13–24</th>${Bs.M.map(m => `<th>${esc(m.label)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`,
-      `Revenue lines are what the rent roll would bill: gross potential rent at the asking rent, plus or minus the gap between asking and in-place rents (a gain where residents pay more than today's asking rent), less vacant homes (split by whether a home is in make-ready or ready and waiting). Concessions are free weeks, as cash in the month each lease starts. Expenses grow ${(AM_FC.base(cur).expGrowth * 100).toFixed(0)}% each January; taxes and insurance accrue monthly in NOI and the payment timing line moves the cash to when it is paid.`);
+      `CNOI is NOI before property taxes and insurance; economic occupancy is rent collected after loss to lease, concessions and bad debt ÷ gross potential rent. Revenue lines are what the rent roll would bill: gross potential rent at the asking rent, plus or minus the gap between asking and in-place rents (a gain where residents pay more than today's asking rent), less vacant homes (split by whether a home is in make-ready or ready and waiting). Concessions are free weeks, as cash in the month each lease starts. Expenses grow ${(AM_FC.base(cur).expGrowth * 100).toFixed(0)}% each January; taxes and insurance accrue monthly in NOI and the payment timing line moves the cash to when it is paid.`);
     X.badge("fcStmtCardBadge", badgeText(), AM_FC.base(cur).sample);
   }
 
@@ -13260,7 +13784,7 @@ const AM_FC_PAGE = (() => {
         <div class="am-tiles">
           ${U.tile("Portfolio NOI", U.k$(s.noi), `${pct1(s.noi / s.egi)} of EGI`, d("noi") !== null ? U.sk$(d("noi")) : "", U.cls(d("noi")))}
           ${U.tile("Cash flow after debt", U.k$(s.cf), `after ${U.k$(s.ds)} debt service`, d("cf") !== null ? U.sk$(d("cf")) : "", U.cls(d("cf")))}
-          ${U.tile("Average occupancy", pct1(occS), "every rentable home", ed && Math.abs(occS - occB) >= 0.0005 ? U.spts(occS - occB) : "", U.cls(occS - occB, 0.0005))}
+          ${U.tile("Physical occupancy", pct1(occS), "every rentable home", ed && Math.abs(occS - occB) >= 0.0005 ? U.spts(occS - occB) : "", U.cls(occS - occB, 0.0005))}
           ${U.tile("Debt coverage", x2(s.noi / s.ds), "NOI ÷ debt service", ed && Math.abs(s.noi / s.ds - b.noi / b.ds) >= 0.005 ? `${s.noi / s.ds > b.noi / b.ds ? "+" : "−"}${Math.abs(s.noi / s.ds - b.noi / b.ds).toFixed(2)}x` : "", U.cls(s.noi / s.ds - b.noi / b.ds, 0.005))}
         </div>
         <div id="fcPortChart" class="fc-port-chart"></div><div class="xp-readout" id="fcPortRead">Hover the chart to read any month.</div></div>
@@ -13463,10 +13987,8 @@ const AM_FC_PAGE = (() => {
 (function () {
   const late = () => {
     try {
-      if (document.getElementById("coverTurnsCard")?.offsetParent && typeof AM_COVER_UI !== "undefined") {
-        AM_TURNS.renderCover(AM_COVER_UI.filteredKeys());
-        AM_COVER_UI.refreshDecisions();
-      }
+      /* filters, sectors, turns, CNOI, debt and pricing all need these modules */
+      if (document.getElementById("amOverviewCard")?.offsetParent && typeof AM_COVER_UI !== "undefined") AM_COVER_UI.refresh();
     } catch (e) { console.error(e); }
   };
   late();

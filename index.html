@@ -11959,7 +11959,7 @@ const AM_REFI = (() => {
    scrollbar, header row frozen, and the wheel moves the page until the block reaches the top,
    then the rows, then the page again */
 .fc-rents-card { display: flex; flex-direction: column; position: relative; }
-.fc-rents-card > h5, .fc-rents-card > .fc-rent-top, .fc-rents-card > .xp-note { flex: none; }
+.fc-rents-card > .fc-group-head, .fc-rents-card > .fc-rent-top, .fc-rents-card > .xp-note { flex: none; }
 .fc-rents-note { margin: 0 0 0.5rem; }
 .fc-rents th, .fc-rents td { padding-left: 0.65rem !important; padding-right: 0.65rem !important; }
 .fc-rents td.am-pw-input input { width: 78px !important; }
@@ -12076,6 +12076,23 @@ const AM_REFI = (() => {
 .fc-top .fc-rent-top .rf-field .rf-input select.am-sort { width: 7.5rem !important; }
 /* the property levers are always two stacks (one on phones), whatever the shared Re-Fi grid says */
 @media (min-width: 901px) { .fc-prop .rf-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Lever groups read as separate sections: each sits in its own light panel with a darker
+   title and a tag saying what it feeds, and panels are spaced clearly apart */
+.fc-col { gap: 1rem; }
+.fc-panel { background: #f6f8fa; border-radius: 12px; padding: 0.8rem 1rem 0.45rem; }
+.fc-group-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0 0 0.45rem; }
+.fc-group-head h5 { margin: 0 !important; font-size: 0.8rem !important; font-weight: 700; letter-spacing: 0.04em; color: var(--secondary) !important; }
+.fc-feeds { flex: none; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em; color: var(--am-muted); background: #fff; border: 1px solid var(--am-line); border-radius: 999px; padding: 0.12rem 0.55rem; white-space: nowrap; }
+.fc-panel .fc-group-head { padding-bottom: 0.5rem; border-bottom: 1px solid rgba(51, 62, 78, 0.12); }
+.fc-panel .rf-field, .fc-panel .fc-toggle { border-top-color: rgba(51, 62, 78, 0.07); }
+.fc-panel .fc-group-head + .rf-field { border-top: 0; }
+.fc-rents-card .fc-group-head, .fc-items-block .fc-group-head { margin-bottom: 0.5rem; }
+@media (max-width: 900px) {
+  .fc-toggle { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+  .fc-toggle > span:last-child { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .fc-panel { padding: 0.7rem 0.8rem 0.4rem; }
+}
 
 </style>
 <script>
@@ -12901,6 +12918,10 @@ const AM_FC_PAGE = (() => {
                    rentPctAll: [-40, 40], wkDelta: [-16, 16], rentPct: [-40, 40], renIncPts: [-20, 20], turnDaysDelta: [-30, 60], opexPct: [-50, 100], taxPct: [-60, 200], insPct: [-60, 300], ratePts: [-10, 10] };
   const NEG_OK = new Set(["renInc", "taxChg", "insChg", "rentPctAll", "wkDelta", "rentPct", "renIncPts", "turnDaysDelta", "opexPct", "taxPct", "insPct", "ratePts"]);
   const state = { w: 0, metric: "cf", stmt: "scen" };
+  /* what each group of levers moves, shown beside its title */
+  const FEEDS = { "Asking Rents & Concessions": "Revenue", "Leasing & Renewals": "Revenue", "Unit Turns": "Revenue & expenses", "Other Income & Bad Debt": "Revenue",
+                  "Debt & Reserves": "Below NOI", "Operating Expenses, a Year": "Expenses", "Taxes & Insurance": "Expenses & cash timing", "Budget Items & One-Time Spending": "Expenses & capital" };
+  const head = g => `<div class="fc-group-head"><h5>${esc(g)}</h5>${FEEDS[g] ? `<span class="fc-feeds">${esc(FEEDS[g])}</span>` : ""}</div>`;
   const mL = AM_FC.mLabel, mLong = AM_FC.mLong;
 
   /* ---------- fields ---------- */
@@ -12952,7 +12973,7 @@ const AM_FC_PAGE = (() => {
       : `<tr data-item="${esc(it.id)}"><td class="excel-row-label">${esc(it.name)}</td><td>${mL(it.mi)}</td><td class="excel-number">${X.money0(it.budget)}</td>
           <td class="am-pw-input${it.id in p.items ? " am-wi-on" : ""}"><span class="am-dollar">$</span><input type="number" step="50" min="0" value="${Math.round(it.amt)}" data-fc-item="${esc(it.id)}" aria-label="What-if amount for ${esc(it.name)} ${mL(it.mi)}"></td>
           <td class="excel-number" data-fcv="iv-${esc(it.id)}"></td><td>${it.kind === "capex" ? "Capital" : "Operating"}${it.recur ? ' <span class="am-tag">yearly</span>' : ""}</td><td></td></tr>`).join("");
-    const groupHtml = ([g, fs]) => `<div class="rf-group"><h5>${esc(g)}</h5>${fs.map(([key, label, f, step]) =>
+    const groupHtml = ([g, fs]) => `<div class="rf-group fc-panel">${head(g)}${fs.map(([key, label, f, step]) =>
       field("prop", key, label, f, step, valueOf(k, key), B[key], Array.isArray(step) ? step : null)).join("")}${g === "Leasing & Renewals" ? `
       <div class="fc-toggle"><span class="rf-label">Renewal rent</span><span>${chip("data-fc-rencap", "0", "In-place + increase", !valueOf(k, "renCap"))}${chip("data-fc-rencap", "1", "Capped at asking", !!valueOf(k, "renCap"))}</span></div>` : ""}</div>`;
     /* two stacks that grow on their own, so a short group never leaves a hole beside a long one:
@@ -12967,7 +12988,7 @@ const AM_FC_PAGE = (() => {
       </div>
       <div class="fc-main">
       <div class="rf-groups fc-groups">
-        ${keepRents ? '<div id="fcRentsSlot" class="fc-span"></div>' : `<div class="rf-group fc-span am-freeze-card fc-rents-card" id="fcRents" data-key="${esc(k)}"><h5>Asking Rents &amp; Concessions</h5>
+        ${keepRents ? '<div id="fcRentsSlot" class="fc-span"></div>' : `<div class="rf-group fc-span am-freeze-card fc-rents-card" id="fcRents" data-key="${esc(k)}">${head("Asking Rents & Concessions")}
           <p class="xp-note fc-rents-note">The same tests as Pricing Guidance on the property page. New leases sign at the what-if asking rent; residents already here only see a change when their lease renews. A lower effective rent leases faster, by the price response below.</p>
           <div class="fc-rent-top">${field("prop", "rentPctAll", "All asking rents ±", "pp", 0.5, valueOf(k, "rentPctAll"), 0)}${field("prop", "wkDelta", "Weeks free, all new leases ±", "wk", 1, valueOf(k, "wkDelta"), 0)}${field("prop", "rentStart", "These start", "month", null, valueOf(k, "rentStart"), 0)}</div>
           <div class="excel-table-wrap am-freeze-wrap fc-rents-wrap" id="fcRentsTableWrap"><table class="excel-table fc-rents" id="fcRentsTable"><thead><tr><th>Unit Type</th><th>Occupied</th><th>In-Place</th><th>Asking Now</th><th>What-If Asking</th><th>What-If Wks Free</th><th>Effective Rent Δ</th></tr></thead><tbody>${rentRows}</tbody></table></div>
@@ -12976,7 +12997,7 @@ const AM_FC_PAGE = (() => {
       </div>
       <div class="rf-side" id="fcSide"></div>
       </div>
-        <div class="rf-group fc-items-block"><h5>Budget Items &amp; One-Time Spending</h5>
+        <div class="rf-group fc-items-block">${head("Budget Items & One-Time Spending")}
           <div class="excel-table-wrap fc-mini-wrap fc-items-wrap"><table class="excel-table fc-items"><thead><tr><th>Item</th><th>Month</th><th>Budget</th><th>What-If</th><th>Variance</th><th>Type</th><th></th></tr></thead><tbody>${itemRows}
             <tr class="fc-add-row"><td><input type="text" class="fc-item-name" placeholder="Add an item, e.g. Resident event" data-fc-new="name" aria-label="New item name"></td>
               <td><select class="am-sort" data-fc-new="mi">${Array.from({ length: 24 }, (_, i) => `<option value="${i}">${mL(i)}</option>`).join("")}</select></td>

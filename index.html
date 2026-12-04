@@ -6805,18 +6805,27 @@ async function renderCoverTable(name) {
   }
 
   const live = await amLoad(coverEndpoint);
+  const liveKeys = new Set();
   if (live && Array.isArray(live.rows)) {
     live.rows.forEach(lr => {
       const key = resolvePropertyKey(lr.property);
       const row = rows.find(r => r.key === key);
-      if (row && Array.isArray(lr.values)) row.values = lr.values.slice(0, def.columns.length - 1);
+      if (row && Array.isArray(lr.values)) { row.values = lr.values.slice(0, def.columns.length - 1); liveKeys.add(key); }
     });
     setBadge(badgeEl, `As of ${live.lastUpdated ? formatISOToMDY(live.lastUpdated) : getTodayMDY()}`);
   } else {
     setBadge(badgeEl, "");
   }
 
-  __coverState[name] = { rows, sortCol: def.defaultSortCol, sortDir: def.defaultSortDir };
+  /* Reputation: list only properties on Opiniion. Once live data arrives, also
+     leave out any that came back with nothing (e.g. no Opiniion access yet). */
+  let shown = rows;
+  if (name === "reputation") {
+    shown = rows.filter(r => OPINIION_LOCATIONS[r.key]);
+    if (liveKeys.size) shown = shown.filter(r => liveKeys.has(r.key));
+  }
+
+  __coverState[name] = { rows: shown, sortCol: def.defaultSortCol, sortDir: def.defaultSortDir };
   renderSortableCoverTable(def, __coverState[name]);
 }
 

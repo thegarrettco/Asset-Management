@@ -2480,7 +2480,7 @@ if (location.hash) history.replaceState(null, "", location.pathname + location.s
    it exists (e.g. "https://am-dashboard.<account>.workers.dev").
    Until then every Worker-fed section shows its pending state and the
    page makes no Worker calls at all. */
-const AM_WORKER_URL = "";
+const AM_WORKER_URL = "https://am-dashboard-worker.bshives.workers.dev/";
 
 const API_BASE = /eg-executive-dashboard/i.test(AM_WORKER_URL) ? "" : AM_WORKER_URL.replace(/\/+$/, "");
 if (AM_WORKER_URL && !API_BASE) console.error("[AM] AM_WORKER_URL points at the EG Executive Dashboard Worker. Refusing to use it.");

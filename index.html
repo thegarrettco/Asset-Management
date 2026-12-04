@@ -2485,6 +2485,14 @@ const AM_WORKER_URL = "";
 const API_BASE = /eg-executive-dashboard/i.test(AM_WORKER_URL) ? "" : AM_WORKER_URL.replace(/\/+$/, "");
 if (AM_WORKER_URL && !API_BASE) console.error("[AM] AM_WORKER_URL points at the EG Executive Dashboard Worker. Refusing to use it.");
 function amWorkerReady() { return !!API_BASE; }
+
+/* Which Worker feeds are live. Setting AM_WORKER_URL turns on only the
+   sections listed in AM_LIVE_SECTIONS / AM_LIVE_COVER_TABLES (Opiniion today).
+   Entrata (Box Score, Weekly Leasing, cover Leasing Summary) and DroneDeploy
+   keep their tracker / representative numbers until their flag is true here
+   and their routes exist on the Worker. */
+const AM_WORKER_FEATURES = { entrata: false, drone: true };   // drone: read-only /drone route on the AM Worker
+function amFeatureReady(feature) { return amWorkerReady() && !!AM_WORKER_FEATURES[feature]; }
 const AM_WORKER_PENDING_LABEL = "Asset Management Worker Not Yet Connected";
 
 /* SAMPLE DATA. While true, every section without a live connection shows
@@ -2642,8 +2650,38 @@ const AM_ENDPOINTS = {
    here and every property reads it live. Cover tables work the same way
    with PUT /am-cover/<table>. Per-property routes in AM_ENDPOINTS still
    take precedence. */
-const AM_LIVE_SECTIONS     = [];   // e.g. ["budgetVsActuals", "workOrders", "tracker"]
-const AM_LIVE_COVER_TABLES = [];   // e.g. ["budget", "service", "reputation"]
+const AM_LIVE_SECTIONS     = ["reputation", "reviews"];   // Opiniion; e.g. also "budgetVsActuals", "workOrders"
+const AM_LIVE_COVER_TABLES = ["reputation"];              // e.g. also "budget", "service"
+
+/* Opiniion location per property. Jasper I and Jasper II share one Opiniion
+   location, so both show the same numbers. Properties not listed here show
+   the "not available" overlay on their Opiniion cards once the Worker is live. */
+const OPINIION_LOCATIONS = {
+  agaveranch:                 "BS43420626625",
+  ara:                        "BS89709297084",
+  ebbtidevillasandflats:      "BS13016672327",
+  garrettgateway:             "BS52817096923",
+  garrettharvestjunctionwest: "BS29846890395",
+  garrettnorthpowers:         "BS50266921478",
+  knoxville:                  "BS56598119432",
+  jasperi:                    "BS16233474745",
+  jasperii:                   "BS16233474745",
+  maevamodernapartments:      "BS29684826203",
+  maverick:                   "BS70356614355",
+  rewindatcrest:              "BS00564393023",
+  stonemesa:                  "BS41521141730",
+  theartifact:                "BS40528032508",
+  citizenonconstitution:      "BS87035064262",
+  thegallery:                 "BS79772133245",
+  lennoxatcopperleaf:         "BS79796965964",
+  thenash:                    "BS87726434837",
+  thependant:                 "BS92466902079"
+};
+const OPINIION_SECTIONS = ["reputation", "reviews"];
+const OPINIION_UNAVAILABLE_LABEL = "Opiniion Not Available for This Property";
+function opiniionUnavailable(sectionKey, key) {
+  return OPINIION_SECTIONS.includes(sectionKey) && amWorkerReady() && !!amEndpoint(sectionKey, key) && !OPINIION_LOCATIONS[key];
+}
 
 function amEndpoint(section, key) {
   return (AM_ENDPOINTS[section] || {})[key] ||
@@ -6049,6 +6087,8 @@ async function renderExcelSection(sectionKey, key, tableId, badgeId) {
   const tableEl = document.getElementById(tableId);
   const badgeEl = document.getElementById(badgeId);
   const skel = typeof EXCEL_SKELETONS[sectionKey] === "function" ? EXCEL_SKELETONS[sectionKey]() : EXCEL_SKELETONS[sectionKey];
+  const xCard = tableEl?.closest(".excel-card");
+  if (OPINIION_SECTIONS.includes(sectionKey)) clearEntrataPendingOverlay(xCard);
   const tr = (!amWorkerReady() || !amEndpoint(sectionKey, key)) && typeof AM_TRACKER_PROVIDER !== "undefined" ? AM_TRACKER_PROVIDER.excel(sectionKey, key) : null;
   if (tr) {
     renderExcelTable(tableEl, Object.assign({}, skel, tr));
@@ -6056,6 +6096,12 @@ async function renderExcelSection(sectionKey, key, tableId, badgeId) {
     return tr;
   }
   badgeEl?.classList.remove("is-tracker");
+  if (opiniionUnavailable(sectionKey, key)) {
+    renderExcelTable(tableEl, skel);
+    setBadge(badgeEl, "");
+    addPendingOverlay(xCard, OPINIION_UNAVAILABLE_LABEL);
+    return null;
+  }
   if (useSampleFor(sectionKey, key)) {
     const sample = AM_SAMPLE.excel(sectionKey, key);
     renderExcelTable(tableEl, Object.assign({}, skel, sample));
@@ -6086,6 +6132,12 @@ async function renderLiquidSection(sectionKey, key, tableId, badgeId) {
     return;
   }
   badgeEl?.classList.remove("is-tracker");
+  if (opiniionUnavailable(sectionKey, key)) {
+    renderLiquidTable(tableEl, LIQUID_SKELETONS[sectionKey]);
+    setBadge(badgeEl, "");
+    addPendingOverlay(card, OPINIION_UNAVAILABLE_LABEL);
+    return;
+  }
   const Tq = typeof AMT !== "undefined" ? AMT.get(key) : null;
   if (sectionKey === "delinquency" && Tq && !Tq.dq.live) {
     renderLiquidTable(tableEl, LIQUID_SKELETONS.delinquency);
@@ -6144,7 +6196,7 @@ const ENTRATA_RATE_LIMIT_RE = /rate|limit|throttl|too many|exceed|quota|try agai
 
 async function fetchEntrataBoxScore(project) {
   if (!project || !project.entrataGroupId) throw new Error("No Entrata property group configured.");
-  if (!amWorkerReady()) throw new Error(AM_WORKER_PENDING_LABEL);
+  if (!amFeatureReady("entrata")) throw new Error(AM_WORKER_PENDING_LABEL);
   const res = await fetch(`${API_BASE}/entrata`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -6331,7 +6383,7 @@ const WEEKLY_LEASING_ROWS = [
 ];
 
 async function fetchWeeklyLeasingPerformance(project) {
-  if (!amWorkerReady()) throw new Error(AM_WORKER_PENDING_LABEL);
+  if (!amFeatureReady("entrata")) throw new Error(AM_WORKER_PENDING_LABEL);
   const url = `${API_BASE}/entrata-leasing?propertyGroupId=${encodeURIComponent(project.entrataGroupId)}`;
   const res = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } });
   const text = await res.text();
@@ -6382,7 +6434,7 @@ function renderWeeklyLeasingPerformanceTable(tableEl, totalsOrNull) {
    DRONEDEPLOY GALLERY (AM Worker /drone route, once it exists)
    ============================================================ */
 async function ddGraphQL(query, variables = {}) {
-  if (!amWorkerReady()) throw new Error(AM_WORKER_PENDING_LABEL);
+  if (!amFeatureReady("drone")) throw new Error(AM_WORKER_PENDING_LABEL);
   const res = await fetch(`${API_BASE}/drone`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -6789,7 +6841,7 @@ async function renderCoverTable(name) {
   /* Sample rows when this table has no live source. The leasing table's
      live source is Entrata (through the AM Worker), not its endpoint. */
   const coverEndpoint = def.endpoint() || (AM_LIVE_COVER_TABLES.includes(name) ? `/am-cover/${name}` : null);
-  const hasLiveSource = name === "leasing" ? amWorkerReady() : (!!coverEndpoint && amWorkerReady());
+  const hasLiveSource = name === "leasing" ? amFeatureReady("entrata") : (!!coverEndpoint && amWorkerReady());
   if (!hasLiveSource && name === "leasing" && typeof AMT !== "undefined") {
     rows.forEach(r => { const T = AMT.get(r.key); const box = T && AMT.boxScore(T); r.values = box ? boxScoreToCoverValues(box) : r.values; });
     setBadge(badgeEl, AMT.RR_BADGE); badgeEl?.classList.add("is-tracker");
@@ -6855,7 +6907,7 @@ async function injectCoverLeasingLive() {
   const def = COVER_TABLES.leasing;
   const state = __coverState.leasing;
   const liveProps = Object.entries(projects).filter(([k, p]) => k !== "tgcportfolio" && p.entrataGroupId);
-  if (!state || !liveProps.length || !amWorkerReady()) return;
+  if (!state || !liveProps.length || !amFeatureReady("entrata")) return;
 
   const runId = ++__coverLeasingRun;
   const isCurrent = () => runId === __coverLeasingRun;
@@ -7126,7 +7178,7 @@ async function renderProject(key) {
   clearEntrataPendingOverlay(leasingCardEl);
   clearEntrataPendingOverlay(weeklyCardEl);
 
-  if (project.entrataGroupId && !amWorkerReady() && AM_SAMPLE_DATA) {
+  if (project.entrataGroupId && !amFeatureReady("entrata") && AM_SAMPLE_DATA) {
     const T = typeof AMT !== "undefined" ? AMT.get(key) : null;
     const box = T && AMT.boxScore(T);
     renderLeasingActivityTable(leasingTableEl, box || AM_SAMPLE.boxScore(key));
@@ -7135,7 +7187,7 @@ async function renderProject(key) {
     setBadge(boxBadge, box ? AMT.RR_BADGE : AM_SAMPLE_BADGE);
     setBadge(weeklyBadge, wk ? AMT.BADGE : AM_SAMPLE_BADGE);
     boxBadge?.classList.toggle("is-tracker", !!box); weeklyBadge?.classList.toggle("is-tracker", !!wk);
-  } else if (project.entrataGroupId && !amWorkerReady()) {
+  } else if (project.entrataGroupId && !amFeatureReady("entrata")) {
     renderLeasingActivityTable(leasingTableEl, null);
     renderWeeklyLeasingPerformanceTable(weeklyTableEl, null);
     setBadge(boxBadge, "");
@@ -7237,7 +7289,7 @@ async function renderProject(key) {
   renderingDiv.style.backgroundImage = "";
   clearEntrataPendingOverlay(renderingDiv);
 
-  if (project.droneDeploy && project.droneDeploy.projectId && !amWorkerReady()) {
+  if (project.droneDeploy && project.droneDeploy.projectId && !amFeatureReady("drone")) {
     renderGalleryUnavailable(renderingDiv, "DroneDeploy Photos Load Through the AM Worker");
   } else if (project.droneDeploy && project.droneDeploy.projectId) {
     const loadDD = async () => {

@@ -2480,18 +2480,18 @@ if (location.hash) history.replaceState(null, "", location.pathname + location.s
    it exists (e.g. "https://am-dashboard.<account>.workers.dev").
    Until then every Worker-fed section shows its pending state and the
    page makes no Worker calls at all. */
-const AM_WORKER_URL = "https://am-dashboard-worker.bshives.workers.dev/";
+const AM_WORKER_URL = "";
 
 const API_BASE = /eg-executive-dashboard/i.test(AM_WORKER_URL) ? "" : AM_WORKER_URL.replace(/\/+$/, "");
 if (AM_WORKER_URL && !API_BASE) console.error("[AM] AM_WORKER_URL points at the EG Executive Dashboard Worker. Refusing to use it.");
 function amWorkerReady() { return !!API_BASE; }
 
 /* Which Worker feeds are live. Setting AM_WORKER_URL turns on only the
-   sections listed in AM_LIVE_SECTIONS / AM_LIVE_COVER_TABLES (Opiniion today).
-   Entrata (Box Score, Weekly Leasing, cover Leasing Summary) and DroneDeploy
-   keep their tracker / representative numbers until their flag is true here
-   and their routes exist on the Worker. */
-const AM_WORKER_FEATURES = { entrata: false, drone: true };   // drone: read-only /drone route on the AM Worker
+   sections listed in AM_LIVE_SECTIONS / AM_LIVE_COVER_TABLES (Opiniion
+   reputation and the website photo gallery today). Entrata (Box Score,
+   Weekly Leasing, cover Leasing Summary) keeps its tracker / representative
+   numbers until its flag is true here and its routes exist on the Worker. */
+const AM_WORKER_FEATURES = { entrata: false };
 function amFeatureReady(feature) { return amWorkerReady() && !!AM_WORKER_FEATURES[feature]; }
 const AM_WORKER_PENDING_LABEL = "Asset Management Worker Not Yet Connected";
 
@@ -2502,7 +2502,6 @@ const AM_WORKER_PENDING_LABEL = "Asset Management Worker Not Yet Connected";
    sample data off everywhere. */
 const AM_SAMPLE_DATA  = true;
 const AM_SAMPLE_BADGE = "Sample Data";
-const DRONEDEPLOY_REFRESH_MS = 60 * 60 * 1000;
 const ENTRATA_REFRESH_MS     = 15 * 60 * 1000;
 
 /* Directory snapshot date (teammate's Weekly Management Tracker, 11/15/2026) */
@@ -2567,7 +2566,6 @@ const PROPERTY_OVERRIDES = {
   knoxville: {
     aliases: ["Garrett Turkey Creek", "Knoxville", "Echelon Knoxville", "23-009"],
     entrataGroupId: 100139604,
-    droneDeploy: { projectId: "Project:673511badf261631b885b373", photoGroupName: "Photo Group #1" },
     mapUrl: "https://www.google.com/maps?q=35.898323,-84.137452&output=embed"
   },
   garrettuptown: { entrataGroupId: 100107079 },
@@ -2650,7 +2648,7 @@ const AM_ENDPOINTS = {
    here and every property reads it live. Cover tables work the same way
    with PUT /am-cover/<table>. Per-property routes in AM_ENDPOINTS still
    take precedence. */
-const AM_LIVE_SECTIONS     = ["reputation", "reviews"];   // Opiniion; e.g. also "budgetVsActuals", "workOrders"
+const AM_LIVE_SECTIONS     = ["reputation", "reviews", "gallery"];   // Opiniion + website photos; e.g. also "budgetVsActuals"
 const AM_LIVE_COVER_TABLES = ["reputation"];              // e.g. also "budget", "service"
 
 /* Opiniion location per property. Jasper I and Jasper II share one Opiniion
@@ -6431,79 +6429,25 @@ function renderWeeklyLeasingPerformanceTable(tableEl, totalsOrNull) {
 }
 
 /* ============================================================
-   DRONEDEPLOY GALLERY (AM Worker /drone route, once it exists)
+   PROPERTY PHOTO GALLERY (AM Worker /am/<key>/gallery)
+   Professional photography the AM Worker collects from each property's
+   own website and refreshes about once a day.
    ============================================================ */
-async function ddGraphQL(query, variables = {}) {
-  if (!amFeatureReady("drone")) throw new Error(AM_WORKER_PENDING_LABEL);
-  const res = await fetch(`${API_BASE}/drone`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, variables })
+async function loadWebsiteGallery(key) {
+  const json = await amLoad(amEndpoint("gallery", key));
+  const photos = (json && Array.isArray(json.photos) ? json.photos : []).filter(u => typeof u === "string" && /^https:\/\//i.test(u));
+  return photos.length ? photos : null;
+}
+
+/* Drop photos that fail to load; fall back to "Not Available" if none load */
+function pruneBrokenGalleryPhotos(renderingDiv) {
+  renderingDiv.querySelectorAll(".gallery-slide img").forEach(img => {
+    img.addEventListener("error", () => {
+      img.closest(".gallery-slide")?.remove();
+      if (!renderingDiv.querySelector(".gallery-slide")) renderGalleryUnavailable(renderingDiv);
+      else showSlides(slideIndex);
+    }, { once: true });
   });
-  const text = await res.text();
-  let json;
-  try { json = JSON.parse(text); }
-  catch { throw new Error(`Non-JSON response from Worker: ${text.slice(0, 200)}`); }
-  if (!res.ok) throw new Error(`DroneDeploy Worker error: ${json?.errors?.[0]?.message || text.slice(0, 200)}`);
-  return json.data;
-}
-
-async function ddGetLatestPhotoGroupPlanId(projectId, photoGroupName) {
-  const q = `
-    query GetProjectPlans($projectId: ID!) {
-      project(id: $projectId) {
-        id
-        plans(first: 100) { edges { node { id name __typename dateCreation } } }
-      }
-    }`;
-  const data = await ddGraphQL(q, { projectId });
-  const candidates = (data?.project?.plans?.edges || [])
-    .map(e => e?.node)
-    .filter(n => n && n.__typename === "ProgressPhotoPlan" && String(n.name).trim() === String(photoGroupName).trim());
-  if (!candidates.length) return null;
-  return candidates
-    .map(n => ({ id: n.id, date: n.dateCreation ? new Date(n.dateCreation).getTime() : null }))
-    .sort((a, b) => (b.date || 0) - (a.date || 0))[0]?.id || null;
-}
-
-async function ddGetProgressPhotoPlanPhotos(planId, first = 30) {
-  const q = `
-    query GetProgressPhotos($planId: ID!, $first: Int!) {
-      node(id: $planId) {
-        __typename
-        ... on ProgressPhotoPlan { id name photos(first: $first) { edges { node { url dateCreation } } } }
-      }
-    }`;
-  const data = await ddGraphQL(q, { planId, first });
-  const photos = (data?.node?.photos?.edges || []).map(e => e?.node).filter(p => p && p.url);
-  const latestMs = photos.reduce((max, p) => {
-    const t = p.dateCreation ? new Date(p.dateCreation).getTime() : 0;
-    return t > max ? t : max;
-  }, 0);
-  return { photos, latestDateISO: latestMs ? new Date(latestMs).toISOString() : null };
-}
-
-const __ddCache = { latestPlan: new Map(), photosByPlan: new Map() };
-let __ddIntervalHandle = null;
-
-async function ddLoadLatestGalleryForProject(project) {
-  const dd = project.droneDeploy;
-  if (!dd || !dd.projectId || !dd.photoGroupName) return null;
-  const cacheKey = `${dd.projectId}|${dd.photoGroupName}`;
-  let planId;
-  const cachedPlan = __ddCache.latestPlan.get(cacheKey);
-  if (cachedPlan && (Date.now() - cachedPlan.ts) < (DRONEDEPLOY_REFRESH_MS / 2)) planId = cachedPlan.planId;
-  else {
-    planId = await ddGetLatestPhotoGroupPlanId(dd.projectId, dd.photoGroupName);
-    __ddCache.latestPlan.set(cacheKey, { planId, ts: Date.now() });
-  }
-  if (!planId) return null;
-  let payload = __ddCache.photosByPlan.get(planId);
-  if (!payload || (Date.now() - payload.ts) >= (DRONEDEPLOY_REFRESH_MS / 2)) {
-    payload = { ...(await ddGetProgressPhotoPlanPhotos(planId, 30)), ts: Date.now() };
-    __ddCache.photosByPlan.set(planId, payload);
-  }
-  return { planId, photos: payload.photos, latestDateISO: payload.latestDateISO };
 }
 
 let slideIndex = 1;
@@ -7156,7 +7100,6 @@ async function renderProject(key) {
   COVER_CARD_IDS.forEach(id => setCardVisibility(id, isCover));
   PROJECT_CARD_IDS.forEach(id => setCardVisibility(id, !isCover));
 
-  if (__ddIntervalHandle) { clearInterval(__ddIntervalHandle); __ddIntervalHandle = null; }
   if (__entrataIntervalHandle) { clearInterval(__entrataIntervalHandle); __entrataIntervalHandle = null; }
 
   if (typeof AM_SUBNAV !== "undefined") AM_SUBNAV.build(isCover ? "cover" : "property", isCover ? "Portfolio" : project.name);
@@ -7289,32 +7232,23 @@ async function renderProject(key) {
   renderingDiv.style.backgroundImage = "";
   clearEntrataPendingOverlay(renderingDiv);
 
-  if (project.droneDeploy && project.droneDeploy.projectId && !amFeatureReady("drone")) {
-    renderGalleryUnavailable(renderingDiv, "DroneDeploy Photos Load Through the AM Worker");
-  } else if (project.droneDeploy && project.droneDeploy.projectId) {
-    const loadDD = async () => {
-      try {
-        const dd = await ddLoadLatestGalleryForProject(project);
-        if (dd && dd.photos && dd.photos.length) {
-          renderGallery(renderingDiv, dd.photos.map(p => p.url), dd.latestDateISO ? `As of ${formatISOToMDY(dd.latestDateISO)}` : "");
-          return true;
-        }
-        if ((project.renderings || []).length) renderGallery(renderingDiv, project.renderings);
-        else renderGalleryUnavailable(renderingDiv);
-        return false;
-      } catch (err) {
-        console.error("[DroneDeploy] Gallery load failed:", err);
-        if ((project.renderings || []).length) renderGallery(renderingDiv, project.renderings, "", "DroneDeploy unavailable. Showing saved photos.");
-        else renderGalleryUnavailable(renderingDiv);
-        return false;
-      }
-    };
-    const ok = await loadDD();
-    if (ok) __ddIntervalHandle = setInterval(async () => { if (selector.value === key) await loadDD(); }, DRONEDEPLOY_REFRESH_MS);
-  } else if ((project.renderings || []).length) {
-    renderGallery(renderingDiv, project.renderings);
+  const showSavedOrNone = () => {
+    if ((project.renderings || []).length) renderGallery(renderingDiv, project.renderings);
+    else renderGalleryUnavailable(renderingDiv);
+  };
+  if (amWorkerReady() && amEndpoint("gallery", key)) {
+    /* Don't hold up the page: the first look at a property can take a few
+       seconds while the Worker reads its website. */
+    renderGalleryUnavailable(renderingDiv, "Loading Property Photos…");
+    loadWebsiteGallery(key).then(photos => {
+      if (token !== __renderToken) return;
+      renderingDiv.style.backgroundImage = "";
+      clearEntrataPendingOverlay(renderingDiv);
+      if (photos) { renderGallery(renderingDiv, photos); pruneBrokenGalleryPhotos(renderingDiv); }
+      else showSavedOrNone();
+    });
   } else {
-    renderGalleryUnavailable(renderingDiv);
+    showSavedOrNone();
   }
 
   /* ---------- Map ---------- */

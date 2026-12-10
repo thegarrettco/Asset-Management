@@ -2002,6 +2002,11 @@ li.ap-caveat { color: var(--am-muted); }
   #rfTopCardBody .rf-presets > .am-filter > .am-fchip:last-child:nth-child(even) { grid-column: 1 / -1; }
   #rfTopCardBody .rf-presets > .rf-spacer { margin: 0.1rem 0 0; justify-content: space-between; }
 }
+/* phones: a frozen table keeps no scroll axis of its own; vertical follows the page and
+   sideways swipes are moved by the page (AM_PHONE_LOCK), so iOS cannot reset it */
+@media (max-width: 900px) {
+  .am-freeze-wrap.am-freeze-wrap, .am-freeze-wrap.am-freeze-wrap.has-x-scroll { overflow-x: hidden !important; touch-action: pan-y !important; }
+}
 
 </style>
 </head>
@@ -5888,6 +5893,51 @@ const AM_PHONE_LOCK = (() => {
     if (wrap) { wrap.style.maxHeight = wrap.style.overflowY = ""; }
   }
 
+  /* sideways panning with momentum, for phone tables (vertical stays native) */
+  const panned = new WeakSet();
+  function wirePan(wrap) {
+    if (panned.has(wrap)) return; panned.add(wrap);
+    let sx = 0, sy = 0, sl = 0, axis = "none", lastX = 0, lastT = 0, vx = 0, raf = null;
+    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; };
+    wrap.addEventListener("touchstart", e => {
+      stop();
+      if (!mq.matches || e.touches.length !== 1) { axis = "none"; return; }
+      const t = e.touches[0];
+      sx = lastX = t.clientX; sy = t.clientY; sl = wrap.scrollLeft; lastT = e.timeStamp; vx = 0; axis = null;
+    }, { passive: true });
+    wrap.addEventListener("touchmove", e => {
+      if (axis === "none" || axis === "y") return;
+      if (e.touches.length !== 1) { axis = "none"; return; }
+      const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (axis === null) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) >= Math.abs(dx) || wrap.scrollWidth - wrap.clientWidth < 2) { axis = "y"; return; }
+        axis = "x";
+      }
+      e.preventDefault();
+      const dt = Math.max(1, e.timeStamp - lastT);
+      vx = 0.75 * ((lastX - t.clientX) / dt) + 0.25 * vx;          // px per ms
+      lastX = t.clientX; lastT = e.timeStamp;
+      wrap.scrollLeft = sl - dx;
+    }, { passive: false });
+    const end = e => {
+      if (axis !== "x") { axis = "none"; return; }
+      axis = "none";
+      if (e.timeStamp - lastT > 90) return;                           // finger stopped before lifting
+      let v = vx * 16, prev = performance.now();                       // px per frame
+      if (Math.abs(v) < 0.6) return;
+      const glide = now => {
+        const f = Math.min(4, (now - prev) / 16.67); prev = now;
+        v *= Math.pow(0.955, f);
+        const before = wrap.scrollLeft; wrap.scrollLeft = before + v * f;
+        raf = (Math.abs(v) < 0.25 || wrap.scrollLeft === before) ? null : requestAnimationFrame(glide);
+      };
+      raf = requestAnimationFrame(glide);
+    };
+    wrap.addEventListener("touchend", end, { passive: true });
+    wrap.addEventListener("touchcancel", end, { passive: true });
+  }
+
   function layout() {
     const cards = [...document.querySelectorAll(".am-freeze-card")];
     if (!mq.matches) { cards.forEach(unwrap); return; }
@@ -5895,6 +5945,7 @@ const AM_PHONE_LOCK = (() => {
     cards.forEach(card => {
       const wrap = card.querySelector(".am-freeze-wrap"); if (!wrap) return;
       const table = wrap.querySelector("table");
+      wirePan(wrap);
       if (ro && table && !observed.has(table)) { ro.observe(table); observed.add(table); }
       let run = card.parentElement.classList.contains("am-runway") ? card.parentElement : null;
       const hidden = getComputedStyle(card).display === "none";

@@ -2002,10 +2002,10 @@ li.ap-caveat { color: var(--am-muted); }
   #rfTopCardBody .rf-presets > .am-filter > .am-fchip:last-child:nth-child(even) { grid-column: 1 / -1; }
   #rfTopCardBody .rf-presets > .rf-spacer { margin: 0.1rem 0 0; justify-content: space-between; }
 }
-/* phones: a frozen table keeps no scroll axis of its own; vertical follows the page and
-   sideways swipes are moved by the page (AM_PHONE_LOCK), so iOS cannot reset it */
+/* phones: the browser never pans a frozen table sideways itself (pan-y); sideways swipes
+   are moved by the page (AM_PHONE_LOCK), so iOS cannot snap the table back to its top */
 @media (max-width: 900px) {
-  .am-freeze-wrap.am-freeze-wrap, .am-freeze-wrap.am-freeze-wrap.has-x-scroll { overflow-x: hidden !important; touch-action: pan-y !important; }
+  .am-freeze-wrap.am-freeze-wrap, .am-freeze-wrap.am-freeze-wrap.has-x-scroll { touch-action: pan-y !important; }
 }
 
 </style>
@@ -5910,7 +5910,8 @@ const AM_PHONE_LOCK = (() => {
       if (e.touches.length !== 1) { axis = "none"; return; }
       const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (axis === null) {
-        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        /* decide on the very first move: iOS commits to its own scrolling on that event */
+        if (!dx && !dy) return;
         if (Math.abs(dy) >= Math.abs(dx) || wrap.scrollWidth - wrap.clientWidth < 2) { axis = "y"; return; }
         axis = "x";
       }

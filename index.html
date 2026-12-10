@@ -2008,6 +2008,124 @@ li.ap-caveat { color: var(--am-muted); }
   .am-freeze-wrap.am-freeze-wrap, .am-freeze-wrap.am-freeze-wrap.has-x-scroll { touch-action: pan-y !important; }
 }
 
+/* ===== AM STORY: summary cards, card charts, unit links, lightbox ===== */
+
+/* ---- the story: tinted, with an accent edge, so it reads as a briefing, not another data card ---- */
+.ap-story { position: relative; border-radius: 18px; padding: 1.15rem 1.5rem 1.2rem 1.75rem; overflow: hidden;
+            background: linear-gradient(120deg, #e6f1fa 0%, #f1f7fc 55%, #fbfdff 100%); border: 1px solid #cde1f1;
+            box-shadow: 0 1px 2px rgba(16, 42, 67, 0.04), 0 6px 18px -10px rgba(0, 112, 185, 0.25); color: var(--secondary, #333e4e); }
+/* the same lift on hover as every other section; off on phones, like theirs */
+.ap-story { transition: transform 0.2s ease; }
+.ap-story:hover { transform: translateY(-4px); }
+@media (max-width: 900px) { .ap-story:hover { transform: none !important; } }
+.ap-story::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(180deg, var(--primary, #0070b9), #4aa3dd); }
+.ap-story-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.7rem; margin-bottom: 0.55rem; }
+.ap-story-badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.22rem 0.6rem 0.22rem 0.5rem; border-radius: 999px;
+                  background: var(--primary, #0070b9); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.ap-story-topic { font-weight: 700; font-size: 0.95rem; color: var(--secondary, #333e4e); }
+.ap-story-flag { font-size: 0.7rem; font-weight: 700; color: #8a5a14; background: #fbefd9; border: 1px solid #f0d9ae; border-radius: 999px; padding: 0.12rem 0.5rem; }
+.ap-story-page { margin: 0 0 1.5rem; }
+.ap-story-page[hidden] { display: none; }
+.ap-story-date { margin-left: auto; font-size: 0.76rem; color: #5f7187; }
+.ap-story-lede { margin: 0 0 0.55rem; font-size: 1rem; line-height: 1.55; max-width: 100ch; }
+.ap-story-pts { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 2.25rem; }
+.ap-story-pts li { position: relative; break-inside: avoid; padding: 0.28rem 0 0.28rem 1.05rem; font-size: 0.88rem; line-height: 1.5; color: #3d4a5c; }
+.ap-story-pts li::before { content: ""; position: absolute; left: 0.1rem; top: 0.78rem; width: 6px; height: 6px; border-radius: 50%; background: var(--primary, #0070b9); opacity: 0.75; }
+.ap-story strong { color: var(--secondary, #333e4e); font-weight: 700; }
+@media (max-width: 1100px) { .ap-story-pts { columns: 1; } }
+@media (max-width: 900px) {
+  .ap-story { padding: 1rem 1.05rem 1.05rem 1.3rem; border-radius: 16px; }
+  .ap-story-date { margin-left: 0; width: 100%; order: 3; }
+  .ap-story-lede { font-size: 0.95rem; }
+  .ap-story-pts li { font-size: 0.86rem; }
+}
+
+/* ---- unit and unit-type links ---- */
+/* units and unit types read as regular text; only the pointer shows they open */
+.ap-ulink, .ap-ulink:hover { color: inherit; font-weight: inherit; cursor: pointer; border-radius: 2px; text-decoration: none; }
+button.ap-ulink { cursor: pointer; }
+.ap-ulink:focus-visible { outline: 2px solid var(--primary, #0070b9); outline-offset: 2px; }
+
+/* ---- card charts ---- */
+.ap-vbody { display: flex; flex-direction: column; min-width: 0; align-self: stretch; }
+.ap-viz { margin-top: 0.35rem; display: flex; flex-direction: column; flex: 1 1 auto; }
+.ap-viz > .ap-mini { margin-top: auto; }
+.ap-viz-chart { margin-bottom: 0.85rem; }
+.ap-viz-cap { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #6b7685; margin: 0.15rem 0 0.45rem; }
+.ap-viz-cap2 { margin-top: 0.9rem; }
+.ap-vsvg { display: block; max-width: 100%; overflow: visible; font-family: inherit; }
+.ap-vsvg .ap-bar, .ap-vsvg .ap-dotv { transition: opacity 0.15s ease; }
+.ap-vsvg.is-hovering .ap-hit:not(.is-hot) .ap-bar { opacity: 0.4; }
+.ap-vsvg .ap-hit-link { cursor: pointer; }
+.ap-vlegend { margin-top: 0.4rem; }
+.ap-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--am-line, #e6eaef); }
+.ap-mini div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.ap-mini span { font-size: 0.7rem; color: #6b7685; line-height: 1.25; }
+.ap-mini strong { font-size: 0.98rem; color: var(--secondary, #333e4e); font-variant-numeric: tabular-nums; }
+.ap-more { margin-top: 0.7rem; }
+.ap-more-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.1rem; border: 0; background: none; cursor: pointer;
+               font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--primary, #0070b9); }
+.ap-more-btn svg { transition: transform 0.2s ease; }
+.ap-more-btn.on svg { transform: rotate(180deg); }
+.ap-more-btn:focus-visible { outline: 2px solid var(--primary, #0070b9); outline-offset: 2px; border-radius: 4px; }
+.ap-more-body { margin-top: 0.35rem; }
+.ap-noviz .ap-more { margin-top: 0; }
+
+/* ---- one readout for every chart ---- */
+.ap-tip { position: fixed; z-index: 10050; display: none; max-width: 290px; padding: 0.5rem 0.65rem; border-radius: 10px; pointer-events: none;
+          background: #fff; border: 1px solid #dbe3ec; box-shadow: 0 8px 24px -8px rgba(16, 42, 67, 0.28); font-size: 0.78rem; line-height: 1.45; color: #333e4e; }
+.ap-tip b { color: #1f2a37; }
+.ap-tip-sub { color: #6b7685; }
+
+/* ---- lightbox ---- */
+html.ap-lb-open { overflow: hidden; }
+.ap-lb { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; }
+.ap-lb[hidden] { display: none; }
+.ap-lb-scrim { position: absolute; inset: 0; background: rgba(18, 28, 40, 0.48); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: apLbFade 0.18s ease; }
+.ap-lb-panel { position: relative; width: min(920px, calc(100vw - 48px)); max-height: calc(100vh - 64px); display: flex; flex-direction: column;
+               background: #fff; border-radius: 18px; box-shadow: 0 24px 60px -20px rgba(16, 42, 67, 0.45); overflow: hidden; animation: apLbRise 0.22s cubic-bezier(.2, .8, .2, 1); }
+.ap-lb-head { display: flex; align-items: center; gap: 0.6rem; padding: 0.95rem 1.1rem 0.85rem 1.4rem; border-bottom: 1px solid var(--am-line, #e6eaef);
+              background: linear-gradient(120deg, #eef6fc, #fbfdff); }
+.ap-lb-titles { flex: 1 1 auto; min-width: 0; }
+.ap-lb-crumb { font-size: 0.76rem; color: #5f7187; font-weight: 600; letter-spacing: 0.01em; }
+.ap-lb-head h3 { margin: 0.1rem 0 0; font-size: 1.35rem; color: var(--secondary, #333e4e); }
+.ap-lb-x, .ap-lb-back { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;
+                        border: 1px solid #d5dee8; background: #fff; color: #333e4e; cursor: pointer; }
+.ap-lb-x:hover, .ap-lb-back:hover { background: #f1f6fb; }
+.ap-lb-x:focus-visible, .ap-lb-back:focus-visible { outline: 2px solid var(--primary, #0070b9); outline-offset: 2px; }
+.ap-lb-back[hidden] { display: none; }
+.ap-lb-body { overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.4rem 1.4rem; -webkit-overflow-scrolling: touch; }
+.ap-lb-lede { margin: 0 0 1rem; font-size: 0.95rem; line-height: 1.6; color: #3d4a5c; }
+.ap-lb-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; margin-bottom: 0.4rem; }
+.ap-lb-kpis.ap-k6, .ap-lb-kpis.ap-k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ap-lb-kpis.ap-k4, .ap-lb-kpis.ap-k8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ap-lb .am-why-cell { white-space: normal; min-width: 14rem; }
+.ap-lb-kpis div { padding: 0.65rem 0.75rem; border-radius: 12px; background: #f5f8fb; border: 1px solid #e8eef4; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.ap-lb-kpis span { font-size: 0.7rem; color: #6b7685; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.ap-lb-kpis strong { font-size: 1.05rem; color: var(--secondary, #333e4e); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ap-lb-kpis em { font-style: normal; font-size: 0.74rem; color: #6b7685; line-height: 1.35; }
+.ap-lb-kpis .am-neg { color: #b03a2e; } .ap-lb-kpis .am-pos { color: #1e7b4a; }
+.ap-lb-sec { margin-top: 1.3rem; }
+.ap-lb-sec h4 { margin: 0 0 0.6rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: #5f7187; }
+.ap-lb-sec .excel-table-wrap { max-height: none; }
+.ap-lb-sec .excel-table { min-width: 0 !important; width: 100%; }
+.ap-lb-note { margin: 0.6rem 0 0; font-size: 0.86rem; line-height: 1.55; color: #3d4a5c; }
+.ap-lb-chart { min-height: 40px; }
+.ap-lb-src { margin: 1.3rem 0 0; font-size: 0.74rem; color: #7b8794; line-height: 1.45; }
+@keyframes apLbFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes apLbRise { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ap-lb-scrim, .ap-lb-panel { animation: none; } }
+@media (max-width: 900px) {
+  .ap-lb { align-items: flex-end; }
+  .ap-lb-panel { width: 100vw; max-height: 92vh; max-height: 92dvh; border-radius: 18px 18px 0 0; }
+  .ap-lb-head { padding: 0.8rem 0.85rem 0.75rem 1.1rem; }
+  .ap-lb-head h3 { font-size: 1.15rem; }
+  .ap-lb-body { padding: 0.95rem 1rem calc(1.2rem + env(safe-area-inset-bottom)); }
+  .ap-lb-kpis, .ap-lb-kpis.ap-k6, .ap-lb-kpis.ap-k3, .ap-lb-kpis.ap-k4, .ap-lb-kpis.ap-k8 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-lb-sec .excel-table { min-width: 560px !important; }
+  .ap-lb-sec .excel-table-wrap { overflow-x: auto; }
+}
+
 </style>
 </head>
 
@@ -2047,6 +2165,7 @@ li.ap-caveat { color: var(--am-muted); }
            COVER PAGE (tgcportfolio): FOUR FULL-WIDTH SUMMARY TABLES
       ========================================================== -->
       <div class="financial-section excel-card span-two ap-filtercard" id="plusFiltersCard" style="display:none;"><div class="am-filters" id="amFilters"></div></div>
+      <div class="span-two ap-story" id="plusStoryHome" style="display:none;" aria-label="This week, in brief"></div>
       <div class="financial-section excel-card span-two am-overview" id="amOverviewCard" style="display:none;">
         <div class="excel-card-header">
           <h4 class="excel-card-title" style="margin:0;">Portfolio Overview</h4>
@@ -2177,6 +2296,7 @@ li.ap-caveat { color: var(--am-muted); }
       <!-- ==========================================================
            PROPERTY PAGE — SECTION 1: LEASING
       ========================================================== -->
+      <div class="span-two ap-story" id="plusStoryProp" style="display:none;" aria-label="This week, in brief"></div>
       <div id="leasingWrapperCard" class="financial-section span-two phs-wrapper" style="display:none;">
 
         <!-- Row 0: This week (status, tiles, trend) -->
@@ -7389,9 +7509,9 @@ function renderAssetDirectory() {
    ============================================================ */
 const COVER_CARD_IDS = ["homeDividerS", "amSectorCard", "homeDividerF", "coverFinCard", "homeDividerT", "coverTurnsCard", "homeDivider4", "coverDebtSummaryCard", "amOverviewCard", "homeDividerA", "amBoardCard", "homeDividerB", "amDecisionsCard", "homeDividerC", "coverLeasingSummaryCard", "coverBudgetSummaryCard", "coverServiceSummaryCard",
                         "coverReputationSummaryCard", "homeDivider1", "homeDivider2", "homeDivider3",
-                        "plusFiltersCard", "plusNoticesCard", "plusExpRankCard", "plusTurnScoreCard", "plusUtilHomeCard", "plusCapWatchCard", "plusChecksCard", "plusSourcesCard",
+                        "plusFiltersCard", "plusStoryHome", "plusNoticesCard", "plusExpRankCard", "plusTurnScoreCard", "plusUtilHomeCard", "plusCapWatchCard", "plusChecksCard", "plusSourcesCard",
                         "homeDividerP2", "homeDividerP3", "homeDividerP4", "homeDividerP5", "homeDividerP6", "homeDividerP7", "homeDividerP8"];
-const PROJECT_CARD_IDS = ["leasingWrapperCard", "dividerAfterLeasing", "financialsWrapperCard", "dividerAfterFinancials",
+const PROJECT_CARD_IDS = ["plusStoryProp", "leasingWrapperCard", "dividerAfterLeasing", "financialsWrapperCard", "dividerAfterFinancials",
                           "operationsWrapperCard", "dividerAfterOperations", "propertyDetailsCard", "galleryCard",
                           "assetManagementCard", "mapCard"];
 let __renderToken = 0;
@@ -15057,6 +15177,7 @@ const AM_TABS = (() => {
     let active = null;
     document.querySelectorAll("#amSubnavInner .ap-tab").forEach(b => { const onb = b.dataset.tab === cur[kind]; b.classList.toggle("on", onb); b.setAttribute("aria-selected", onb); if (onb) active = b; });
     placeInk(active);
+    document.dispatchEvent(new CustomEvent("ap:tab", { detail: { kind, tab: cur[kind] } }));   // the story at the top follows the tab
   }
   /* the same sliding blue line the other pages' section bars use, snapped to whole screen pixels */
   function placeInk(active) {
@@ -15123,6 +15244,1058 @@ const AM_TABS = (() => {
     return nativeScroll.apply(this, a);
   };
   return { build, select, apply, current: () => kind && cur[kind] };
+})();
+
+
+/* ============================================================
+   AM STORY
+   1. AM_VIZ: a small chart kit drawn at the card's real width,
+      with a hover / tap readout on every mark.
+   2. AM_LCHARTS: the property page's Renewals & Exposure, Leasing
+      Funnel, Notices to Vacate and Delinquency cards as charts;
+      the numbers stay one tap away under "Show the numbers".
+   3. AM_UNITBOX: click any unit or unit type, anywhere, for a
+      full analysis in a lightbox.
+   4. AM_STORY: a short plain-language read of the current state
+      at the top of every tab and page (story text in part 2).
+   Every number comes from the same week's tracker data the cards
+   read; nothing here is estimated.
+   ============================================================ */
+const AM_VIZ = (() => {
+  const C = { blue: "#0070b9", amber: "#d9891a", ink: "#333e4e", text: "#4a5563", muted: "#6b7685", grid: "rgba(51,62,78,0.10)",
+              seq: ["#b9d6ee", "#5ea3d6", "#0b4f86"], track: "rgba(0,112,185,0.08)" };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fin = v => typeof v === "number" && isFinite(v);
+  const money = v => !fin(v) ? "—" : `${v < 0 ? "−" : ""}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;
+  const kmoney = v => { if (!fin(v)) return "—"; const a = Math.abs(v); return `${v < 0 ? "−" : ""}$${a >= 1e6 ? (a / 1e6).toFixed(2) + "M" : a >= 1e4 ? (a / 1e3).toFixed(1) + "K" : Math.round(a).toLocaleString("en-US")}`; };
+  const int = v => !fin(v) ? "—" : Math.round(v).toLocaleString("en-US");
+  const pct = (v, d = 1) => !fin(v) ? "—" : `${(v * 100).toFixed(d)}%`;
+  const niceMax = v => { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(x => f <= x + 1e-9) * p; };
+  const width = el => Math.max(240, Math.round((el && el.clientWidth) || (el && el.parentElement && el.parentElement.clientWidth) || 320));
+  const T = (x, y, s, o = {}) => `<text x="${x.toFixed ? x.toFixed(1) : x}" y="${y.toFixed ? y.toFixed(1) : y}" text-anchor="${o.a || "start"}" font-size="${o.fs || 11}"${o.w ? ` font-weight="${o.w}"` : ""} fill="${o.c || C.text}">${esc(s)}</text>`;
+  const svg = (w, h, label, body) => `<svg class="ap-vsvg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+  const legend = items => `<div class="am-legend ap-vlegend">${items.map(([l, c]) => `<span class="am-legend-item"><span class="am-dot am-dot-sq" style="background:${c}"></span>${esc(l)}</span>`).join("")}</div>`;
+  const attrs = o => Object.entries(o || {}).filter(([, v]) => v != null && v !== "").map(([k, v]) => ` ${k}="${esc(v)}"`).join("");
+
+  /* ---------- one readout for every chart ---------- */
+  let tip = null;
+  const tipEl = () => { if (!tip) { tip = document.createElement("div"); tip.className = "ap-tip"; tip.setAttribute("role", "status"); document.body.appendChild(tip); } return tip; };
+  function showTip(html, x, y) {
+    const t = tipEl(); t.innerHTML = html; t.style.display = "block";
+    const r = t.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    let L = x + 14, Tp = y + 16;
+    if (L + r.width > vw - 8) L = Math.max(8, x - r.width - 14);
+    if (Tp + r.height > vh - 8) Tp = Math.max(8, y - r.height - 14);
+    t.style.left = `${L}px`; t.style.top = `${Tp}px`;
+  }
+  function hideTip() { if (tip) tip.style.display = "none"; document.querySelectorAll(".ap-vsvg.is-hovering").forEach(s => { s.classList.remove("is-hovering"); s.querySelectorAll(".ap-hit.is-hot").forEach(h => h.classList.remove("is-hot")); }); }
+  window.addEventListener("scroll", () => { if (tip && tip.style.display === "block") hideTip(); }, { passive: true });
+  document.addEventListener("pointerdown", e => { if (!(e.target.closest && e.target.closest(".ap-vsvg"))) hideTip(); }, true);
+  function wire(root) {
+    (root || document).querySelectorAll(".ap-vsvg").forEach(s => {
+      if (s.__wired) return; s.__wired = true;
+      const set = (h, e) => {
+        s.querySelectorAll(".ap-hit").forEach(x => x.classList.toggle("is-hot", x === h));
+        s.classList.toggle("is-hovering", !!h);
+        if (h && h.dataset.tip) showTip(h.dataset.tip, e.clientX, e.clientY); else if (tip) tip.style.display = "none";
+      };
+      s.addEventListener("pointermove", e => { if (e.pointerType === "mouse") set(e.target.closest(".ap-hit"), e); });
+      s.addEventListener("pointerdown", e => set(e.target.closest(".ap-hit"), e));
+      s.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") set(null, e); });
+    });
+  }
+
+  /* ---------- charts redraw at their new width after a resize ---------- */
+  const drawn = new Map();
+  function keep(el, fn) { drawn.set(el, { fn, w: el.clientWidth }); }
+  let rt = null;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
+    drawn.forEach((v, el) => { if (!el.isConnected) { drawn.delete(el); return; } if (el.offsetParent && Math.abs(el.clientWidth - v.w) > 8) { v.w = el.clientWidth; try { v.fn(); } catch (e) { console.error("[AM viz]", e); } } });
+  }, 160); });
+
+  /* Horizontal bars. rows [{label, v, color, tip, valTxt, data:{...}}] */
+  function hbars(el, rows, o = {}) {
+    const w = width(el), rowH = o.rowH || 28, bh = o.bh || 12, Tp = 2;
+    const L = o.labelW || Math.round(Math.min(150, Math.max(70, Math.max(...rows.map(r => String(r.label).length)) * 6.4 + 10)));
+    const R = o.valW || 70, H = Tp + rows.length * rowH + 2;
+    const max = o.max || Math.max(1e-9, ...rows.map(r => Math.max(0, r.v || 0)));
+    const x = v => L + (w - L - R) * Math.max(0, Math.min(1, (v || 0) / max));
+    let g = "";
+    rows.forEach((r, i) => {
+      const y0 = Tp + i * rowH, by = y0 + (rowH - bh) / 2, bw = Math.max(r.v > 0 ? 3 : 0, x(r.v) - L);
+      g += `<g class="ap-hit${r.data && (r.data["data-ap-unit"] || r.data["data-ap-plan"]) ? " ap-hit-link" : ""}"${attrs(Object.assign({ "data-tip": r.tip }, r.data))}>`
+         + `<rect x="0" y="${y0}" width="${w}" height="${rowH}" fill="transparent"/>`
+         + `<rect x="${L}" y="${by.toFixed(1)}" width="${(w - L - R).toFixed(1)}" height="${bh}" rx="3" fill="${C.track}"/>`
+         + (bw ? `<rect class="ap-bar" x="${L}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="3" fill="${r.color || C.blue}"/>` : "")
+         + T(L - 8, by + bh - 2, r.label, { a: "end", w: 600, c: C.ink })
+         + T(L + bw + 6, by + bh - 2, r.valTxt != null ? r.valTxt : int(r.v), { c: C.ink, w: 600 })
+         + `</g>`;
+    });
+    el.innerHTML = svg(w, H, o.aria || "Bar chart", g) + (o.legend ? legend(o.legend) : "");
+    wire(el); keep(el, () => hbars(el, rows, o));
+  }
+
+  /* Grouped columns. cats [label], series [{name, color, vals}], tips [html per category] */
+  function cols(el, cats, series, o = {}) {
+    const w = width(el), H = o.h || 176, L = 30, R = 6, Tp = 18, B = 22;
+    const raw = Math.max(1, ...series.flatMap(s => s.vals.map(v => v || 0)));
+    const max = raw <= 4 ? 4 : niceMax(raw), y = v => Tp + (H - Tp - B) * (1 - v / max);
+    const band = (w - L - R) / cats.length, bw = Math.min(26, band * 0.28), gap = 3;
+    let g = "";
+    const ticks = max <= 4 ? max : 4;
+    for (let i = 0; i <= ticks; i++) { const v = max * i / ticks; g += `<line x1="${L}" x2="${w - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${C.grid}"/>` + T(L - 6, y(v) + 3.5, int(v), { a: "end", fs: 10.5, c: C.muted }); }
+    cats.forEach((c, i) => {
+      const cx = L + band * i + band / 2, gw = series.length * bw + (series.length - 1) * gap;
+      g += `<g class="ap-hit"${attrs({ "data-tip": (o.tips || [])[i] })}><rect x="${(L + band * i).toFixed(1)}" y="${Tp - 14}" width="${band.toFixed(1)}" height="${H - Tp - B + 14}" fill="transparent"/>`;
+      series.forEach((s, j) => {
+        const v = s.vals[i] || 0, bx = cx - gw / 2 + j * (bw + gap), top = y(v);
+        if (v > 0) g += `<path class="ap-bar" d="M${bx.toFixed(1)},${y(0).toFixed(1)} V${(top + 4).toFixed(1)} Q${bx.toFixed(1)},${top.toFixed(1)} ${(bx + 4).toFixed(1)},${top.toFixed(1)} H${(bx + bw - 4).toFixed(1)} Q${(bx + bw).toFixed(1)},${top.toFixed(1)} ${(bx + bw).toFixed(1)},${(top + 4).toFixed(1)} V${y(0).toFixed(1)} Z" fill="${s.color}"/>`;
+        g += T(bx + bw / 2, top - 4, int(v), { a: "middle", fs: 10.5, w: 600, c: C.ink });
+      });
+      g += T(cx, H - 6, c, { a: "middle", fs: 11, c: C.text }) + `</g>`;
+    });
+    g += `<line x1="${L}" x2="${w - R}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(51,62,78,0.28)"/>`;
+    el.innerHTML = svg(w, H, o.aria || "Column chart", g) + legend(series.map(s => [s.name, s.color]));
+    wire(el); keep(el, () => cols(el, cats, series, o));
+  }
+
+  /* Funnel: stages [{label, v, tip}], each bar scaled to the first stage; conversion written between */
+  function funnel(el, stages, o = {}) {
+    const w = width(el), L = o.labelW || 92, R = 52, rowH = 40, bh = 14, Tp = 2, H = Tp + stages.length * rowH - 10;
+    const max = Math.max(1, stages[0].v || 0), x = v => L + (w - L - R) * Math.min(1, (v || 0) / max);
+    let g = "";
+    stages.forEach((s, i) => {
+      const y0 = Tp + i * rowH, bw = Math.max(s.v > 0 ? 3 : 0, x(s.v) - L);
+      g += `<g class="ap-hit"${attrs({ "data-tip": s.tip })}><rect x="0" y="${y0}" width="${w}" height="${bh + 6}" fill="transparent"/>`
+         + `<rect x="${L}" y="${y0 + 3}" width="${(w - L - R).toFixed(1)}" height="${bh}" rx="3" fill="${C.track}"/>`
+         + (bw ? `<rect class="ap-bar" x="${L}" y="${y0 + 3}" width="${bw.toFixed(1)}" height="${bh}" rx="3" fill="${s.color || C.blue}"/>` : "")
+         + T(L - 8, y0 + 14, s.label, { a: "end", w: 600, c: C.ink }) + T(L + bw + 6, y0 + 14, int(s.v), { w: 600, c: C.ink }) + `</g>`;
+      if (i < stages.length - 1 && s.next) g += `<path d="M${L + 6},${y0 + bh + 7} v8 m-3,-3 l3,3 l3,-3" fill="none" stroke="${C.muted}" stroke-width="1.2"/>` + T(L + 16, y0 + bh + 17, s.next, { fs: 10.5, c: C.muted });
+    });
+    el.innerHTML = svg(w, H, o.aria || "Funnel", g);
+    wire(el); keep(el, () => funnel(el, stages, o));
+  }
+
+  /* One 100% bar split into parts, 2px surface gap between parts. parts [{label, v, color, tip}] */
+  function split(el, parts, o = {}) {
+    const w = width(el), H = 26, tot = parts.reduce((a, p) => a + Math.max(0, p.v || 0), 0) || 1;
+    let g = "", x0 = 0;
+    const live = parts.filter(p => p.v > 0);
+    live.forEach((p, i) => {
+      const pw = (w - 2 * (live.length - 1)) * (p.v / tot), first = i === 0, last = i === live.length - 1, r = 4;
+      const d = `M${(x0 + (first ? r : 0)).toFixed(1)},2 H${(x0 + pw - (last ? r : 0)).toFixed(1)}${last ? ` Q${(x0 + pw).toFixed(1)},2 ${(x0 + pw).toFixed(1)},${2 + r}` : ` V2`} V${H - 2 - (last ? r : 0)}${last ? ` Q${(x0 + pw).toFixed(1)},${H - 2} ${(x0 + pw - r).toFixed(1)},${H - 2}` : ""} H${(x0 + (first ? r : 0)).toFixed(1)}${first ? ` Q${x0.toFixed(1)},${H - 2} ${x0.toFixed(1)},${H - 2 - r} V${2 + r} Q${x0.toFixed(1)},2 ${(x0 + r).toFixed(1)},2` : ` V2`} Z`;
+      g += `<g class="ap-hit"${attrs({ "data-tip": p.tip })}><path class="ap-bar" d="${d}" fill="${p.color}"/></g>`;
+      x0 += pw + 2;
+    });
+    el.innerHTML = svg(w, H, o.aria || "Split bar", g) + legend(parts.map(p => [`${p.label} ${o.fmt ? o.fmt(p.v) : int(p.v)}`, p.color]));
+    wire(el); keep(el, () => split(el, parts, o));
+  }
+
+  /* Line over dates (oldest first) with optional dots. o: {fmt, dots:[{d, v, color, tip}], marker label} */
+  function line(el, dates, vals, o = {}) {
+    const w = width(el), H = o.h || 190, L = 52, R = 12, Tp = 14, B = 24, n = dates.length;
+    const all = vals.filter(fin).concat((o.dots || []).map(d => d.v).filter(fin));
+    if (!all.length || n < 2) { el.innerHTML = `<p class="am-empty">Not enough history to chart.</p>`; return; }
+    let lo = Math.min(...all), hi = Math.max(...all); const pad = Math.max(10, (hi - lo) * 0.18); lo = Math.floor((lo - pad) / 10) * 10; hi = Math.ceil((hi + pad) / 10) * 10;
+    const t = d => new Date(d + "T00:00:00").getTime(), t0 = t(dates[0]), t1 = t(dates[n - 1]);
+    const x = d => L + (w - L - R) * ((t(d) - t0) / Math.max(1, t1 - t0)), y = v => Tp + (H - Tp - B) * (1 - (v - lo) / Math.max(1, hi - lo));
+    const f = o.fmt || money;
+    let g = "";
+    for (let i = 0; i <= 3; i++) { const v = lo + (hi - lo) * i / 3; g += `<line x1="${L}" x2="${w - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${C.grid}"/>` + T(L - 6, y(v) + 3.5, f(v), { a: "end", fs: 10.5, c: C.muted }); }
+    const step = Math.max(1, Math.ceil(n / Math.max(3, Math.floor((w - L - R) / 70))));
+    dates.forEach((d, i) => { if (i % step === 0 || i === n - 1) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d); g += T(x(d), H - 6, m ? `${+m[2]}/${+m[3]}` : d, { a: "middle", fs: 10.5, c: C.muted }); } });
+    const pts = dates.map((d, i) => fin(vals[i]) ? `${x(d).toFixed(1)},${y(vals[i]).toFixed(1)}` : null).filter(Boolean);
+    g += `<polyline points="${pts.join(" ")}" fill="none" stroke="${C.blue}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    dates.forEach((d, i) => {
+      if (!fin(vals[i])) return;
+      const x0 = i === 0 ? L : (x(dates[i - 1]) + x(d)) / 2, x1 = i === n - 1 ? w - R : (x(d) + x(dates[i + 1])) / 2;
+      g += `<g class="ap-hit"${attrs({ "data-tip": (o.tips || [])[i] || `${esc(d)}: ${esc(f(vals[i]))}` })}><rect x="${x0.toFixed(1)}" y="${Tp}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${H - Tp - B}" fill="transparent"/><circle class="ap-dotv" cx="${x(d).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="3.5" fill="#fff" stroke="${C.blue}" stroke-width="2"/></g>`;
+    });
+    (o.dots || []).forEach(dt => { if (!fin(dt.v) || t(dt.d) < t0 || t(dt.d) > t1 + 6048e5) return;
+      const cx = Math.min(w - R, x(dt.d)); g += `<g class="ap-hit"${attrs({ "data-tip": dt.tip })}><circle cx="${cx.toFixed(1)}" cy="${y(dt.v).toFixed(1)}" r="5" fill="${dt.color || C.amber}" stroke="#fff" stroke-width="2"/></g>`; });
+    el.innerHTML = svg(w, H, o.aria || "Line chart", g) + (o.legend ? legend(o.legend) : "");
+    wire(el); keep(el, () => line(el, dates, vals, o));
+  }
+
+  return { C, esc, fin, money, kmoney, int, pct, hbars, cols, funnel, split, line, wire, hideTip };
+})();
+
+/* ============================================================
+   UNIT / UNIT-TYPE INDEX: which units and floor plans each
+   property has, so any table cell naming one can open its
+   analysis.
+   ============================================================ */
+const AM_UNITIDX = (() => {
+  const cache = {};
+  let global = null;
+  function forProp(k) {
+    if (cache[k]) return cache[k];
+    const T = typeof AMT !== "undefined" ? AMT.get(k) : null; if (!T) return null;
+    const p = (typeof AM_PLUS !== "undefined" && AM_PLUS.data.props[k]) || {};
+    const units = new Map(), plans = new Map();
+    (T.rows || []).forEach(r => { plans.set(r.fp, r); (r.drill || []).forEach(d => units.set(d[0], r.fp)); });
+    const add = (u, fp) => { if (u && !units.has(u)) units.set(u, fp || null); };
+    ((T.dq || {}).units || []).forEach(u => add(u[0], u[1]));
+    ((p.delq || {}).rows || []).forEach(r => add(r.unit, r.type));
+    (T.sign || []).forEach(s => add(s[0], s[1]));
+    Object.values(T.ntv || {}).forEach(m => { (m.ntv_units || []).forEach(u => add(u)); (m.open_units || []).forEach(u => add(u)); });
+    ((p.vacant || {}).list || []).forEach(v => add(v.unit, v.plan));
+    (p.push || []).forEach(x => add(x.unit, x.fp));
+    return (cache[k] = { units, plans });
+  }
+  function unitKeys(u) {
+    if (!global) { global = new Map(); Object.keys(typeof AM_TRACKER !== "undefined" ? AM_TRACKER : {}).forEach(k => { const ix = forProp(k); if (ix) ix.units.forEach((_, id) => { if (!global.has(id)) global.set(id, []); global.get(id).push(k); }); }); }
+    return global.get(u) || [];
+  }
+  return { forProp, unitKeys };
+})();
+
+/* ============================================================
+   PROPERTY PAGE: the four summary cards as charts. The table each
+   card had is kept, unchanged, under "Show the numbers".
+   ============================================================ */
+const AM_LCHARTS = (() => {
+  const V = AM_VIZ, { esc, int, pct, money, kmoney, C } = V;
+  const open = {};                                          // a card's numbers stay open across properties once opened
+  const unitLink = (k, u) => `<span class="ap-ulink" data-ap-unit="${esc(u)}" data-ap-k="${esc(k)}" tabindex="0" role="button">${esc(u)}</span>`;
+  const list = (k, a, n = 8) => !a || !a.length ? "" : a.slice(0, n).map(esc).join(", ") + (a.length > n ? ` and ${a.length - n} more` : "");
+  const mini = items => `<div class="ap-mini">${items.filter(Boolean).map(([l, v, cls]) => `<div><span>${esc(l)}</span><strong class="${cls || ""}">${v}</strong></div>`).join("")}</div>`;
+  const rowsOf = (sec, k) => { try { return (typeof AM_TRACKER_PROVIDER !== "undefined" && AM_TRACKER_PROVIDER.liquid(sec, k)) || []; } catch (e) { return []; } };
+  const val = (rows, label, after) => { let on = !after; for (const r of rows) { if (after && r.type === "section" && r.label === after) on = true; if (on && r.label === label && r.type !== "section") return r; } return null; };
+  const num = s => { const m = String(s == null ? "" : s).replace(/,/g, "").match(/[−-]?\d+(\.\d+)?/); return m ? parseFloat(m[0].replace("−", "-")) : 0; };
+  const cls = r => r && r.status === "pos" ? "am-pos" : r && r.status === "neg" ? "am-neg" : "";
+
+  function shell(cardId) {
+    const card = document.getElementById(cardId); if (!card) return null;
+    /* one body element, so the card keeps its two rows (header, body) in the four-up row's shared grid */
+    let viz = card.querySelector(":scope > .ap-vbody > .ap-viz"), more = card.querySelector(":scope > .ap-vbody > .ap-more");
+    if (!viz) {
+      const wrap = card.querySelector(":scope > .liquid-table-wrap"); if (!wrap) return null;
+      const vb = document.createElement("div"); vb.className = "ap-vbody";
+      viz = document.createElement("div"); viz.className = "ap-viz";
+      more = document.createElement("div"); more.className = "ap-more";
+      more.innerHTML = `<button type="button" class="ap-more-btn" aria-expanded="false"><span class="ap-more-lbl">Show the numbers</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ap-more-body" hidden></div>`;
+      card.insertBefore(vb, wrap); vb.appendChild(viz); vb.appendChild(more); more.querySelector(".ap-more-body").appendChild(wrap);
+      more.querySelector(".ap-more-btn").addEventListener("click", () => setOpen(card, !open[cardId]));
+    }
+    return { card, viz, more };
+  }
+  function setOpen(card, on) {
+    open[card.id] = on;
+    const b = card.querySelector(".ap-more-btn"), body = card.querySelector(".ap-more-body");
+    if (!b || !body) return;
+    body.hidden = !on; b.setAttribute("aria-expanded", on); b.classList.toggle("on", on);
+    b.querySelector(".ap-more-lbl").textContent = on ? "Hide the numbers" : "Show the numbers";
+  }
+  /* no chart for this source (sample, live feed, or a pending overlay): show the table as before */
+  function tableOnly(s) { s.viz.hidden = true; s.card.classList.add("ap-noviz"); s.more.querySelector(".ap-more-btn").hidden = true; s.more.querySelector(".ap-more-body").hidden = false; }
+  function chartMode(s) { s.viz.hidden = false; s.card.classList.remove("ap-noviz"); s.more.querySelector(".ap-more-btn").hidden = false; setOpen(s.card, !!open[s.card.id]); }
+  const fromTracker = id => document.getElementById(id)?.classList.contains("is-tracker");
+
+  function renewals(k, T) {
+    const s = shell("renewalsCard"); if (!s) return;
+    if (!T || !fromTracker("renewalsBadge")) return tableOnly(s);
+    chartMode(s);
+    const f = key => T.rows.reduce((a, r) => a + ((r.fwd || {})[key] || 0), 0);
+    const units = T.units || 1, R = rowsOf("renewals", k);
+    const drillIn = (lo, hi) => T.rows.flatMap(r => (r.drill || []).filter(d => d[1] === "occ" && d[8] != null && d[8] >= lo && d[8] <= hi).map(d => d[0]));
+    const B = [["Next 30 Days", "e30", 0, 30], ["31 to 60 Days", "e60", 31, 60], ["61 to 90 Days", "e90", 61, 90], ["Month-to-Month", "mtm"]];
+    const rows = B.map(([label, key, lo, hi]) => { const v = f(key), u = lo != null ? drillIn(lo, hi) : [];
+      return { label, v, tip: `<b>${esc(label)}</b><br>${int(v)} lease${v === 1 ? "" : "s"} ending with no notice on file · ${pct(v / units)} of ${int(units)} units${u.length === v && v ? `<br><span class="ap-tip-sub">${list(k, u)}</span>` : ""}` }; });
+    s.viz.innerHTML = `<div class="ap-viz-cap">Leases Ending, No Notice on File</div><div class="ap-viz-chart"></div>`;
+    V.hbars(s.viz.querySelector(".ap-viz-chart"), rows, { aria: "Leases ending with no notice, by window", labelW: 104 });
+    const r1 = val(R, "Renewals Signed (30 Days)"), r2 = val(R, "Avg Renewal Rent vs Asking"), r3 = val(R, "Renewal Room");
+    s.viz.insertAdjacentHTML("beforeend", mini([["Renewals Signed, 30 Days", esc(r1 ? r1.value : "—")], ["Renewal vs Asking", esc(r2 ? r2.value : "—")], ["Renewal Room", esc(r3 ? r3.value : "—"), cls(r3)]]));
+  }
+
+  function leasingFunnel(k, T) {
+    const s = shell("leasingFunnelCard"); if (!s) return;
+    const F = (T && T.funnel) || {};
+    if (!T || !F.leads_4wk || !fromTracker("leasingFunnelBadge")) return tableOnly(s);
+    chartMode(s);
+    const R = rowsOf("leasingFunnel", k), net = val(R, "Net Applications"), vs = val(R, "Lead-to-App vs Portfolio"), l2a = val(R, "Lead-to-Application");
+    const st = [
+      { label: "Leads", v: F.leads_4wk, next: `${pct(F.lead_tour_4wk)} toured`, tip: `<b>Leads, last 4 weeks</b><br>${int(F.leads_4wk)}${V.fin(F.leads_trend) ? ` · ${F.leads_trend >= 0 ? "up" : "down"} ${pct(Math.abs(F.leads_trend), 0)} week over week` : ""}` },
+      { label: "Tours", v: F.tours_4wk, next: `${pct(F.tour_app_4wk)} applied`, tip: `<b>Tours, last 4 weeks</b><br>${int(F.tours_4wk)} · ${pct(F.lead_tour_4wk)} of leads${V.fin(F.tours_trend) ? ` · ${F.tours_trend >= 0 ? "up" : "down"} ${pct(Math.abs(F.tours_trend), 0)} week over week` : ""}` },
+      { label: "Applications", v: F.gross_4wk, tip: `<b>Applications (gross), last 4 weeks</b><br>${int(F.gross_4wk)} · ${pct(F.tour_app_4wk)} of tours · ${l2a ? esc(l2a.value) : "—"} of leads` }];
+    s.viz.innerHTML = `<div class="ap-viz-cap">Last 4 Weeks</div><div class="ap-viz-chart"></div>`;
+    V.funnel(s.viz.querySelector(".ap-viz-chart"), st, { aria: "Leads to tours to applications, last four weeks" });
+    s.viz.insertAdjacentHTML("beforeend", mini([["Net Applications", esc(net ? net.value : "—")], ["Lead-to-App", esc(l2a ? l2a.value : "—")], ["vs Portfolio", esc(vs ? vs.value : "—"), cls(vs)]]));
+  }
+
+  function notices(k, T) {
+    const s = shell("noticesCard"); if (!s) return;
+    if (!T || !T.ntv || !fromTracker("noticesBadge")) return tableOnly(s);
+    chartMode(s);
+    const months = AMT.META.ntvMonths || [], m = i => T.ntv[months[i]] || { ntv: 0, open: 0 };
+    const nm = (i, long) => new Date(months[i] + "-01T00:00:00").toLocaleDateString("en-US", { month: long ? "long" : "short" });
+    const cats = months.map((_, i) => nm(i) + (i === 0 ? " (now)" : ""));
+    const tips = months.map((_, i) => { const x = m(i);
+      return `<b>${esc(nm(i, true))}</b><br>${int(x.ntv)} notice${x.ntv === 1 ? "" : "s"} to vacate${x.ntv_units && x.ntv_units.length ? `<br><span class="ap-tip-sub">${list(k, x.ntv_units)}</span>` : ""}<br>${int(x.open)} lease${x.open === 1 ? "" : "s"} ending with no notice yet${x.open_units && x.open_units.length ? `<br><span class="ap-tip-sub">${list(k, x.open_units)}</span>` : ""}`; });
+    s.viz.innerHTML = `<div class="ap-viz-chart"></div>`;
+    V.cols(s.viz.querySelector(".ap-viz-chart"), cats, [
+      { name: "Notices to Vacate", color: C.blue, vals: months.map((_, i) => m(i).ntv) },
+      { name: "Ending, No Notice Yet", color: C.amber, vals: months.map((_, i) => m(i).open) }], { tips, aria: "Notices to vacate and leases still open, next three months" });
+    const R = rowsOf("notices", k), rented = val(R, "Notice Rented"), pipe = val(R, "90-Day Pipeline");
+    s.viz.insertAdjacentHTML("beforeend", mini([["Notice Rented", esc(rented ? rented.value : "—")], ["90-Day Pipeline", esc(pipe ? pipe.value : "—"), cls(pipe)]]));
+  }
+
+  function delinquency(k, T) {
+    const s = shell("delinquencyCard"); if (!s) return;
+    const q = T && T.dq;
+    if (!q || !q.live || !fromTracker("delinquencyBadge")) return tableOnly(s);
+    chartMode(s);
+    const U = (q.units || []).slice().sort((a, b) => b[2] - a[2]);
+    const sum = f => U.filter(f).reduce((a, u) => a + (u[2] || 0), 0), cnt = f => U.filter(f).length;
+    const lt1 = u => (u[3] || 0) < 1, m12 = u => (u[3] || 0) >= 1 && (u[3] || 0) < 2, m2 = u => (u[3] || 0) >= 2;
+    s.viz.innerHTML = `<div class="ap-viz-cap">${esc(money(q.amt))} Across ${int(q.n)} Units, by Months of Rent Owed</div><div class="ap-viz-split"></div><div class="ap-viz-cap ap-viz-cap2">Largest Balances</div><div class="ap-viz-chart"></div>`;
+    V.split(s.viz.querySelector(".ap-viz-split"), [
+      { label: "Under 1 Mo", v: sum(lt1), color: C.seq[0], tip: `<b>Under 1 month of rent</b><br>${money(sum(lt1))} · ${int(cnt(lt1))} units` },
+      { label: "1 to 2 Mo", v: sum(m12), color: C.seq[1], tip: `<b>1 to 2 months of rent</b><br>${money(sum(m12))} · ${int(cnt(m12))} units` },
+      { label: "2+ Mo", v: sum(m2), color: C.seq[2], tip: `<b>2 or more months of rent</b><br>${money(sum(m2))} · ${int(cnt(m2))} units` }], { fmt: kmoney, aria: "Delinquent balance by months of rent owed" });
+    const top = U.slice(0, 5).map(u => ({ label: u[0], v: u[2], valTxt: money(u[2]), color: (u[3] || 0) >= 2 ? C.seq[2] : (u[3] || 0) >= 1 ? C.seq[1] : C.seq[0],
+      tip: `<b>${esc(u[0])}</b> · ${esc(u[1] || "")}<br>${money(u[2])} owed · ${(u[3] || 0).toFixed(1)} months of rent<br>${esc(u[4] || "")}<br><span class="ap-tip-sub">Click for the full unit analysis</span>`,
+      data: { "data-ap-unit": u[0], "data-ap-k": k } }));
+    V.hbars(s.viz.querySelector(".ap-viz-chart"), top, { aria: "Five largest delinquent balances", labelW: 70, valW: 64 });
+    s.viz.insertAdjacentHTML("beforeend", mini([["Share of Billed Rent", esc(pct(q.pct))], ["Units Carrying a Balance", esc(int(q.n))]]));
+  }
+
+  function render(k) {
+    if (!k || k === "tgcportfolio") return;
+    const T = typeof AMT !== "undefined" ? AMT.get(k) : null;
+    [renewals, leasingFunnel, notices, delinquency].forEach(f => { try { f(k, T); } catch (e) { console.error("[AM charts]", e); } });
+  }
+  return { render, unitLink };
+})();
+
+/* ============================================================
+   UNIT AND UNIT-TYPE ANALYSIS LIGHTBOX
+   Click (or Enter on) any unit or floor plan: a table cell that
+   names one, a chart row, a story line. Opens a full read of it.
+   ============================================================ */
+const AM_UNITBOX = (() => {
+  const V = AM_VIZ, { esc, int, pct, money, C } = V, fin = V.fin;
+  const NAME = k => (typeof projects !== "undefined" && projects[k] && projects[k].name) || (AMT.get(k) || {}).name || k;
+  const P = k => (typeof AM_PLUS !== "undefined" && AM_PLUS.data.props[k]) || {};
+  const mdy = s => { if (!s) return "—"; const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s); if (m) return `${+m[2]}/${+m[3]}/${m[1].slice(2)}`; return s; };
+  const sgn$ = v => !fin(v) ? "—" : Math.round(v) === 0 ? "$0" : `${v > 0 ? "+" : "−"}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;
+  const plural = (n, w, ws) => `${int(n)} ${n === 1 ? w : (ws || w + "s")}`;
+  const monthName = ym => new Date(ym + "-01T00:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const uLink = (k, u) => `<span class="ap-ulink" data-ap-unit="${esc(u)}" data-ap-k="${esc(k)}" tabindex="0" role="button">${esc(u)}</span>`;
+  const pLink = (k, fp) => `<span class="ap-ulink" data-ap-plan="${esc(fp)}" data-ap-k="${esc(k)}" tabindex="0" role="button">${esc(fp)}</span>`;
+  const kpis = items => `<div class="ap-lb-kpis ap-k${items.filter(Boolean).length}">${items.filter(Boolean).map(([l, v, sub, cls]) => `<div><span>${esc(l)}</span><strong class="${cls || ""}">${v}</strong>${sub ? `<em>${sub}</em>` : ""}</div>`).join("")}</div>`;
+  const sec = (title, html) => html ? `<section class="ap-lb-sec"><h4>${esc(title)}</h4>${html}</section>` : "";
+  const STATUS_TXT = { occ: "Occupied", vacant: "Vacant", notice: "On notice" };
+
+  let stack = [], lastFocus = null, box = null;
+  function shell() {
+    if (box) return box;
+    box = document.createElement("div");
+    box.className = "ap-lb"; box.hidden = true;
+    box.innerHTML = `<div class="ap-lb-scrim" data-ap-lb-close></div><div class="ap-lb-panel" role="dialog" aria-modal="true" aria-labelledby="apLbTitle">
+      <header class="ap-lb-head"><button type="button" class="ap-lb-back" aria-label="Back" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="ap-lb-titles"><div class="ap-lb-crumb" id="apLbCrumb"></div><h3 id="apLbTitle"></h3></div>
+      <button type="button" class="ap-lb-x" data-ap-lb-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
+      <div class="ap-lb-body" id="apLbBody"></div></div>`;
+    document.body.appendChild(box);
+    /* the page's own scroll handlers listen on the window; keep the lightbox's wheel and touch
+       events to itself so it scrolls its own content, never the page behind it */
+    ["wheel", "touchstart", "touchmove"].forEach(t => box.addEventListener(t, e => e.stopPropagation(), { passive: true }));
+    box.addEventListener("wheel", e => { if (!e.target.closest(".ap-lb-body")) e.preventDefault(); }, { passive: false });
+    box.addEventListener("click", e => { if (e.target.closest("[data-ap-lb-close]")) close(); });
+    box.querySelector(".ap-lb-back").addEventListener("click", () => { stack.pop(); const top = stack.pop(); if (top) show(top); });
+    document.addEventListener("keydown", e => {
+      if (box.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+      if (e.key === "Tab") { const f = [...box.querySelectorAll("button:not([hidden]), [tabindex='0'], a[href]")].filter(x => x.offsetParent); if (!f.length) return;
+        const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+    });
+    return box;
+  }
+  function close() {
+    if (!box || box.hidden) return;
+    box.hidden = true; stack = []; V.hideTip();
+    document.documentElement.classList.remove("ap-lb-open");
+    if (lastFocus && lastFocus.isConnected) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function show(view) {
+    const b = shell();
+    const r = view.unit ? unitView(view.k, view.unit) : planView(view.k, view.plan);
+    if (!r) return;
+    stack.push(view);
+    b.querySelector("#apLbCrumb").innerHTML = r.crumb; b.querySelector("#apLbTitle").textContent = r.title;
+    const body = b.querySelector("#apLbBody"); body.innerHTML = r.html; body.scrollTop = 0;
+    b.querySelector(".ap-lb-back").hidden = stack.length < 2;
+    if (b.hidden) { lastFocus = document.activeElement; b.hidden = false; document.documentElement.classList.add("ap-lb-open"); }
+    (r.after || []).forEach(f => { try { f(body); } catch (e) { console.error("[AM unit]", e); } });
+    b.querySelector(".ap-lb-x").focus({ preventScroll: true });
+  }
+
+  /* ---------------- unit ---------------- */
+  function unitData(k, u) {
+    const T = AMT.get(k); if (!T) return null;
+    const p = P(k);
+    let row = null, d = null;
+    for (const r of T.rows || []) { const x = (r.drill || []).find(z => z[0] === u); if (x) { row = r; d = x; break; } }
+    const dq = ((p.delq || {}).rows || []).find(r => r.unit === u) || null;
+    const dqT = ((T.dq || {}).units || []).find(x => x[0] === u) || null;
+    const plan = (row && row.fp) || (dq && dq.type) || (dqT && dqT[1]) || ((T.sign || []).find(s => s[0] === u) || [])[1] || (((p.vacant || {}).list || []).find(v => v.unit === u) || {}).plan || ((p.push || []).find(x => x.unit === u) || {}).fp || null;
+    if (!row && plan) row = (T.rows || []).find(r => r.fp === plan) || null;
+    const months = (AMT.META && AMT.META.ntvMonths) || [];
+    const ntvM = months.find(m => ((T.ntv || {})[m] || {}).ntv_units && T.ntv[m].ntv_units.includes(u)) || null;
+    const openM = months.find(m => ((T.ntv || {})[m] || {}).open_units && T.ntv[m].open_units.includes(u)) || null;
+    const signs = (T.sign || []).filter(s => s[0] === u);
+    const vac = ((p.vacant || {}).list || []).find(v => v.unit === u) || null;
+    const push = (p.push || []).find(x => x.unit === u) || null;
+    return { T, p, row, d, dq, dqT, plan, ntvM, openM, signs, vac, push };
+  }
+  function unitView(k, u) {
+    const x = unitData(k, u); if (!x) return null;
+    const { T, row, d, dq, dqT, plan, ntvM, openM, signs, vac, push } = x;
+    const st = d ? d[2] : (vac ? "Vacant" : dq ? dq.status : "Not on the current rent roll");
+    const sqft = d ? d[3] : row ? row.sqft : null, mkt = d ? d[4] : null, ip = d ? d[5] : (push ? push.ip : null), eff = d ? d[6] : (push ? push.eff : null);
+    const end = d ? d[7] : (push ? push.end : dq ? dq.end : null), endDays = d ? d[8] : (push ? push.days : dq ? dq.days : null), conc = d ? d[9] : null;
+    const gap = fin(mkt) && fin(ip) ? ip - mkt : null;
+    const bal = dq ? dq.bal : dqT ? dqT[2] : null, balMo = dq ? dq.mo : dqT ? dqT[3] : null;
+    const lastNew = signs.find(s => s[7] === 1), lastRen = signs.find(s => s[7] !== 1);
+
+    /* the read, in a few sentences */
+    const say = [];
+    if (d && d[1] === "occ") {
+      say.push(`Occupied${end ? `, lease ends ${esc(end)}${fin(endDays) ? ` (${endDays < 0 ? `${int(-endDays)} days ago` : `in ${int(endDays)} days`})` : ""}` : ""}.`);
+      if (ntvM) say.push(`Notice to vacate on file for ${esc(monthName(ntvM))}.`);
+      else if (openM) say.push(`The lease ends in ${esc(monthName(openM))} with no notice and no renewal on file yet: a renewal decision to work.`);
+    } else if (d && d[1] === "notice") say.push(`${esc(d[2])}${end ? `; lease ends ${esc(end)}` : ""}${ntvM ? `, expected move-out ${esc(monthName(ntvM))}` : ""}.`);
+    else if (d && d[1] === "vacant") say.push(`${esc(d[2])}${vac ? `, vacant ${vac.capped ? "at least " : ""}${int(vac.days)} days (since ${esc(mdy(vac.since))})` : ""}.`);
+    else say.push(`${esc(st)}.`);
+    if (fin(gap)) say.push(gap < 0 ? `In-place rent ${money(ip)} is ${money(-gap)} under this unit's market rent of ${money(mkt)}.` : gap > 0 ? `In-place rent ${money(ip)} is ${money(gap)} over this unit's market rent of ${money(mkt)}.` : `In-place rent matches market at ${money(mkt)}.`);
+    if (fin(bal) && bal > 0) say.push(`Carrying a ${money(bal)} balance${fin(balMo) ? `, ${balMo.toFixed(1)} months of rent` : ""}.`);
+    if (lastNew) say.push(`New lease signed ${esc(mdy(lastNew[2]))}${fin(lastNew[3]) ? ` at ${money(lastNew[3])}` : ""}${fin(lastNew[5]) && fin(lastNew[3]) ? `, ${sgn$(lastNew[3] - lastNew[5])} against the asking rent that week` : ""}.`);
+    if (lastRen) say.push(`Renewal signed ${esc(mdy(lastRen[2]))}${fin(lastRen[3]) ? ` at ${money(lastRen[3])}` : ""}.`);
+
+    const tiles = kpis([
+      ["Status", esc(STATUS_TXT[d && d[1]] || (vac ? "Vacant" : "—")), d && d[2] !== STATUS_TXT[d[1]] ? esc(d[2]) : ""],
+      ["Lease Ends", esc(end || "—"), fin(endDays) && endDays >= 0 ? `in ${int(endDays)} days` : ""],
+      ["In-Place Rent", money(ip), fin(eff) ? `${money(eff)} effective` : ""],
+      ["Market Rent", money(mkt), fin(gap) ? `in-place ${sgn$(gap)} vs market` : ""],
+      ["Balance Owed", fin(bal) ? money(bal) : "$0", fin(balMo) ? `${balMo.toFixed(1)} months of rent` : "on the 12/6 pull", fin(bal) && bal > 0 ? "am-neg" : ""],
+      ["Size", sqft ? `${int(sqft)} sf` : "—", fin(ip) && sqft ? `$${(ip / sqft).toFixed(2)}/sf in place` : ""]]);
+
+    /* this unit against its plan */
+    const bars = [], after = [];
+    if (row) {
+      const add = (label, v, color, tip) => { if (fin(v)) bars.push({ label, v, valTxt: money(v), color, tip }); };
+      add("This Unit, In-Place", ip, C.blue, `<b>${esc(u)} in-place rent</b><br>${money(ip)}`);
+      add("This Unit, Effective", eff, "#5ea3d6", `<b>${esc(u)} effective rent</b><br>${money(eff)} after concessions${fin(conc) ? ` (${money(conc)}/mo)` : ""}`);
+      add("This Unit, Market", mkt, "#0b4f86", `<b>${esc(u)} market rent</b><br>${money(mkt)}`);
+      add(`${row.fp} Asking Now`, row.rent, C.amber, `<b>${esc(row.fp)} asking rent this week</b><br>${money(row.rent)}${row.action ? ` · this week's call: ${esc(row.action)}` : ""}`);
+      add(`${row.fp} Avg In-Place`, row.avgIn, "#9aa5b1", `<b>${esc(row.fp)} average in-place rent</b><br>${money(row.avgIn)} across its occupied units`);
+      add(`${row.fp} Recent Signed`, row.recent, "#c5a15a", `<b>${esc(row.fp)} recent signings</b><br>${money(row.recent)} average of the last leases signed`);
+    }
+    const max = Math.max(1, ...bars.map(b => b.v));
+    if (bars.length) after.push(body => V.hbars(body.querySelector("#apLbUnitBars"), bars, { aria: "This unit's rents against its unit type", labelW: 150, valW: 64, max: max * 1.04 }));
+
+    const hist = signs.length ? `<div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Signed</th><th>Type</th><th>Rent</th><th>Effective</th><th>Asking That Week</th><th>Term</th></tr></thead><tbody>${signs.map(s => `<tr><td>${esc(mdy(s[2]))}</td><td>${s[7] === 1 ? "New Lease" : "Renewal"}</td><td class="excel-number">${money(s[3])}</td><td class="excel-number">${money(s[4])}</td><td class="excel-number">${money(s[5])}</td><td class="excel-number">${fin(s[6]) ? `${s[6]} mo` : "—"}</td></tr>`).join("")}</tbody></table></div>` : `<p class="am-empty">No lease signed on this unit in the last 90 days.</p>`;
+
+    const planCtx = row ? `<p class="ap-lb-lede">${pLink(k, row.fp)} · ${esc(row.tier || "")} · ${int(row.units)} units at ${int(row.sqft)} sf. ${esc(row.notes || "")}</p>` + kpis([
+      ["Asking Rent", money(row.rent), fin(row.psf) ? `$${row.psf.toFixed(2)}/sf` : ""],
+      ["This Week's Call", esc(row.action || "—"), esc(row.reason || "")],
+      ["Special", esc(row.concLabel || "None on file"), ""],
+      ["Exposure", `${int(row.exp)} of ${int(row.units)}`, fin(row.expPct) ? pct(row.expPct) : ""]]) : "";
+
+    return {
+      crumb: `${esc(NAME(k))} · Unit${plan ? ` · ${pLink(k, plan)}` : ""}`, title: u,
+      html: `<p class="ap-lb-lede">${say.join(" ")}</p>${tiles}`
+        + (bars.length ? sec("Rent Against Its Unit Type", `<div id="apLbUnitBars" class="ap-lb-chart"></div>`) : "")
+        + sec("Lease Activity, Last 90 Days", hist)
+        + sec(row ? "Its Unit Type" : "", planCtx)
+        + `<p class="ap-lb-src">Tracker week ending ${esc(mdy(AMT.META.asOf))}: rent roll, Box Score, delinquency and signings. Unit market rents are the 11/16 roll's, moved by each unit type's asking change since.</p>`,
+      after
+    };
+  }
+
+  /* ---------------- unit type (floor plan) ---------------- */
+  function planView(k, fp) {
+    const T = AMT.get(k); if (!T) return null;
+    const row = (T.rows || []).find(r => r.fp === fp); if (!row) return null;
+    const p = P(k), D = row.drill || [];
+    const count = f => D.filter(f).length;
+    const occ = count(d => d[1] === "occ"), ntc = count(d => d[1] === "notice"), vac = count(d => d[1] === "vacant");
+    const ready = count(d => /unrented \(ready\)/.test(d[2])), notReady = count(d => /unrented \(not ready\)/.test(d[2])), rented = count(d => d[1] === "vacant" && /, rented/.test(d[2]));
+    const f = row.fwd || {};
+    const ask = (T.price && T.price.rent && T.price.rent[fp]) || [], dates = (T.price && T.price.dates) || [];
+    const hd = dates.slice().reverse(), hv = ask.slice().reverse();
+    const signs = (T.sign || []).filter(s => s[1] === fp);
+    const conc = ((p.concMag || []).find(c => c.fp === fp)) || null;
+    const ia = (((p.inask || {}).tiers || []).flatMap(t => t.fps || [])).find(x => x.fp === fp) || null;
+    const vacList = ((p.vacant || {}).list || []).filter(v => v.plan === fp).sort((a, b) => b.days - a.days);
+    const ch4 = fin(row.d4) ? row.d4 : null;
+
+    const say = [esc(row.notes || "")];
+    if (row.action) say.push(`This week's call: <strong>${esc(row.action)}</strong>${row.reason ? ` (${esc(row.reason)})` : ""}${fin(row.newRent) && row.newRent !== row.rent ? `, to ${money(row.newRent)}` : ""}.`);
+    if (row.concVerdict) say.push(`Special read: <strong>${esc(row.concVerdict)}</strong>${row.concWhy ? `, ${esc(row.concWhy.replace(/\.$/, ""))}` : ""}.`);
+
+    const tiles = kpis([
+      ["Units", int(row.units), `${int(row.sqft)} sf · ${esc(row.tier || "")}`],
+      ["Occupied", `${int(occ)} of ${int(D.length || row.units)}`, `${int(ntc)} on notice · ${int(vac)} vacant`],
+      ["Asking Rent", money(row.rent), `${fin(row.psf) ? `$${row.psf.toFixed(2)}/sf` : ""}${fin(ch4) ? ` · ${sgn$(ch4)} in 4 wks` : ""}`],
+      ["Recent Signed", money(row.recent), fin(row.recent) && fin(row.rent) ? `${sgn$(row.recent - row.rent)} vs asking` : "", fin(row.recent) && fin(row.rent) ? (row.recent >= row.rent ? "am-pos" : "am-neg") : ""],
+      ["Avg In-Place", money(row.avgIn), fin(row.avgEff) ? `${money(row.avgEff)} effective` : ""],
+      ["Exposure", `${int(row.exp)} of ${int(row.units)}`, fin(row.expPct) ? `${pct(row.expPct)} · pipeline ${int(f.pipeline || 0)}` : ""]]);
+
+    const after = [];
+    if (hv.filter(fin).length > 1) after.push(body => V.line(body.querySelector("#apLbPlanLine"), hd, hv, {
+      aria: `${fp} asking rent, last ${hd.length} weeks, with leases signed`,
+      dots: signs.filter(s => fin(s[3])).map(s => ({ d: s[2], v: s[3], color: s[7] === 1 ? C.amber : "#0b4f86", tip: `<b>${esc(s[0])}</b> · ${s[7] === 1 ? "new lease" : "renewal"} ${esc(mdy(s[2]))}<br>${money(s[3])} rent · ${money(s[4])} effective${fin(s[5]) ? `<br>asking that week ${money(s[5])}` : ""}` })),
+      legend: [["Asking Rent", C.blue]].concat(signs.some(x => x[7] === 1 && fin(x[3])) ? [["New Lease Signed", C.amber]] : [], signs.some(x => x[7] !== 1 && fin(x[3])) ? [["Renewal Signed", "#0b4f86"]] : []) }));
+
+    const reasons = (row.reasons || []).length ? `<div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Signal</th><th>Read</th><th>Moved the Call</th></tr></thead><tbody>${row.reasons.map(r => `<tr><td class="excel-row-label">${esc(r[0])}</td><td class="am-why-cell">${esc(r[1])}</td><td>${r[2] ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>` : "";
+    const order = { notice: 0, vacant: 1, occ: 2 };
+    const units = D.length ? `<div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Unit</th><th>Status</th><th>Sq Ft</th><th>Market</th><th>In-Place</th><th>Effective</th><th>Lease Ends</th></tr></thead><tbody>${D.slice().sort((a, b) => (order[a[1]] - order[b[1]]) || ((a[8] == null ? 1e9 : a[8]) - (b[8] == null ? 1e9 : b[8]))).map(d => `<tr><td class="excel-row-label">${uLink(k, d[0])}</td><td class="am-why-cell">${esc(d[2])}</td><td class="excel-number">${int(d[3])}</td><td class="excel-number">${money(d[4])}</td><td class="excel-number">${money(d[5])}</td><td class="excel-number">${money(d[6])}</td><td>${esc(d[7] || "—")}</td></tr>`).join("")}</tbody></table></div>` : "";
+    const fwd = kpis([["Ending in 30 Days", int(f.e30 || 0), "no notice"], ["31 to 60 Days", int(f.e60 || 0), "no notice"], ["61 to 90 Days", int(f.e90 || 0), "no notice"], ["Month-to-Month", int(f.mtm || 0), ""]]);
+    const vacTxt = vac ? `<p class="ap-lb-note">${plural(vac, "vacant unit")}: ${int(rented)} rented, ${int(ready)} ready and unrented, ${int(notReady)} not ready.${vacList.length ? ` Longest vacant: ${vacList.slice(0, 3).map(v => `${uLink(k, v.unit)} (${v.capped ? "at least " : ""}${int(v.days)} days)`).join(", ")}.` : ""}</p>` : "";
+    const concTxt = conc ? `<p class="ap-lb-note">Advertised special: ${esc(conc.adv || "none")}. New leases in the last 90 days: ${plural(conc.nw.n, "lease")}, ${conc.nw.wc ? `${int(conc.nw.wc)} with a concession averaging ${conc.nw.wk.toFixed(1)} weeks (${pct(conc.nw.pct)} of the lease)` : "none with a concession"}. Renewals: ${plural(conc.rn.n, "lease")}${conc.rn.wc ? `, ${int(conc.rn.wc)} with a concession` : ""}.</p>` : "";
+    const iaTxt = ia ? `<p class="ap-lb-note">In place vs asking: ${int(ia.n)} occupied units average ${money(ia.ip)} in place (${money(ia.ie)} effective) against ${money(ia.ask)} asking (${money(ia.eff)} effective).</p>` : "";
+
+    return {
+      crumb: `${esc(NAME(k))} · Unit Type`, title: fp,
+      html: `<p class="ap-lb-lede">${say.filter(Boolean).join(" ")}</p>${tiles}`
+        + sec(`Asking Rent, Last ${hd.length} Weeks`, hv.filter(fin).length > 1 ? `<div id="apLbPlanLine" class="ap-lb-chart"></div>` : "")
+        + sec("Why This Week's Call", reasons)
+        + sec("Leases Ending, No Notice on File", fwd + vacTxt)
+        + sec("Rents and Specials", concTxt + iaTxt)
+        + sec(`Every ${fp} Unit`, units)
+        + `<p class="ap-lb-src">Tracker week ending ${esc(mdy(AMT.META.asOf))}. Click any unit for its own analysis.</p>`,
+      after
+    };
+  }
+
+  /* ---------------- open from anywhere ---------------- */
+  function resolveK(el) {
+    const a = el.closest("[data-ap-k]"); if (a && a.dataset.apK) return a.dataset.apK;
+    const tr = el.closest("tr"); const g = tr && tr.querySelector("[data-goto]"); if (g) return g.dataset.goto;
+    const sel = document.getElementById("projectSelector");
+    return sel && sel.value && sel.value !== "tgcportfolio" ? sel.value : null;
+  }
+  function openFrom(el) {
+    const u = el.dataset.apUnit, fp = el.dataset.apPlan;
+    let k = el.dataset.apK || resolveK(el);
+    if (u && (!k || !AM_UNITIDX.forProp(k) || !AM_UNITIDX.forProp(k).units.has(u))) { const ks = AM_UNITIDX.unitKeys(u); if (ks.length === 1) k = ks[0]; }
+    if (!k) return;
+    stack = []; show(u ? { k, unit: u } : { k, plan: fp });
+  }
+  document.addEventListener("click", e => {
+    const el = e.target.closest && e.target.closest("[data-ap-unit], [data-ap-plan]");
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    if (box && !box.hidden && box.contains(el)) { show(el.dataset.apUnit ? { k: el.dataset.apK || stack[stack.length - 1].k, unit: el.dataset.apUnit } : { k: el.dataset.apK || stack[stack.length - 1].k, plan: el.dataset.apPlan }); return; }
+    openFrom(el);
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const el = e.target.closest && e.target.closest("[data-ap-unit], [data-ap-plan]"); if (!el) return;
+    e.preventDefault(); el.click();
+  });
+
+  /* ---------------- turn unit and unit-type cells into links ---------------- */
+  const PAGES = ["projectContent", "assetDirectoryContent", "leadSummaryContent", "compAnalysisContent", "refiContent", "cashForecastContent"];
+  const SHAPE = /^[A-Za-z0-9][A-Za-z0-9\-.\/ ]{0,13}$/;
+  function scan() {
+    const sel = document.getElementById("projectSelector"), cur = sel && sel.value && sel.value !== "tgcportfolio" ? sel.value : null;
+    PAGES.forEach(id => {
+      const root = document.getElementById(id); if (!root || !root.offsetParent) return;
+      root.querySelectorAll("td, .ap-ntv-u").forEach(cell => {
+        if (cell.dataset.apUnit || cell.dataset.apPlan || cell.closest("[data-ap-unit], [data-ap-plan], .ap-lb, tr[data-ap-toggle]")) return;
+        /* a cell holding just the name, or one span / button holding it (e.g. the pricing table's plan button) */
+        let td = cell, inner = null;
+        if (cell.childElementCount === 1) {
+          const c = cell.firstElementChild;
+          if (c.childElementCount || !/^(SPAN|STRONG|B|EM|BUTTON)$/.test(c.tagName) || (c.textContent || "").trim() !== (cell.textContent || "").trim()) return;
+          inner = c;
+        } else if (cell.childElementCount) return;
+        const t = (td.textContent || "").trim();
+        if (!t || t === td.__apSeen || !SHAPE.test(t)) return;
+        td.__apSeen = t;
+        let k = td.closest("[data-ap-k]")?.dataset.apK || null;
+        if (!k) { const tr = td.closest("tr"), g = tr && tr.querySelector("[data-goto]"); if (g) k = g.dataset.goto; }
+        if (!k && id === "projectContent") k = cur;
+        if (!k && id !== "assetDirectoryContent" && cur) k = cur;
+        /* a short or all-digit name ("101", "A1") only counts in a column headed Unit, Plan or Type */
+        if ((t.length <= 4 || /^\d+$/.test(t)) && !/unit|plan|type|floor/i.test(colHead(td))) return;
+        const ix = k ? AM_UNITIDX.forProp(k) : null;
+        if (ix && ix.units.has(t)) { link(td, "unit", t, k, inner); return; }
+        if (ix && ix.plans.has(t)) { link(td, "plan", t, k, inner); return; }
+        if (!k) { const ks = AM_UNITIDX.unitKeys(t); if (ks.length === 1) link(td, "unit", t, ks[0], inner); }
+      });
+    });
+  }
+  function colHead(td) {
+    const tb = td.closest("table"), hr = tb && tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1];
+    const c = hr && hr.cells[td.cellIndex];
+    return c ? c.textContent : "";
+  }
+  function link(el, kind, v, k, inner) {
+    el.classList.add("ap-ulink-cell");
+    if (!inner) { el.innerHTML = kind === "unit" ? uLink(k, v) : pLink(k, v); return; }
+    inner.dataset[kind === "unit" ? "apUnit" : "apPlan"] = v; inner.dataset.apK = k;
+    inner.classList.add("ap-ulink"); inner.title = `Open the ${kind === "unit" ? "unit" : "unit type"} analysis`;
+    if (inner.tagName !== "BUTTON") { inner.tabIndex = 0; inner.setAttribute("role", "button"); }
+  }
+  let t = null;
+  const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { try { scan(); } catch (e) { console.error("[AM unit links]", e); } }, 220); });
+  const start = () => { mo.observe(document.body, { childList: true, subtree: true }); scan(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+
+  return { open: (k, unit) => { stack = []; show({ k, unit }); }, openPlan: (k, plan) => { stack = []; show({ k, plan }); }, close, uLink, pLink, scan };
+})();
+
+/* ============================================================
+   THE STORY: a short read of where things stand, at the top of
+   every tab. Built from the same week's numbers as the cards.
+   ============================================================ */
+const AM_STORY = (() => {
+  const V = AM_VIZ, { esc, int, pct, money, kmoney } = V, fin = V.fin;
+  const D = () => (typeof AM_PLUS !== "undefined" ? AM_PLUS.data : { props: {}, cap: { watch: [], checks: [] }, ops: { rules: {} } });
+  const P = k => D().props[k] || {};
+  const NAME = k => (typeof projects !== "undefined" && projects[k] && projects[k].name) || (AMT.get(k) || {}).name || k;
+  const U = (k, u) => AM_UNITBOX.uLink(k, u), F = (k, fp) => AM_UNITBOX.pLink(k, fp);
+  const b = s => `<strong>${s}</strong>`;
+  const cap1 = s => { s = String(s || "").trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+  const end = s => { s = String(s || "").trim(); return /[.!?]$/.test(s) ? s : s + "."; };
+  const ptsTxt = d => `${Math.abs(d * 100).toFixed(1)} pts`;
+  const sgn$ = v => !fin(v) ? "—" : Math.round(v) === 0 ? "$0" : `${v > 0 ? "+" : "−"}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;
+  const n_ = (n, w, ws) => `${int(n)} ${Math.round(n) === 1 ? w : (ws || w + "s")}`;
+  const listAnd = a => a.length <= 1 ? (a[0] || "") : a.length === 2 ? `${a[0]} and ${a[1]}` : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+  const asOf = () => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec((AMT.META || {}).asOf || ""); return m ? `${+m[2]}/${+m[3]}/${m[1]}` : ""; };
+  const last = (a, i = 0) => (a && a.length > i ? a[a.length - 1 - i] : null);
+  const monthName = ym => new Date(ym + "-01T00:00:00").toLocaleDateString("en-US", { month: "long" });
+  const ICON = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 3.9 3.9 1.6-3.9 1.6L8 12.5 6.4 8.6 2.5 7l3.9-1.6z" fill="currentColor"/><circle cx="13" cy="12.5" r="1.3" fill="currentColor"/><circle cx="3.2" cy="13" r="0.9" fill="currentColor"/></svg>`;
+
+  function card(topic, lede, pts) {
+    return `<div class="ap-story-in"><div class="ap-story-head"><span class="ap-story-badge">${ICON}This Week</span><span class="ap-story-topic">${esc(topic)}</span><span class="ap-story-date">Week ending ${esc(asOf())}</span></div>`
+      + `<p class="ap-story-lede">${lede}</p>${pts.filter(Boolean).length ? `<ul class="ap-story-pts">${pts.filter(Boolean).map(p => `<li>${p}</li>`).join("")}</ul>` : ""}</div>`;
+  }
+
+  /* ---------------- shared reads for one property ---------------- */
+  function facts(k) {
+    const T = AMT.get(k); if (!T) return null;
+    const p = P(k), w = AMT.week(T), tr = T.trend || {};
+    const leasedNow = last(tr.leased), leased4 = last(tr.leased, 4), occNow = last(tr.occ), exp = last(tr.exp), exp1 = last(tr.exp, 1);
+    const drill = (T.rows || []).flatMap(r => (r.drill || []).map(d => ({ fp: r.fp, d })));
+    const fwd = key => (T.rows || []).reduce((a, r) => a + ((r.fwd || {})[key] || 0), 0);
+    return { T, p, w, leasedNow, leased4, occNow, exp, exp1, drill, fwd, units: T.units || 0 };
+  }
+  const statusWord = s => ({ att: "flagged as needing attention", wat: "on the watch list", pre: "pre-leasing", ok: "on track" }[s] || "reporting");
+  const watchLine = (k, x) => x ? `${b(esc(x.k))}: ${esc(end(cap1(x.txt)))}` : "";
+
+  function propOverview(k, f) {
+    const { T, p, w } = f, bud = T.bud || {}, behind = last(bud.behind || []);
+    const lede = `${b(esc(NAME(k)))} is ${statusWord(T.status)} this week${T.why && T.why.length ? `: ${esc(T.why[0].replace(/\.$/, ""))}` : ""}. It is ${b(pct(T.occ))} occupied and ${b(pct(T.leased))} leased${fin(f.leasedNow) && fin(f.leased4) ? `, with leased ${f.leasedNow >= f.leased4 ? "up" : "down"} ${ptsTxt(f.leasedNow - f.leased4)} over four weeks` : ""}.`;
+    const pts = [];
+    if (fin(bud.budgetOcc) && fin(behind)) pts.push(behind > 0.5 ? `About ${b(n_(Math.round(behind), "unit"))} behind the ${pct(bud.budgetOcc)} occupancy budget${fin(bud.d4) && Math.round(bud.d4) ? `; the gap ${bud.d4 < 0 ? "narrowed" : "widened"} by ${n_(Math.abs(Math.round(bud.d4)), "unit")} in four weeks` : ""}.` : `At or ahead of the ${pct(bud.budgetOcc)} occupancy budget.`);
+    pts.push(`${b(n_(w.newLeases, "new lease"))} and ${n_(w.renewals, "renewal")} signed this week; net applications ${w.net4 >= 0 ? "+" : "−"}${int(Math.abs(w.net4))} over the last four weeks.`);
+    const red = (p.watch || []).filter(x => x.s === "R"), top = red[0] || (p.watch || [])[0];
+    if (top) pts.push(watchLine(k, top) + (red.length > 1 ? ` ${n_(red.length - 1, "more red item")} on the other tabs.` : ""));
+    if (T.dq && T.dq.live && fin(T.dq.amt)) pts.push(`${b(money(T.dq.amt))} delinquent across ${n_(T.dq.n, "unit")}, ${pct(T.dq.pct)} of billed rent.`);
+    const nm = (AMT.META.ntvMonths || [])[0], m0 = nm && (T.ntv || {})[nm];
+    if (m0) pts.push(`${monthName(nm)}: ${n_(m0.ntv, "notice")} to vacate and ${n_(m0.open, "lease")} ending with no notice yet.`);
+    return card("Overview", lede, pts);
+  }
+
+  function propLeasing(k, f) {
+    const { T, p, w } = f, Fn = T.funnel || {}, cl = p.clear || {};
+    const lede = `${b(n_(w.newLeases, "new lease"))} this week from ${n_(w.leads, "lead")} and ${n_(w.tours, "tour")}. ${fin(f.exp) ? `Exposure is ${b(pct(f.exp))}${fin(f.exp1) ? `, ${f.exp > f.exp1 + 0.0005 ? "up" : f.exp < f.exp1 - 0.0005 ? "down" : "flat"}${Math.abs(f.exp - f.exp1) >= 0.0005 ? ` ${ptsTxt(f.exp - f.exp1)}` : ""} on the week` : ""}.` : ""}`;
+    const pts = [];
+    if (Fn.leads_4wk) pts.push(`Last four weeks: ${int(Fn.leads_4wk)} leads, ${int(Fn.tours_4wk)} tours (${pct(Fn.lead_tour_4wk)} of leads) and ${int(Fn.gross_4wk)} applications (${pct(Fn.tour_app_4wk)} of tours).`);
+    if (cl.live && fin(cl.perWk) && cl.open) pts.push(`At the eight-week pace of ${cl.perWk.toFixed(1)} new leases a week, the ${int(cl.open)} available units take about ${b(`${Math.round(cl.wks)} weeks`)} to lease.`);
+    const vl = ((p.vacant || {}).list || []).filter(v => v.days >= 60).sort((a, b2) => b2.days - a.days);
+    if (vl.length) pts.push(`${b(n_(vl.length, "unit"))} vacant 60+ days, longest ${listAnd(vl.slice(0, 3).map(v => `${U(k, v.unit)} (${int(v.days)}${v.capped ? "+" : ""} days)`))}.`);
+    const ex = (T.rows || []).filter(r => r.units >= 4 && fin(r.expPct)).sort((a, b2) => b2.expPct - a.expPct)[0];
+    if (ex && ex.expPct >= 0.15) pts.push(`Most exposed unit type: ${F(k, ex.fp)} at ${pct(ex.expPct)} (${int(ex.exp)} of ${int(ex.units)} units).`);
+    const lw = (p.watch || []).find(x => /exposure|leasing pace|long vacant/i.test(x.k));
+    if (lw) pts.push(watchLine(k, lw));
+    return card("Leasing", lede, pts);
+  }
+
+  function propPricing(k, f) {
+    const { T, p } = f, R = T.rows || [];
+    const cut = R.filter(r => /CUT/i.test(r.action || "")), up = R.filter(r => /RAISE|PUSH|INCREASE/i.test(r.action || "")), hold = R.length - cut.length - up.length;
+    const parts = [up.length ? `${b(int(up.length))} to raise` : "", cut.length ? `${b(int(cut.length))} to cut` : "", hold ? `${int(hold)} to hold` : ""].filter(Boolean);
+    const lede = `This week's pricing read across ${n_(R.length, "unit type")}: ${listAnd(parts)}.`;
+    const pts = [];
+    const moves = up.concat(cut).filter(r => fin(r.newRent) && r.newRent !== r.rent);
+    if (moves.length) pts.push(`Suggested moves: ${listAnd(moves.slice(0, 5).map(r => `${F(k, r.fp)} ${money(r.rent)} to ${money(r.newRent)}`))}.`);
+    const sg = R.filter(r => fin(r.recent) && fin(r.rent));
+    if (sg.length) { const avg = sg.reduce((a, r) => a + (r.recent - r.rent), 0) / sg.length, hi = sg.slice().sort((a, b2) => (b2.recent - b2.rent) - (a.recent - a.rent));
+      pts.push(`Recent leases are signing ${b(sgn$(avg))} against asking on average; strongest ${F(k, hi[0].fp)} (${sgn$(hi[0].recent - hi[0].rent)}), weakest ${F(k, hi[hi.length - 1].fp)} (${sgn$(hi[hi.length - 1].recent - hi[hi.length - 1].rent)}).`); }
+    if (T.concText) pts.push(`Specials on file: ${esc(end(T.concText))}`);
+    const bk = p.books || {}, tn = (bk.toNew || {})[bk.m1], trn = (bk.toRen || {})[bk.m1];
+    if (tn || trn) pts.push(`Trade-outs in ${monthName(bk.m1)}: ${tn ? `new leases ${tn.pct >= 0 ? "+" : ""}${tn.pct.toFixed(1)}% vs the prior lease (${n_(tn.n, "lease")})` : ""}${tn && trn ? ", " : ""}${trn ? `renewals ${trn.pct >= 0 ? "+" : ""}${trn.pct.toFixed(1)}% (${n_(trn.n, "lease")})` : ""}.`);
+    return card("Pricing", lede, pts);
+  }
+
+  function propRenewals(k, f) {
+    const { T, p, w } = f, e30 = f.fwd("e30"), e60 = f.fwd("e60"), e90 = f.fwd("e90"), mtm = f.fwd("mtm");
+    const R = (typeof AM_TRACKER_PROVIDER !== "undefined" && AM_TRACKER_PROVIDER.liquid("renewals", k)) || [];
+    const val = l => { const v = (R.find(r => r.label === l) || {}).value; const m = /^\((.*)\)(.*)$/.exec(v || ""); return m ? `−${m[1]}${m[2]}` : v; };
+    const lede = `${b(n_(e30 + e60 + e90, "lease"))} end in the next 90 days with no notice on file: ${int(e30)} in 30 days, ${int(e60)} in 31 to 60 and ${int(e90)} in 61 to 90${mtm ? `, plus ${int(mtm)} month-to-month` : ""}.`;
+    const pts = [`${b(n_(w.renewals30.length, "renewal"))} signed in the last 30 days${val("Avg Renewal Rent vs Asking") && val("Avg Renewal Rent vs Asking") !== "—" ? `, averaging ${esc(val("Avg Renewal Rent vs Asking"))} against new-lease asking` : ""}.`];
+    if (val("Paying Under Market (≤90 Days)") && val("Renewal Room")) pts.push(`${esc(val("Paying Under Market (≤90 Days)"))} of the leases ending within 90 days pay under market; bringing them to market is worth ${b(esc(val("Renewal Room")))}.`);
+    const soon = (p.push || []).filter(x => x.days != null && x.days <= 30).sort((a, b2) => a.days - b2.days);
+    if (soon.length) pts.push(`Ending soonest: ${listAnd(soon.slice(0, 4).map(x => `${U(k, x.unit)} (${esc(x.end)})`))}.`);
+    const rw = (p.watch || []).filter(x => /renewal/i.test(x.k));
+    if (rw.length) pts.push(watchLine(k, rw[0]) + (rw.length > 1 ? ` ${n_(rw.length - 1, "similar flag")} on other unit types.` : ""));
+    const ms = AMT.META.ntvMonths || [];
+    if (ms.length && T.ntv) pts.push(`Notices to vacate: ${listAnd(ms.map(m => `${int((T.ntv[m] || {}).ntv || 0)} in ${monthName(m)}`))}.`);
+    return card("Renewals", lede, pts);
+  }
+
+  function propFinance(k, f) {
+    const { T, p } = f, c = p.capital;
+    const pts = [];
+    let lede;
+    if (c && c.tests) {
+      const red = c.tests.filter(t => t.s === "R"), amb = c.tests.filter(t => t.s === "A");
+      const L = l => ((c.loan || []).find(r => r[0] === l) || [])[1];
+      lede = `Capital reads ${b(red.length ? "red" : amb.length ? "amber" : "green")} on the loan and JV documents: ${n_(red.length, "item")} red and ${n_(amb.length, "item")} amber of ${n_(c.tests.length, "test")}.`;
+      if (L("Lender")) pts.push(`Loan: ${esc(L("Lender"))}${L("Amount") ? `, ${esc(L("Amount"))}` : ""}${L("Rate") ? ` at ${esc(L("Rate"))}` : ""}${L("Maturity") ? `, maturing ${b(esc(L("Maturity")))}` : ""}${L("Extensions") ? ` (${esc(L("Extensions"))})` : ""}.`);
+      (c.flags || []).filter(x => x[0] === "R").slice(0, 2).forEach(x => pts.push(`${b(esc(x[1]))}: ${esc(end(x[2]))}`));
+      const ds = c.tests.find(t => /DSCR today/i.test(t.k));
+      if (ds && ds.v && ds.v !== "—") pts.push(`Debt service coverage today: ${b(esc(ds.v))}.`);
+      if (c.wfNow && c.wfNow.txt) pts.push(`Partnership: ${esc(end(c.wfNow.txt))}`);
+    } else lede = `No loan or JV documents are on file for ${esc(NAME(k))} yet, so capital tests are not read here.`;
+    if (T.dq && T.dq.live) pts.push(`Delinquency: ${b(money(T.dq.amt))} across ${n_(T.dq.n, "unit")}, ${pct(T.dq.pct)} of billed rent.`);
+    return card("Financials & Capital", lede, pts);
+  }
+
+  function propOps(k, f) {
+    const { p, drill } = f, R = D().ops.rules || {}, tc = p.turnCost, u = p.util;
+    const vac = drill.filter(x => x.d[1] === "vacant"), nr = vac.filter(x => /not ready/.test(x.d[2])), rdy = vac.filter(x => /unrented \(ready\)/.test(x.d[2]));
+    const lede = vac.length ? `${b(n_(vac.length, "vacant unit"))}: ${int(rdy.length)} ready and unrented, ${b(int(nr.length))} not ready, ${int(vac.length - rdy.length - nr.length)} already rented.` : `No vacant units on the rent roll this week.`;
+    const pts = [];
+    if (nr.length) pts.push(`Not ready: ${listAnd(nr.slice(0, 6).map(x => U(k, x.d[0])))}${nr.length > 6 ? ` and ${int(nr.length - 6)} more` : ""}.`);
+    if (tc) pts.push(`Turns: about ${b(int(tc.turns))} a year at ${b(money(tc.cpt))} each${fin(R.bench) ? `, against a ${money(R.bench)} benchmark` : ""}; full paint on ${pct(tc.fp, 0)} of turns${fin(R.cap) ? ` (cap ${pct(R.cap, 0)})` : ""}.`);
+    if (u) { const e = u.ws + u.trash, bl = u.ws_billed + u.trash_billed; if (e) pts.push(`Utilities: ${b(pct(bl / e, 0))} of water, sewer and trash billed back Jan–Oct${fin(R.floor) ? ` (floor ${pct(R.floor, 0)})` : ""}, ${kmoney(e - bl)} not recovered.`); }
+    const ow = (p.watch || []).find(x => /turn|vacant|util/i.test(x.k));
+    if (ow) pts.push(watchLine(k, ow));
+    return card("Operations", lede, pts);
+  }
+
+  const PROP = { overview: propOverview, leasing: propLeasing, pricing: propPricing, renewals: propRenewals, finance: propFinance, ops: propOps };
+
+  /* ---------------- the portfolio (home page, filtered) ---------------- */
+  function port(keys) {
+    const ks = (keys || []).filter(k => AMT.get(k));
+    const Ts = ks.map(k => ({ k, T: AMT.get(k), f: facts(k) }));
+    const U_ = Ts.reduce((a, x) => a + (x.T.units || 0), 0) || 1;
+    const wavg = g => { let s = 0, n = 0; Ts.forEach(x => { const v = g(x); if (fin(v)) { s += v * (x.T.units || 0); n += x.T.units || 0; } }); return n ? s / n : null; };
+    return { ks, Ts, U_, wavg };
+  }
+  function homeOverview(keys) {
+    const { ks, Ts, wavg } = port(keys), n = ks.length;
+    const c = s => Ts.filter(x => x.T.status === s).length;
+    const stab = x => x.T.book === "stab";
+    const wv = (g, f2) => { let s2 = 0, n2 = 0; Ts.filter(f2).forEach(x => { const v = g(x); if (fin(v)) { s2 += v * (x.T.units || 0); n2 += x.T.units || 0; } }); return n2 ? s2 / n2 : null; };
+    const occS = wv(x => x.T.occ, stab), leasedS = wv(x => x.T.leased, stab), l4 = wv(x => fin(x.f.leasedNow) && fin(x.f.leased4) ? x.f.leasedNow - x.f.leased4 : null, stab);
+    const lu = Ts.filter(x => !stab(x)), leasedL = wv(x => x.T.leased, x => !stab(x));
+    const lede = `${b(n_(n, "property", "properties"))} in view: ${b(int(c("att")))} need attention, ${int(c("wat"))} on watch, ${int(c("ok"))} on track${c("pre") ? ` and ${int(c("pre"))} pre-leasing` : ""}.`
+      + (fin(occS) ? ` Stabilized properties are ${b(pct(occS))} occupied and ${b(pct(leasedS))} leased${fin(l4) ? `, leased ${l4 >= 0 ? "up" : "down"} ${ptsTxt(l4)} over four weeks` : ""}` : "")
+      + (lu.length && fin(leasedL) ? `; the ${n_(lu.length, "lease-up")} are ${pct(leasedL)} leased.` : ".");
+    const pts = [];
+    const beh = Ts.map(x => ({ k: x.k, v: last((x.T.bud || {}).behind || []) })).filter(x => fin(x.v) && x.v > 0.5).sort((a, b2) => b2.v - a.v);
+    if (beh.length) pts.push(`${b(n_(beh.length, "property", "properties"))} behind occupancy budget by ${n_(Math.round(beh.reduce((a, x) => a + x.v, 0)), "unit")} in all; furthest behind ${listAnd(beh.slice(0, 3).map(x => `${esc(NAME(x.k))} (${int(Math.round(x.v))})`))}.`);
+    const nl = Ts.reduce((a, x) => a + (x.f.w.newLeases || 0), 0), rn = Ts.reduce((a, x) => a + (x.f.w.renewals || 0), 0), na = Ts.reduce((a, x) => a + (x.f.w.net4 || 0), 0);
+    pts.push(`${b(n_(nl, "new lease"))} and ${n_(rn, "renewal")} signed this week; net applications ${na >= 0 ? "+" : "−"}${int(Math.abs(na))} over four weeks.`);
+    const mv = Ts.map(x => ({ k: x.k, d: fin(x.f.leasedNow) && fin(x.f.leased4) ? x.f.leasedNow - x.f.leased4 : null })).filter(x => fin(x.d)).sort((a, b2) => b2.d - a.d);
+    if (mv.length > 1) pts.push(`Biggest four-week moves in leased: ${esc(NAME(mv[0].k))} up ${ptsTxt(mv[0].d)}; ${esc(NAME(mv[mv.length - 1].k))} ${mv[mv.length - 1].d < 0 ? "down" : "up"} ${ptsTxt(mv[mv.length - 1].d)}.`);
+    const live = Ts.filter(x => x.T.dq && x.T.dq.live), amt = live.reduce((a, x) => a + (x.T.dq.amt || 0), 0), bil = live.reduce((a, x) => a + (x.T.dq.billed || 0), 0);
+    if (live.length) pts.push(`Delinquency: ${b(money(amt))}${bil ? `, ${pct(amt / bil)} of billed rent` : ""}${live.length < Ts.length ? ` (${n_(Ts.length - live.length, "property", "properties")} not reporting)` : ""}.`);
+    return card("Portfolio Overview", lede, pts);
+  }
+  function homeLeasing(keys) {
+    const { Ts, wavg } = port(keys);
+    const s = g => Ts.reduce((a, x) => a + (g(x) || 0), 0);
+    const leads = s(x => x.T.funnel && x.T.funnel.leads_4wk), tours = s(x => x.T.funnel && x.T.funnel.tours_4wk), apps = s(x => x.T.funnel && x.T.funnel.gross_4wk);
+    const exp = wavg(x => x.f.exp);
+    const lede = `${b(n_(s(x => x.f.w.newLeases), "new lease"))} this week across the portfolio. Over four weeks, ${int(leads)} leads became ${int(tours)} tours (${pct(leads ? tours / leads : null)}) and ${int(apps)} applications (${pct(tours ? apps / tours : null)} of tours).`;
+    const pts = [];
+    if (fin(exp)) { const hi = Ts.filter(x => fin(x.f.exp)).sort((a, b2) => b2.f.exp - a.f.exp).slice(0, 3); pts.push(`Exposure averages ${b(pct(exp))}; highest at ${listAnd(hi.map(x => `${esc(NAME(x.k))} (${pct(x.f.exp)})`))}.`); }
+    const lo = Ts.filter(x => x.T.book === "stab" && fin(x.T.leased)).sort((a, b2) => a.T.leased - b2.T.leased).slice(0, 3);
+    if (lo.length) pts.push(`Lowest leased among stabilized properties: ${listAnd(lo.map(x => `${esc(NAME(x.k))} (${pct(x.T.leased)})`))}.`);
+    const ms = AMT.META.ntvMonths || [];
+    if (ms.length) pts.push(`Notices to vacate: ${listAnd(ms.map(m => `${int(s(x => ((x.T.ntv || {})[m] || {}).ntv))} in ${monthName(m)}`))}; ${b(int(s(x => ((x.T.ntv || {})[ms[0]] || {}).open)))} leases end this month with no notice yet.`);
+    const cuts = s(x => (x.T.rows || []).filter(r => /CUT/i.test(r.action || "")).length), ups = s(x => (x.T.rows || []).filter(r => /RAISE|PUSH|INCREASE/i.test(r.action || "")).length);
+    pts.push(`Pricing calls this week: ${int(ups)} unit types to raise and ${int(cuts)} to cut; the rest hold.`);
+    return card("Leasing & Pricing", lede, pts);
+  }
+  function homeFinance(keys) {
+    const v = new Set(keys || []), d = D(), W = (d.cap.watch || []).filter(r => !r[5] || v.has(r[5])), C2 = (d.cap.checks || []).filter(r => v.has(r[0]));
+    const red = W.filter(r => r[4] === "R");
+    const lede = `${b(n_(W.length, "capital event"))} in the next 18 months for the properties in view; ${b(int(red.length))} read red on the documents.`;
+    const pts = [];
+    red.slice(0, 3).forEach(r => pts.push(`${b(esc(r[1]))}: ${esc(r[2])}, ${esc(r[0])}${r[3] ? `. ${esc(end(r[3]))}` : "."}`));
+    const mat = W.filter(r => /Maturity/i.test(r[2]));
+    if (mat.length) pts.push(`${n_(mat.length, "loan maturity", "loan maturities")} ahead, the first ${esc(mat[0][1])} (${esc(mat[0][0])}).`);
+    const need = C2.reduce((a, r) => a + (r[1] || 0), 0), gmin = C2.reduce((a, r) => a + (r[3] || 0), 0), gmax = C2.reduce((a, r) => a + (r[4] || 0), 0);
+    if (need) pts.push(`Equity calls: ${b(kmoney(need))} needed over 24 months, Garrett's share ${Math.round(gmin) === Math.round(gmax) ? kmoney(gmin) : `${kmoney(gmin)} to ${kmoney(gmax)}`}.`);
+    const { Ts } = port(keys), live = Ts.filter(x => x.T.dq && x.T.dq.live), amt = live.reduce((a, x) => a + (x.T.dq.amt || 0), 0);
+    if (live.length) { const top = live.slice().sort((a, b2) => b2.T.dq.amt - a.T.dq.amt)[0]; pts.push(`Delinquency: ${b(money(amt))} in all, the largest at ${esc(NAME(top.k))} (${money(top.T.dq.amt)}).`); }
+    return card("Financials & Capital", lede, pts);
+  }
+  function homeOps(keys) {
+    const { Ts } = port(keys), R = D().ops.rules || {};
+    const S = Ts.filter(x => x.T.book === "stab"), cntV = (L, f2) => L.reduce((a, x) => a + x.f.drill.filter(f2).length, 0);
+    const vac = cntV(S, z => z.d[1] === "vacant"), nr = cntV(S, z => /not ready/.test(z.d[2])), vacL = cntV(Ts.filter(x => x.T.book !== "stab"), z => z.d[1] === "vacant");
+    const lede = `${b(n_(vac, "vacant unit"))} at the stabilized properties in view, ${b(int(nr))} of them not ready to show${vacL ? `. The lease-ups add ${int(vacL)} vacant units still being delivered and leased` : ""}.`;
+    const pts = [];
+    const nrBy = S.map(x => ({ k: x.k, n: x.f.drill.filter(z => /not ready/.test(z.d[2])).length })).filter(x => x.n).sort((a, b2) => b2.n - a.n).slice(0, 3);
+    if (nrBy.length) pts.push(`Most stabilized units not ready: ${listAnd(nrBy.map(x => `${esc(NAME(x.k))} (${int(x.n)})`))}.`);
+    const long = S.reduce((a, x) => a + (((P(x.k).vacant || {}).list || []).filter(v => v.days >= 60).length), 0);
+    if (long) pts.push(`${b(n_(long, "stabilized unit"))} vacant 60 days or longer.`);
+    const tc = Ts.map(x => ({ k: x.k, t: P(x.k).turnCost })).filter(x => x.t);
+    if (tc.length) { const turns = tc.reduce((a, x) => a + x.t.turns, 0), cost = tc.reduce((a, x) => a + x.t.cpt * x.t.turns, 0), hi = tc.slice().sort((a, b2) => b2.t.cpt - a.t.cpt)[0];
+      pts.push(`Turns: about ${b(int(turns))} a year at ${b(money(cost / turns))} each${fin(R.bench) ? ` against a ${money(R.bench)} benchmark` : ""}; highest ${esc(NAME(hi.k))} at ${money(hi.t.cpt)}.`); }
+    const ut = Ts.map(x => P(x.k).util).filter(u => u && u.occ >= 0.8);
+    if (ut.length) { const e = ut.reduce((a, u) => a + u.ws + u.trash, 0), bl = ut.reduce((a, u) => a + u.ws_billed + u.trash_billed, 0); pts.push(`Utilities at properties 80%+ occupied: ${b(pct(bl / e, 0))} billed back Jan–Oct, ${kmoney(e - bl)} not recovered.`); }
+    return card("Operations", lede, pts);
+  }
+  const HOME = { overview: homeOverview, leasing: homeLeasing, finance: homeFinance, ops: homeOps };
+
+  /* ---------------- placing it ---------------- */
+  function renderAM() {
+    const tab = typeof AM_TABS !== "undefined" ? AM_TABS.current() : null;
+    const sel = document.getElementById("projectSelector"), k = sel && sel.value;
+    const home = document.getElementById("plusStoryHome"), prop = document.getElementById("plusStoryProp");
+    try {
+      if (k === "tgcportfolio" && home && home.style.display !== "none") {
+        const f = HOME[tab || "overview"];
+        home.classList.toggle("ap-off", !f);
+        if (f) home.innerHTML = f(typeof AM_COVER_UI !== "undefined" ? AM_COVER_UI.filteredKeys() : Object.keys(AM_TRACKER));
+      }
+      if (k && k !== "tgcportfolio" && prop && prop.style.display !== "none") {
+        const fa = facts(k), f = PROP[tab || "overview"];
+        prop.classList.toggle("ap-off", !fa || !f);
+        if (fa && f) prop.innerHTML = f(k, fa);
+      }
+    } catch (e) { console.error("[AM story]", e); }
+  }
+  document.addEventListener("ap:tab", () => renderAM());
+  return { renderAM, card, facts, P, NAME, b, n_, listAnd, end, cap1, ptsTxt, sgn$, monthName, U, F };
+})();
+
+/* ---------- wire into the page's own renders ---------- */
+(function () {
+  if (typeof AM_PLUS === "undefined") return;
+  const rp = AM_PLUS.renderProperty, rc = AM_PLUS.renderCover;
+  AM_PLUS.renderProperty = function (k) { rp.apply(this, arguments); try { AM_LCHARTS.render(k); } catch (e) { console.error(e); } AM_STORY.renderAM(); };
+  AM_PLUS.renderCover = function (keys) { rc.apply(this, arguments); AM_STORY.renderAM(); };
+})();
+
+/* ============================================================
+   THE STORY ON THE OTHER PAGES: Lead Summary, Comp Analysis,
+   Re-Fi Modeling, Cash Flow Forecast and the Asset Directory.
+   These pages build their own figures; the story reads what the
+   page is showing, so it can never disagree with the cards under
+   it, and it says so when the page is on sample data.
+   ============================================================ */
+const AM_PAGESTORY = (() => {
+  const { esc } = AM_VIZ, S = AM_STORY, b = S.b;
+  const txt = el => (el ? el.textContent : "").replace(/\s+/g, " ").trim();
+  const vis = el => !!(el && el.offsetParent);
+  const num = s => { const m = String(s || "").replace(/,/g, "").match(/[−-]?\$?\d+(\.\d+)?/); if (!m) return null; const v = parseFloat(m[0].replace(/[$]/g, "").replace("−", "-")); return /^\(.*\)$/.test(String(s).trim()) ? -Math.abs(v) : v; };
+  const strip = root => [...(root ? root.querySelectorAll(".am-strip > div") : [])].map(d => ({ l: txt(d.querySelector("span")), v: txt(d.querySelector("strong")), e: txt(d.querySelector("em")) }));
+  const rowsOf = (table, needHead) => {
+    if (!table) return { head: [], rows: [] };
+    const hr = table.tHead && table.tHead.rows[table.tHead.rows.length - 1], head = hr ? [...hr.cells].map(c => txt(c).replace(/[▲▼]/g, "").trim()) : [];
+    const rows = [...table.tBodies].flatMap(tb => [...tb.rows]).filter(r => r.cells.length >= Math.max(2, head.length - 1) && !/excel-total|ps-section-header|excel-section-header/.test(r.className))
+      .map(r => { const o = { _tr: r }; [...r.cells].forEach((c, i) => { o[head[i] || i] = txt(c); }); return o; });
+    return { head, rows };
+  };
+  const col = (head, re) => head.find(h => re.test(h));
+  const sample = root => !!(root && root.querySelector(".excel-card-badge.is-sample"));
+  const n_ = S.n_, listAnd = S.listAnd;
+  const lc = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+  const low = s => String(s || "").toLowerCase();                                   // a label read mid-sentence
+  const neg = s => String(s || "").replace(/^\((.*)\)$/, "−$1");                   // ($539K) → −$539K
+  const mon = s => String(s || "").replace(/^([A-Z][a-z]{2}) (\d\d)$/, "$1 20$2");   // Dec 26 → Dec 2026
+  const ICON = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 3.9 3.9 1.6-3.9 1.6L8 12.5 6.4 8.6 2.5 7l3.9-1.6z" fill="currentColor"/><circle cx="13" cy="12.5" r="1.3" fill="currentColor"/><circle cx="3.2" cy="13" r="0.9" fill="currentColor"/></svg>`;
+  function card(topic, lede, pts, isSample) {
+    return `<div class="ap-story-in"><div class="ap-story-head"><span class="ap-story-badge">${ICON}This Week</span><span class="ap-story-topic">${esc(topic)}</span>${isSample ? `<span class="ap-story-flag">Sample Data</span>` : ""}<span class="ap-story-date">Read from the cards on this page</span></div>`
+      + `<p class="ap-story-lede">${lede}</p>${pts.filter(Boolean).length ? `<ul class="ap-story-pts">${pts.filter(Boolean).map(p => `<li>${p}</li>`).join("")}</ul>` : ""}</div>`;
+  }
+
+  /* ---------------- Lead Summary ---------------- */
+  function leads(root) {
+    const wb = root.querySelector("#lsWeekBody"); if (!vis(wb)) return null;
+    const chips = [...wb.querySelectorAll(".am-status-head .am-chip")].map(txt), why = txt(wb.querySelector(".am-status-why")), per = txt(wb.querySelector("#lsWeekLabel")) || "this period";
+    const st = {}; strip(wb).forEach(x => { st[x.l.toLowerCase()] = x; });
+    if (!st.leads) return null;
+    const lede = `${b(esc(chips[1] || "All communities"))}, ${esc(low(per))}: ${b(esc(st.leads.v))} leads became ${esc(st.tours ? st.tours.v : "—")} tours, ${esc(st.applications ? st.applications.v : "—")} applications and ${b(esc(st.leases ? st.leases.v : "—"))} leases${chips[0] ? `, ${esc(low(chips[0]))} overall` : ""}.`;
+    const pts = [];
+    if (why) pts.push(esc(S.end(why.replace(" · ", "; "))));
+    const tiles = [...wb.querySelectorAll(".am-tile")].map(t => ({ l: txt(t.querySelector(".am-tile-label")), v: txt(t.querySelector(".am-tile-value")), d: t.querySelector(".am-tile-delta"), bad: !!t.querySelector(".am-tile-delta.bad") }));
+    const below = tiles.filter(t => t.bad), above = tiles.filter(t => t.d && !t.bad);
+    if (tiles.length) pts.push(`${below.length ? `Below benchmark: ${listAnd(below.map(t => `${esc(low(t.l))} at ${esc(t.v)}`))}` : "Every stage is at or above benchmark"}${above.length && below.length ? `; at or above: ${listAnd(above.map(t => esc(low(t.l))))}` : ""}.`);
+    const ct = rowsOf(root.querySelector("#lsCommunitiesCard table")), lc2 = col(ct.head, /^Lead to Lease/i), nameC = ct.head[0];
+    if (lc2 && ct.rows.length > 2) {
+      const r = ct.rows.map(x => ({ n: x[nameC], v: num(x[lc2]) })).filter(x => x.v != null && x.n && !/total/i.test(x.n)).sort((a, c) => c.v - a.v);
+      if (r.length > 2) pts.push(`Best lead-to-lease: ${listAnd(r.slice(0, 2).map(x => `${esc(x.n)} (${x.v.toFixed(1)}%)`))}; lowest: ${listAnd(r.slice(-2).reverse().map(x => `${esc(x.n)} (${x.v.toFixed(1)}%)`))}.`);
+    }
+    const ag = [...root.querySelectorAll("#lsAgentsCard p, #lsAgentsCard .am-lede")].map(txt).find(t => /of leads in view/i.test(t));
+    if (ag) pts.push(esc(S.end(ag.split(". ")[0])));
+    return card("Lead Summary", lede, pts, sample(root));
+  }
+
+  /* ---------------- Comp Analysis ---------------- */
+  function comps(root) {
+    const land = root.querySelector("#cpLanding"), prop = root.querySelector("#cpProperty");
+    if (vis(land)) {
+      const t = rowsOf(land.querySelector("table")), pc = col(t.head, /^Position/i), ne = col(t.head, /Net Effective vs/i), nm = t.head[0];
+      if (!pc || !t.rows.length) return null;
+      const by = {}; t.rows.forEach(r => { (by[r[pc]] = by[r[pc]] || []).push(r); });
+      const order = Object.entries(by).sort((a, c) => c[1].length - a[1].length);
+      const lede = `${b(n_(t.rows.length, "property", "properties"))} against their comp sets: ${listAnd(order.map(([k, v]) => `${b(int(v.length))} ${esc(low(k))}`))}.`;
+      const pts = [];
+      const behind = (by["Behind the Market"] || []).map(r => ({ n: r[nm], v: num(r[ne]) })).sort((a, c) => (a.v || 0) - (c.v || 0));
+      if (behind.length) pts.push(`Behind the market on net effective: ${listAnd(behind.slice(0, 4).map(x => `${esc(x.n)} (${x.v != null ? `${x.v > 0 ? "+" : ""}${x.v.toFixed(1)}%` : "—"})`))}.`);
+      const above = (by["Priced Above the Market"] || []).map(r => ({ n: r[nm], v: num(r[ne]) })).sort((a, c) => (c.v || 0) - (a.v || 0));
+      if (above.length) pts.push(`Priced above: ${listAnd(above.slice(0, 4).map(x => `${esc(x.n)} (${x.v != null ? `+${x.v.toFixed(1)}%` : "—"})`))}.`);
+      const real = t.rows.filter(r => !/Sample/i.test(r[col(t.head, /^Comp Set/i)] || "")).map(r => r[nm]);
+      pts.push(real.length ? `Comp surveys on file for ${listAnd(real.map(esc))}; the rest show sample comps until a survey is loaded.` : "Every comp set here is sample data until a survey is loaded.");
+      return card("Comp Analysis", lede, pts, true);
+    }
+    if (vis(prop)) {
+      const pc = prop.querySelector("#cpPositionCard"); if (!pc) return null;
+      const chip = txt(pc.querySelector(".am-status-head .am-chip")), why = txt(pc.querySelector(".am-status-why"));
+      const lede = `${b(esc(chip))}. ${esc(why)}`;
+      const pts = [];
+      const ut = rowsOf(prop.querySelector("#cpUnitTypesCard table")), ws = col(ut.head, /Where We Sit/i), vm = col(ut.head, /Ours vs Median/i);
+      if (ws && ut.rows.length) pts.push(`By bed type: ${listAnd(ut.rows.filter(r => r[ut.head[0]] && r[ws]).map(r => `${esc(r[ut.head[0]])} ${esc(r[vm] || "")} vs the comp median (${esc(low(r[ws]))})`))}.`);
+      const cs = {}; strip(prop.querySelector("#cpConcessionsCard")).forEach(x => { cs[x.l.toLowerCase()] = x; });
+      if (cs["our weeks free"] && cs["comp average"]) pts.push(`Concessions: ${esc(cs["our weeks free"].v)} weeks free on new leases against a comp average of ${esc(cs["comp average"].v)}${cs.gap ? ` (${esc(cs.gap.v)} weeks)` : ""}.`);
+      const ps = {}; strip(pc).forEach(x => { ps[x.l.toLowerCase()] = x; });
+      if (ps["net effective"]) pts.push(`Net effective ${esc(ps["net effective"].v)} against ${esc(ps["net effective"].e.replace(/^Comp Median /i, "a comp median of ").replace(" · Rank", ", rank"))}.`);
+      return card("Comp Analysis", lede, pts, sample(prop));
+    }
+    return null;
+  }
+
+  /* ---------------- Re-Fi Modeling ---------------- */
+  function refi(root) {
+    const land = root.querySelector("#rfLanding"), prop = root.querySelector("#rfProperty");
+    if (vis(land)) {
+      const t = rowsOf(land.querySelector("table")), nm = t.head[0], mat = col(t.head, /^Maturity/i), ml = col(t.head, /Months Left/i), ds = col(t.head, /^DSCR/i), lt = col(t.head, /^LTV/i), tm = col(t.head, /^Timing/i), ln = col(t.head, /^Lender/i);
+      if (!mat || !t.rows.length) return null;
+      const soon = t.rows.filter(r => /6 Months/i.test(r[tm] || "")), yr = t.rows.filter(r => (num(r[ml]) || 99) <= 12);
+      const lede = `${b(n_(t.rows.length, "loan"))} on file. ${b(int(soon.length))} mature within six months and ${int(yr.length)} within a year.`;
+      const pts = [];
+      if (soon.length) pts.push(`Next up: ${listAnd(soon.slice(0, 4).map(r => `${esc(r[nm])} (${esc(r[ln] || "")}, ${esc(r[mat])}, DSCR ${esc(r[ds] || "—")})`))}.`);
+      const dsr = t.rows.map(r => ({ n: r[nm], v: num(r[ds]), s: r[ds] })).filter(x => x.v != null).sort((a, c) => a.v - c.v);
+      if (dsr.length) pts.push(`Thinnest coverage: ${listAnd(dsr.slice(0, 3).map(x => `${esc(x.n)} at ${esc(x.s)}`))}.`);
+      const ltv = t.rows.map(r => ({ n: r[nm], v: num(r[lt]), s: r[lt] })).filter(x => x.v != null).sort((a, c) => c.v - a.v);
+      if (ltv.length) pts.push(`Highest loan-to-value: ${listAnd(ltv.slice(0, 3).map(x => `${esc(x.n)} at ${esc(x.s)}`))}.`);
+      return card("Re-Fi Modeling", lede, pts, sample(root) || t.rows.some(r => /Sample/.test(r[col(t.head, /Model on File/i)] || "")));
+    }
+    if (vis(prop)) {
+      const t = rowsOf(prop.querySelector("#rfPathsCard table")); if (!t.rows.length) return null;
+      const nm = t.head[0], wh = t.head[1], cash = col(t.head, /Sponsor Cash/i), eq = col(t.head, /^Equity/i), irr = col(t.head, /IRR/i), mult = col(t.head, /Multiple/i);
+      const when = (wh || "").replace(/^What Happens in /i, "");
+      const best = t.rows.map(r => ({ r, v: num(r[irr]) })).filter(x => x.v != null).sort((a, c) => c.v - a.v)[0];
+      const free = t.rows.filter(r => num(r[cash]) === 0 && (num(r[eq]) || 0) === 0).map(r => r[nm]);
+      const lede = `At the ${esc(when || "maturity")} maturity, ${b(n_(t.rows.length, "debt path"))} are modeled${best ? `; ${b(esc(best.r[nm]))} returns the most to Class A at ${esc(best.r[irr])} IRR (${esc(best.r[mult])})` : ""}.`;
+      const pts = [];
+      if (free.length) pts.push(`No sponsor cash needed: ${listAnd(free.map(esc))}.`);
+      t.rows.filter(r => (num(r[cash]) || 0) > 0).forEach(r => pts.push(`${b(esc(r[nm]))} needs ${esc(r[cash])} of sponsor cash at the event: ${esc(S.end(lc(r[wh])))}`));
+      const top = prop.querySelector("#rfTopCard"), on = [...(top ? top.querySelectorAll(".am-fchip.on") : [])].map(txt);
+      if (on.length) pts.push(`Showing ${listAnd(on.map(x => esc(x)))}; change the case or path at the top to compare.`);
+      return card("Re-Fi Modeling", lede, pts, sample(prop));
+    }
+    return null;
+  }
+
+  /* ---------------- Cash Flow Forecast ---------------- */
+  function cash(root) {
+    const land = root.querySelector("#fcLanding"), prop = root.querySelector("#fcProperty");
+    if (vis(land)) {
+      const t = rowsOf(land.querySelector("#fcLandingCard table")); if (!t.rows.length) return null;
+      const nm = t.head[0], cf = col(t.head, /^Cash Flow After Debt/i), noi = col(t.head, /^NOI$/i), cov = col(t.head, /^Coverage/i), bk = col(t.head, /^Book/i), wi = col(t.head, /What-Ifs/i);
+      const R = t.rows.map(r => ({ n: r[nm], cf: num(r[cf]), cfs: r[cf], noi: num(r[noi]), cov: r[cov], lu: /Lease-Up/i.test(r[bk] || ""), wi: r[wi] && r[wi] !== "—" }));
+      const negs = R.filter(x => x.cf != null && x.cf < 0), negS = negs.filter(x => !x.lu);
+      const per = txt(land.querySelector(".am-fchip.on")) || "the window";
+      const lede = `Over the ${esc(low(per))}, ${b(n_(negs.length, "property", "properties"))} of ${int(R.length)} run negative cash flow after debt service${negS.length ? `, ${b(int(negS.length))} of them stabilized` : ", all of them in lease-up"}.`;
+      const pts = [];
+      if (negS.length) pts.push(`Stabilized and negative: ${listAnd(negS.slice(0, 4).map(x => `${esc(x.n)} (${esc(neg(x.cfs))})`))}.`);
+      const pos = R.filter(x => x.cf != null).sort((a, c) => c.cf - a.cf).slice(0, 3);
+      if (pos.length) pts.push(`Strongest cash flow: ${listAnd(pos.map(x => `${esc(x.n)} (${esc(neg(x.cfs))})`))}.`);
+      const edited = R.filter(x => x.wi).length;
+      pts.push(edited ? `${n_(edited, "property", "properties")} carry what-ifs; their changes lead the table.` : "No what-ifs applied yet: every figure is the current course.");
+      return card("Cash Flow Forecast", lede, pts, sample(land));
+    }
+    if (vis(prop)) {
+      const rp = rowsOf(prop.querySelector("#fcDriversCard table.fc-ripple")); if (!rp.rows.length) return null;
+      const r = l => rp.rows.find(x => x[rp.head[0]] === l), months = rp.head.slice(1);
+      const occ = r("Physical Occupancy"), noi = r("NOI"), rent = r("Rent per Occupied Home");
+      const course = /current course/i.test(txt(prop.querySelector("#fcTopCard")));
+      const lede = occ ? `Physical occupancy runs ${b(esc(occ[months[0]]))} in ${esc(mon(months[0]))}, ${esc(occ[months[2]] || "")} by ${esc(mon(months[2] || ""))} and ${b(esc(occ[months[months.length - 1]]))} by ${esc(mon(months[months.length - 1]))}${course ? " on the current course" : " with the what-ifs applied"}.` : "";
+      const pts = [];
+      if (noi) pts.push(`NOI per month: ${listAnd(months.map(m => `${esc(neg(noi[m]))} in ${esc(mon(m))}`))}.`);
+      if (rent) pts.push(`Rent per occupied home grows from ${esc(rent[months[0]])} to ${esc(rent[months[months.length - 1]])}.`);
+      const sr = prop.querySelector("#fcSensCard .fc-sens-row");
+      if (sr) { const sides = [...sr.querySelectorAll(".fc-sens-side")].map(x => ({ step: txt(x.querySelector("em")), cf: txt(x.querySelector("strong")) }));
+        if (sides.length === 2) pts.push(`Biggest lever on 12-month cash flow: ${esc(lc(txt(sr.querySelector(".fc-sens-label"))))}, where ${esc(sides[0].step)} moves it ${esc(sides[0].cf)} and ${esc(sides[1].step)} moves it ${esc(sides[1].cf)}.`); }
+      return lede ? card("Cash Flow Forecast", lede, pts, sample(prop)) : null;
+    }
+    return null;
+  }
+
+  /* ---------------- Asset Directory ---------------- */
+  function directory(root) {
+    const t = rowsOf(root.querySelector("#assetDirectoryTable")); if (!t.rows.length) return null;
+    const P = t.rows.filter(r => r._tr.classList.contains("ps-property-row"));
+    if (!P.length) return null;
+    const groups = [...root.querySelectorAll("#assetDirectoryTable tr.ps-section-header")].map(tr => ({ name: txt(tr.cells[0]).replace(/^[−+]\s*/, ""), n: P.filter(r => r._tr.dataset.parent === tr.dataset.section).length }));
+    const cnt = key => { const m = {}; P.forEach(r => { const v = (r[key] || "").trim(); if (v && v !== "—") m[v] = (m[v] || 0) + 1; }); return Object.entries(m).sort((a, c) => c[1] - a[1]); };
+    const units = P.reduce((a, r) => a + (num(r["Units"]) || 0), 0);
+    const lede = `${b(n_(P.length, "property", "properties"))} and ${b(int(units))} homes, managed by ${listAnd(groups.filter(g => g.n).map(g => `${esc(g.name)} (${int(g.n)})`))}.`;
+    const pts = [];
+    const rm = cnt("Regional Manager"); if (rm.length) pts.push(`Regional managers: ${listAnd(rm.slice(0, 5).map(([k, v]) => `${esc(k)} (${int(v)})`))}.`);
+    const mk = cnt("Market"); if (mk.length) pts.push(`Largest markets: ${listAnd(mk.slice(0, 4).map(([k, v]) => `${esc(k)} (${int(v)})`))}.`);
+    const ln = cnt("Lender"); if (ln.length) pts.push(`${n_(ln.length, "lender")}; most loans with ${listAnd(ln.slice(0, 3).map(([k, v]) => `${esc(k)} (${int(v)})`))}.`);
+    const eq = cnt("Equity Partner"); if (eq.length) pts.push(`Equity partners: ${listAnd(eq.slice(0, 4).map(([k, v]) => `${esc(k)} (${int(v)})`))}.`);
+    return card("Asset Directory", lede, pts, false);
+  }
+
+  const int = AM_VIZ.int;
+  const PAGES = { leadSummaryContent: leads, compAnalysisContent: comps, refiContent: refi, cashForecastContent: cash, assetDirectoryContent: directory };
+  function place(root, html) {
+    let el = root.querySelector(":scope > .ap-story");
+    if (!html) { if (el) el.hidden = true; return; }
+    if (!el) {
+      el = document.createElement("div"); el.className = "ap-story ap-story-page"; el.setAttribute("aria-label", "This week, in brief");
+      const head = root.querySelector(":scope > .ps-project-header");
+      if (head) head.after(el); else root.prepend(el);
+    }
+    el.hidden = false;
+    if (el.__html !== html) { el.__html = html; el.innerHTML = html; }
+  }
+  function render(id) {
+    const root = document.getElementById(id); if (!vis(root)) return;
+    let html = null; try { html = PAGES[id](root); } catch (e) { console.error("[AM page story]", id, e); }
+    place(root, html);
+  }
+  const timers = {};
+  const watch = id => {
+    const root = document.getElementById(id); if (!root || root.__apStory) return; root.__apStory = true;
+    new MutationObserver(ms => {
+      if (ms.every(m => m.target.closest && m.target.closest(".ap-story"))) return;
+      clearTimeout(timers[id]); timers[id] = setTimeout(() => render(id), 350);
+    }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+    render(id);
+  };
+  const scan = () => Object.keys(PAGES).forEach(watch);
+  new MutationObserver(scan).observe(document.body, { childList: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
+  return { render, scan };
 })();
 
 /* draw anything the page showed before this script loaded */

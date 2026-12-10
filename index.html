@@ -1960,6 +1960,48 @@ li.ap-caveat { color: var(--am-muted); }
   .main-grid.is-project.ap-tabbed { grid-template-areas: none !important; }
   .main-grid.is-project.ap-tabbed [id] { grid-area: auto !important; }
 }
+/* ===== phones only (12/10): filter bar, overdue notices, long tags, short headings, section bar, Re-Fi presets ===== */
+.am-m-only { display: none; }
+@media (max-width: 900px) {
+  .am-dk-only { display: none !important; }
+  .am-m-only { display: inline !important; }
+
+  /* 1) filters: one slim bar, count on the left, button on the right; options open beneath */
+  .financial-section.ap-filtercard { padding: 0.6rem 0.65rem 0.6rem 1.1rem; }
+  .ap-filtercard .am-mfilters { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "count row" "panel panel"; align-items: center; column-gap: 0.75rem; }
+  .ap-filtercard .am-mf-row { grid-area: row; display: block; }
+  .ap-filtercard .am-mf-count-line { grid-area: count; margin: 0; font-size: 0.8rem; color: var(--am-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ap-filtercard .am-mf-toggle { padding: 0.45rem 0.75rem; font-size: 0.82rem; }
+  .ap-filtercard .am-mf-panel { grid-area: panel; margin-top: 0.65rem; padding: 0.75rem 0.45rem 0.15rem 0; border-top: 1px solid var(--am-line); }
+
+  /* 2) move-outs past due / after the window: a clean list instead of a run-on line */
+  .ap-ntv > strong { display: block; margin-bottom: 0.35rem; }
+  .ap-ntv-list { display: block; border-top: 1px solid var(--am-line); }
+  .ap-ntv-sep { display: none; }
+  .ap-ntv-i { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0; border-bottom: 1px solid var(--am-line); }
+  .ap-ntv-u { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ap-ntv-i .am-tag { min-width: 0; margin: 0; padding: 0; background: none; font-size: 0.76rem; font-weight: 500; color: var(--am-muted);
+                      text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .am-lede.ap-ntv { margin-bottom: 1.1rem; }
+
+  /* 4) a long source tag sits under the title instead of squeezing it to one word a line */
+  .excel-card-header:has(.ap-badge-long) { flex-wrap: wrap; justify-content: flex-start; row-gap: 0.5rem; }
+  .excel-card-header:has(.ap-badge-long) > :first-child { flex: 1 0 100%; }
+  .excel-card-badge.ap-badge-long { white-space: normal; max-width: 100%; }
+
+  /* 6) the underline keeps pace with quick scrolling */
+  .am-subnav-ink { transition-duration: 0.16s, 0.16s; }
+  .am-ink-fast .am-subnav-ink { transition: none; }
+
+  /* 8) Re-Fi Modeling: Model, Case and Debt Path as tidy, even rows */
+  #rfTopCardBody .rf-presets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
+  #rfTopCardBody .rf-presets > .am-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  #rfTopCardBody .rf-presets > .am-filter > .am-filter-label { grid-column: 1 / -1; margin: 0; }
+  #rfTopCardBody .rf-presets > .am-filter > .am-fchip { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 2.3rem;
+                                                        padding: 0.35rem 0.5rem; border-radius: 10px; line-height: 1.2; min-width: 0; }
+  #rfTopCardBody .rf-presets > .am-filter > .am-fchip:last-child:nth-child(even) { grid-column: 1 / -1; }
+  #rfTopCardBody .rf-presets > .rf-spacer { margin: 0.1rem 0 0; justify-content: space-between; }
+}
 
 </style>
 </head>
@@ -2575,7 +2617,7 @@ li.ap-caveat { color: var(--am-muted); }
   <div id="assetDirectoryContent" style="display:none;">
     <div class="ps-project-header">
       <h2>Asset Directory</h2>
-      <h3>Managers, Partners, Lenders, &amp; More</h3>
+      <h3><span class="am-dk-only">Managers, Partners, Lenders, &amp; More</span><span class="am-m-only">Managers, Partners &amp; Lenders</span></h3>
     </div>
 
     <div class="financial-section excel-card am-freeze-card" id="assetDirectoryCardWrap">
@@ -5620,7 +5662,7 @@ const AM_SUBNAV = (() => {
 ["Cash Flow", "cashOutlookCard"], ["Debt", "propDebtCard"], ["Loan Terms", "plusLoanCard"], ["Partnership", "plusJvCard"], ["Budget vs Actuals", "budgetActualsCard"], ["Rent Roll", "rentRollSummaryCard"], ["Service", "workOrdersCard"], ["Unit Turns", "turnsWorkCard"],
 ["Turn Costs", "plusTurnCostCard"], ["Utilities", "plusUtilCard"], ["Reputation", "reputationCard"], ["Property Details", "propertyDetailsCard"]]
   };
-  let items = [], raf = null, pinned = null;
+  let items = [], raf = null, pinned = null, lastActive = null, lastSwitch = 0;
   const bar = () => document.getElementById("amSubnav");
   const height = () => { const b = bar(); return b && b.offsetParent !== null ? b.getBoundingClientRect().height : 0; };
 
@@ -5686,7 +5728,16 @@ const AM_SUBNAV = (() => {
     const inner = document.getElementById("amSubnavInner");
     if (inner && active) {
       const l = active.offsetLeft, r = l + active.offsetWidth;
-      if (l < inner.scrollLeft + 40 || r > inner.scrollLeft + inner.clientWidth - 40) inner.scrollTo({ left: Math.max(0, l - 80), behavior: "smooth" });
+      const out = l < inner.scrollLeft + 40 || r > inner.scrollLeft + inner.clientWidth - 40;
+      if (!window.matchMedia("(max-width: 900px)").matches) { if (out) inner.scrollTo({ left: Math.max(0, l - 80), behavior: "smooth" }); }
+      else if (active !== lastActive) {
+        /* phones: move the bar once per change, never every frame; while sections fly
+           past, jump rather than restart a smooth scroll, so the bar keeps pace */
+        const now = performance.now(), quick = now - lastSwitch < 450; lastSwitch = now;
+        inner.classList.toggle("am-ink-fast", quick);
+        if (out) inner.scrollTo({ left: Math.max(0, l - 80), behavior: quick ? "auto" : "smooth" });
+      }
+      lastActive = active;
     }
   }
   window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
@@ -7326,7 +7377,8 @@ async function renderProject(key) {
     mainGrid.classList.toggle("is-portfolio", isCover);
     mainGrid.classList.toggle("is-project", !isCover);
   }
-  content.querySelector(".project-header h2").textContent = project.name;
+  const __h2 = content.querySelector(".project-header h2");
+  if (project.name === "Asset Management Dashboard") __h2.innerHTML = 'Asset Management<span class="am-dk-only"> Dashboard</span>'; else __h2.textContent = project.name;
   content.querySelector(".project-header h3").textContent = project.location || "";
 
   COVER_CARD_IDS.forEach(id => setCardVisibility(id, isCover));
@@ -9167,7 +9219,7 @@ const AM_LEADS = (() => {
     root.id = "leadSummaryContent";
     root.style.display = "none";
     root.innerHTML = `
-      <div class="ps-project-header"><h2>Lead Summary</h2><h3>Conversion, Communities, Agents, &amp; Sources</h3></div>
+      <div class="ps-project-header"><h2>Lead Summary</h2><h3><span class="am-dk-only">Conversion, Communities, Agents, &amp; Sources</span><span class="am-m-only">Conversion, Agents &amp; Sources</span></h3></div>
       <div class="main-grid is-portfolio">
         ${card("lsConversionCard", "Lead Conversion")}
         <hr class="home-divider">
@@ -9272,12 +9324,13 @@ const AM_LEADS = (() => {
   function clampCards() {
     const pad = stickyTop() * 2;
     frozen().forEach(({ card: el }) => {
+      if (window.matchMedia("(max-width: 900px)").matches) { el.style.maxHeight = ""; el.style.overflow = ""; el.style.minHeight = ""; return; }
       el.style.minHeight = "0"; el.style.boxSizing = "border-box"; el.style.overflow = "hidden";
       el.style.maxHeight = `calc(100vh - ${pad}px)`; el.style.maxHeight = `calc(100dvh - ${pad}px)`;
     });
   }
   function ctx() {
-    if (!isOpen()) return null;
+    if (!isOpen() || window.matchMedia("(max-width: 900px)").matches) return null;   // phones scroll natively
     const TOP = stickyTop();
     let best = null, bestTop = null;
     for (const t of frozen()) {
@@ -9396,7 +9449,7 @@ const AM_LEADS = (() => {
       e.preventDefault();
       pending += dy;
       if (!raf) raf = requestAnimationFrame(flush);
-    }, { passive: false });
+    }, { passive: window.matchMedia("(max-width: 900px)").matches });
     const endTouch = () => {
       const fling = tracking && axis === "y" && Math.abs(vel) > 1 && tc;
       if (raf) { cancelAnimationFrame(raf); raf = null; }
@@ -10055,7 +10108,7 @@ const AM_XP = (() => {
       const dy = lastY - y, now = performance.now(), dt = Math.max(1, now - lastT);
       vel = Math.max(-60, Math.min(60, dy * (16 / dt))); lastY = y; lastT = now;
       e.preventDefault(); pending += dy; if (!raf) raf = requestAnimationFrame(flush);
-    }, { passive: false });
+    }, { passive: window.matchMedia("(max-width: 900px)").matches });
     const endTouch = () => { const fling = tracking && axis === "y" && Math.abs(vel) > 1 && tc; if (raf) { cancelAnimationFrame(raf); raf = null; } pending = 0; tracking = false; axis = null; if (fling) raf = requestAnimationFrame(glide); else tc = null; };
     document.addEventListener("touchend", endTouch, { passive: true });
     document.addEventListener("touchcancel", endTouch, { passive: true });
@@ -14043,7 +14096,7 @@ const AM_FC_PAGE = (() => {
     root = document.createElement("div");
     root.id = "cashForecastContent"; root.style.display = "none";
     root.innerHTML = `
-      <div class="ps-project-header"><h2>Cash Flow Forecast</h2><h3 id="fcSubtitle">What-Ifs, Ripple Effects &amp; Monthly Cash Flow</h3></div>
+      <div class="ps-project-header"><h2>Cash Flow Forecast</h2><h3 id="fcSubtitle"><span class="am-dk-only">What-Ifs, Ripple Effects &amp; Monthly Cash Flow</span><span class="am-m-only">What-Ifs &amp; Monthly Cash Flow</span></h3></div>
       <div class="main-grid is-portfolio" id="fcLanding">${X.card("fcPortCard", "Portfolio Levers &amp; Results")}<hr class="home-divider">${X.card("fcLandingCard", "Every Property", null, true)}</div>
       <div class="main-grid is-portfolio" id="fcProperty" style="display:none;">
         ${X.card("fcTopCard", "What-If Levers &amp; Results")}
@@ -14160,7 +14213,7 @@ const AM_FC_PAGE = (() => {
     $("fcProperty").style.display = comm === "all" ? "none" : "";
     if (comm === "all") {
       cur = null;
-      $("fcSubtitle").textContent = "What-Ifs, Ripple Effects & Monthly Cash Flow";
+      $("fcSubtitle").innerHTML = '<span class="am-dk-only">What-Ifs, Ripple Effects &amp; Monthly Cash Flow</span><span class="am-m-only">What-Ifs &amp; Monthly Cash Flow</span>';
       renderPortfolio();
       X.subnav("Cash Flow Forecast", [["Portfolio Levers", "fcPortCard"], ["Every Property", "fcLandingCard"]]);
     } else {
@@ -14273,6 +14326,7 @@ const AM_PLUS = (() => {
     if (typeof setBadge === "function") setBadge(el, text); else { el.textContent = text; el.style.display = text ? "inline-block" : "none"; }
     el.classList.toggle("is-sample", kind === "sample");
     el.classList.toggle("is-tracker", kind !== "sample" && !!text);
+    el.classList.toggle("ap-badge-long", (text || "").length > 30);   // phones: a tag this long sits under the title
   }
   function fill(id, html, badgeText, kind) { const el = $(id + "Body"); if (el) el.innerHTML = html; if (badgeText !== undefined) badge(id, badgeText, kind); }
 
@@ -14794,10 +14848,11 @@ const AM_PLUS = (() => {
     const tot = ms.map(m => recs.reduce((a, r) => { const b = r.m && r.m[m]; return b ? { ntv: a.ntv + b.ntv, open: a.open + b.open } : a; }, { ntv: 0, open: 0 }));
     const od = [], lt = []; let nod = 0;
     (keys || []).forEach(k => { const r = (P(k) || {}).ntv; if (!r) return; (r.overdue || []).forEach(x => od.push({ k, ...x })); (r.later || []).forEach(x => lt.push({ k, ...x })); nod += (r.nodate || []).length; });
-    const list = a => a.map(x => `${esc(x.unit)} <span class="am-tag">${esc(NAME(x.k))} · ${esc(x.out)}</span>`).join(", ");
+    /* inline on desktop exactly as before; phones lay the same spans out as a tidy list */
+    const list = a => `<span class="ap-ntv-list">${a.map((x, i) => `<span class="ap-ntv-i"><span class="ap-ntv-u">${esc(x.unit)}</span> <span class="am-tag">${esc(NAME(x.k))} · ${esc(x.out)}</span></span>${i < a.length - 1 ? '<span class="ap-ntv-sep">, </span>' : ""}`).join("")}</span>`;
     fill("plusNotices", strip(ms.map((m, i) => [`${monLbl(m)}${m === cur ? " · this month" : ""}`, int0(tot[i].ntv), `notices to vacate · ${int0(tot[i].open)} leases still open`]), Math.max(3, ms.length))
-      + (od.length ? `<p class="am-lede am-neg"><strong>${od.length} move-out date${od.length === 1 ? "" : "s"} already passed, unit still on notice:</strong> ${list(od)}.</p>` : "")
-      + (lt.length ? `<p class="am-lede"><strong>${lt.length} notice${lt.length === 1 ? "" : "s"} with a move-out after ${monLbl(ms[ms.length - 1])}:</strong> ${list(lt)}.</p>` : "")
+      + (od.length ? `<p class="am-lede am-neg ap-ntv"><strong>${od.length} move-out date${od.length === 1 ? "" : "s"} already passed, unit still on notice:</strong> ${list(od)}<span class="ap-ntv-sep">.</span></p>` : "")
+      + (lt.length ? `<p class="am-lede ap-ntv"><strong>${lt.length} notice${lt.length === 1 ? "" : "s"} with a move-out after ${monLbl(ms[ms.length - 1])}:</strong> ${list(lt)}<span class="ap-ntv-sep">.</span></p>` : "")
       + (nod ? `<p class="am-lede"><strong>${nod} notice${nod === 1 ? "" : "s"} carry no expected move-out date</strong> and cannot be placed in a month; worth fixing at the property.</p>` : "")
       + table(th(["Property", ...ms.map(m => `${monLbl(m)} Notices`), ...ms.map(m => `${monLbl(m)} Still Open`)]),
         (keys || []).filter(k => (P(k) || {}).ntv).map(k => { const r = P(k).ntv; return `<tr><td class="excel-row-label">${goto(k, "noticesCard")}</td>${ms.map(m => num(int0((r.m[m] || {}).ntv || 0))).join("")}${ms.map(m => num(int0((r.m[m] || {}).open || 0))).join("")}</tr>`; }).join(""))

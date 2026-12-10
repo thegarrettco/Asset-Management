@@ -2007,6 +2007,10 @@ li.ap-caveat { color: var(--am-muted); }
 @media (max-width: 900px) {
   .am-freeze-wrap.am-freeze-wrap, .am-freeze-wrap.am-freeze-wrap.has-x-scroll { touch-action: pan-y !important; }
 }
+/* phones: a status tag in a table uses the table's own text size, so it no longer reads larger than the row */
+@media (max-width: 900px) {
+  table .am-chip { font-size: 1em; padding: 0.22em 0.62em; line-height: 1.25; }
+}
 
 /* ===== AM STORY: summary cards, card charts, unit links, lightbox ===== */
 

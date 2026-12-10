@@ -2002,6 +2002,11 @@ li.ap-caveat { color: var(--am-muted); }
   #rfTopCardBody .rf-presets > .am-filter > .am-fchip:last-child:nth-child(even) { grid-column: 1 / -1; }
   #rfTopCardBody .rf-presets > .rf-spacer { margin: 0.1rem 0 0; justify-content: space-between; }
 }
+/* phones: the clipping frame the locked table's rows slide inside (see AM_PHONE_LOCK) */
+@media (max-width: 900px) {
+  .am-yclip { position: relative; overflow: hidden; border-radius: 12px; flex: none; min-height: 0; }
+  .am-yclip > .am-freeze-wrap { will-change: transform; }
+}
 
 </style>
 </head>
@@ -5876,13 +5881,36 @@ const AM_PHONE_LOCK = (() => {
   const barH = () => { const b = document.getElementById("amSubnav"); return b && !b.hidden && b.offsetParent !== null ? b.getBoundingClientRect().height : 0; };
   const lockTop = () => barH() + GAP;
 
+  /* The rows move by a transform on the table's scroll box, inside a plain clipping
+     frame. The box itself only ever scrolls sideways, so nothing a finger does on it
+     can snap a hidden vertical position back to the top. The header cells take the
+     opposite transform, so they stay pinned at the top of the window. */
+  const clipOf = wrap => (wrap.parentElement && wrap.parentElement.classList.contains("am-yclip")) ? wrap.parentElement : null;
+  const mo = "MutationObserver" in window ? new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(sync); }) : null;
+  const watched = new WeakSet();
+  function headCells(wrap) {
+    const t = wrap.querySelector("table"), h = t && t.tHead;
+    if (!h) return [];
+    if (wrap.__head !== h) { wrap.__head = h; wrap.__ths = [...h.querySelectorAll("th")]; }
+    return wrap.__ths;
+  }
+  function place(wrap, p) {
+    const v = p > 0.5 ? Math.round(p * 100) / 100 : 0, ths = headCells(wrap);
+    if (wrap.__p !== v) { wrap.__p = v; wrap.style.transform = v ? `translate3d(0, ${-v}px, 0)` : ""; }
+    ths.forEach(th => { if (th.__p !== v) { th.__p = v; th.style.transform = v ? `translate3d(0, ${v}px, 0)` : ""; } });
+  }
+
   function unwrap(card) {
+    const wrap = card.querySelector(".am-freeze-wrap");
+    if (wrap) {
+      place(wrap, 0);
+      const clip = clipOf(wrap); if (clip) { clip.parentElement.insertBefore(wrap, clip); clip.remove(); }
+      wrap.style.maxHeight = wrap.style.overflowY = "";
+    }
     const run = card.parentElement;
     if (!run || !run.classList.contains("am-runway")) return;
     run.parentElement.insertBefore(card, run); run.remove();
     card.style.position = card.style.top = "";
-    const wrap = card.querySelector(".am-freeze-wrap");
-    if (wrap) { wrap.style.maxHeight = wrap.style.overflowY = ""; }
   }
 
   function layout() {
@@ -5905,13 +5933,19 @@ const AM_PHONE_LOCK = (() => {
       }
       run.style.display = hidden ? "none" : "";
       if (hidden) return;
+      let clip = clipOf(wrap);
+      if (!clip) { clip = document.createElement("div"); clip.className = "am-yclip"; wrap.parentElement.insertBefore(clip, wrap); clip.appendChild(wrap); }
+      if (mo && !watched.has(wrap)) { mo.observe(wrap, { childList: true, subtree: true }); watched.add(wrap); }
       /* size the table window so the whole card fits on screen while locked */
+      place(wrap, 0);
+      if (wrap.scrollTop) wrap.scrollTop = 0;
+      clip.style.height = "";
       wrap.style.overflowY = "hidden";
       wrap.style.maxHeight = "none";
-      const nonTable = card.offsetHeight - wrap.offsetHeight;
+      const nonTable = card.offsetHeight - clip.offsetHeight;
       const windowH = Math.max(220, Math.floor(vh - top - nonTable - GAP));
-      wrap.style.maxHeight = `${windowH}px`;
-      const extra = Math.max(0, wrap.scrollHeight - wrap.clientHeight);
+      const extra = Math.max(0, Math.ceil(wrap.offsetHeight - windowH));
+      clip.style.height = extra ? `${windowH}px` : "";
       card.style.position = extra ? "sticky" : "";
       card.style.top = extra ? `${top}px` : "";
       run.style.height = extra ? `${card.offsetHeight + extra}px` : "";
@@ -5925,10 +5959,10 @@ const AM_PHONE_LOCK = (() => {
     if (!mq.matches) return;
     const top = lockTop();
     document.querySelectorAll(".am-runway").forEach(run => {
-      const extra = +run.dataset.extra || 0; if (!extra || run.style.display === "none") return;
       const wrap = run.querySelector(".am-freeze-wrap"); if (!wrap) return;
-      const p = Math.max(0, Math.min(extra, top - run.getBoundingClientRect().top));
-      if (Math.abs(wrap.scrollTop - p) > 0.5) wrap.scrollTop = p;
+      const extra = +run.dataset.extra || 0;
+      if (!extra || run.style.display === "none") { place(wrap, 0); return; }
+      place(wrap, Math.max(0, Math.min(extra, top - run.getBoundingClientRect().top)));
     });
   }
   window.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });

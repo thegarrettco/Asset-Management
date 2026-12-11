@@ -1912,8 +1912,9 @@ hr.home-divider {
 .excel-table tr.ap-grp > td { font-weight: 600; background: #f7f9fb; }
 .excel-table tr.ap-grp:hover > td { background: #eef3f8; }
 .excel-table tr.ap-sub > td { font-size: 0.92em; }
-.ap-ind { padding-left: 1.4rem !important; display: inline-block; }
-td.ap-ind { padding-left: 1.6rem !important; }
+span.ap-ind { padding-left: 1.4rem !important; display: inline-block; }
+/* a cell stays a table cell, so its column's divider runs as one straight line */
+td.ap-ind { padding-left: 1.6rem !important; display: table-cell; }
 .ap-caret { display: inline-block; width: 1rem; color: var(--am-muted); }
 .ap-sub2 { display: block; font-size: 0.72rem; color: var(--am-muted); font-weight: 400; white-space: nowrap; }
 .excel-table td.ap-up { box-shadow: inset 0 -2px 0 var(--am-ok); }

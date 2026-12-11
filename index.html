@@ -2074,6 +2074,36 @@ button.ap-ulink { cursor: pointer; }
 .ap-more-btn:focus-visible { outline: 2px solid var(--primary, #0070b9); outline-offset: 2px; border-radius: 4px; }
 .ap-more-body { margin-top: 0.35rem; }
 .ap-noviz .ap-more { margin-top: 0; }
+.ap-more-head { display: none; }
+/* wide screens: the numbers open in a full-width row under the four cards; each open card adds a panel
+   (1 = full width, 2 = halves, 3 = thirds, 4 = quarters), so the cards keep their size and the page shifts down */
+.ap-numbers-row { display: grid; grid-template-columns: repeat(var(--ap-n, 1), minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.5rem; min-width: 0; }
+.ap-numbers-row.is-empty { display: none; }
+.main-grid.ap-tabbed .phs-profit-row.ap-off + .ap-numbers-row { display: none; }
+@media (min-width: 901px) and (max-width: 1250px) {
+  /* not enough room for four tables side by side: two per line */
+  .ap-numbers-row { grid-template-columns: repeat(var(--ap-n2, 1), minmax(0, 1fr)); }
+}
+@media (max-width: 900px) { .ap-numbers-row { display: none !important; } }
+.ap-numbers-row > .ap-more-body {
+  margin: 0; min-width: 0; display: flex; flex-direction: column;
+  background: #fff; border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 16px; padding: 1.1rem 1.5rem 1.4rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+.ap-numbers-row > .ap-more-body[hidden] { display: none; }
+.ap-numbers-row > .ap-more-body.ap-fresh { animation: apPopIn 0.22s cubic-bezier(.2, .8, .2, 1); }
+.ap-numbers-row > .ap-more-body > .liquid-table-wrap { flex: 1 1 auto; }
+.ap-numbers-row .ap-more-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  margin: 0 0 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--am-line, #e6eaef);
+  font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--secondary, #333e4e);
+}
+.ap-more-head em { font-style: normal; color: #6b7685; }
+.ap-more-x { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border: 0; border-radius: 50%;
+             background: none; color: #6b7685; cursor: pointer; }
+.ap-more-x:hover { background: rgba(0, 112, 185, 0.08); color: var(--primary, #0070b9); }
+.ap-more-x:focus-visible { outline: 2px solid var(--primary, #0070b9); outline-offset: 1px; }
+@keyframes apPopIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 /* ---- one readout for every chart ---- */
 .ap-tip { position: fixed; z-index: 10050; display: none; max-width: 290px; padding: 0.5rem 0.65rem; border-radius: 10px; pointer-events: none;
@@ -15469,6 +15499,7 @@ const AM_LCHARTS = (() => {
   const num = s => { const m = String(s == null ? "" : s).replace(/,/g, "").match(/[−-]?\d+(\.\d+)?/); return m ? parseFloat(m[0].replace("−", "-")) : 0; };
   const cls = r => r && r.status === "pos" ? "am-pos" : r && r.status === "neg" ? "am-neg" : "";
 
+  const CARDS = ["renewalsCard", "leasingFunnelCard", "noticesCard", "delinquencyCard"];
   function shell(cardId) {
     const card = document.getElementById(cardId); if (!card) return null;
     /* one body element, so the card keeps its two rows (header, body) in the four-up row's shared grid */
@@ -15478,21 +15509,55 @@ const AM_LCHARTS = (() => {
       const vb = document.createElement("div"); vb.className = "ap-vbody";
       viz = document.createElement("div"); viz.className = "ap-viz";
       more = document.createElement("div"); more.className = "ap-more";
-      more.innerHTML = `<button type="button" class="ap-more-btn" aria-expanded="false"><span class="ap-more-lbl">Show the numbers</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ap-more-body" hidden></div>`;
-      card.insertBefore(vb, wrap); vb.appendChild(viz); vb.appendChild(more); more.querySelector(".ap-more-body").appendChild(wrap);
-      more.querySelector(".ap-more-btn").addEventListener("click", () => setOpen(card, !open[cardId]));
+      const title = (card.querySelector(".excel-card-title") || {}).textContent || "";
+      more.innerHTML = `<button type="button" class="ap-more-btn" aria-expanded="false"><span class="ap-more-lbl">Show the numbers</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ap-more-body" hidden><div class="ap-more-head"><span>${esc(title)} <em>· the numbers</em></span><button type="button" class="ap-more-x" aria-label="Close the numbers"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div>`;
+      card.insertBefore(vb, wrap); vb.appendChild(viz); vb.appendChild(more);
+      const body = more.querySelector(".ap-more-body"); body.appendChild(wrap); body.dataset.card = cardId; card.__apBody = body;
+      more.querySelector(".ap-more-btn").addEventListener("click", () => setOpen(card, !open[cardId], true));
+      body.querySelector(".ap-more-x").addEventListener("click", () => { setOpen(card, false); more.querySelector(".ap-more-btn").focus(); });
     }
-    return { card, viz, more };
+    return { card, viz, more, body: card.__apBody };
   }
-  function setOpen(card, on) {
+  /* On wide screens the numbers open in a full-width row under the four cards: one open card's
+     numbers take the whole row, two split it in half, and so on, always in the cards' order.
+     The cards themselves never change size. On phones the cards stack, so the numbers open in place. */
+  const wide = () => window.matchMedia("(min-width: 901px)").matches;
+  function numbersRow() {
+    const pr = document.querySelector(".phs-profit-row"); if (!pr) return null;
+    let row = pr.nextElementSibling;
+    if (!row || !row.classList.contains("ap-numbers-row")) { row = document.createElement("div"); row.className = "ap-numbers-row"; pr.after(row); }
+    return row;
+  }
+  function place() {
+    const row = numbersRow();
+    CARDS.forEach(id => {
+      const card = document.getElementById(id), body = card && card.__apBody; if (!body) return;
+      const out = row && wide() && !card.classList.contains("ap-noviz") && !!open[id] && getComputedStyle(card).display !== "none";
+      if (out) { if (body.parentElement !== row) row.appendChild(body); }
+      else { const more = card.querySelector(":scope > .ap-vbody > .ap-more"); if (more && body.parentElement !== more) more.appendChild(body); }
+    });
+    if (!row) return;
+    CARDS.forEach(id => { const c = document.getElementById(id), b = c && c.__apBody; if (b && b.parentElement === row) row.appendChild(b); });   // keep the cards' order
+    row.style.setProperty("--ap-n", Math.max(1, row.children.length)); row.style.setProperty("--ap-n2", Math.min(2, Math.max(1, row.children.length)));
+    row.classList.toggle("is-empty", !row.children.length);
+  }
+  function setOpen(card, on, fromClick) {
     open[card.id] = on;
-    const b = card.querySelector(".ap-more-btn"), body = card.querySelector(".ap-more-body");
+    const b = card.querySelector(".ap-more-btn"), body = card.__apBody;
     if (!b || !body) return;
     body.hidden = !on; b.setAttribute("aria-expanded", on); b.classList.toggle("on", on);
     b.querySelector(".ap-more-lbl").textContent = on ? "Hide the numbers" : "Show the numbers";
+    if (on && fromClick) body.classList.remove("ap-fresh"), void body.offsetWidth, body.classList.add("ap-fresh");
+    place();
+    if (on && fromClick && wide()) requestAnimationFrame(() => {
+      const r = body.getBoundingClientRect(), over = r.bottom - window.innerHeight + 24;
+      if (over > 0) window.scrollBy({ top: Math.min(over, Math.max(0, r.top - 140)), behavior: "smooth" });
+    });
   }
+  window.matchMedia("(min-width: 901px)").addEventListener("change", place);
+  document.addEventListener("ap:tab", place);
   /* no chart for this source (sample, live feed, or a pending overlay): show the table as before */
-  function tableOnly(s) { s.viz.hidden = true; s.card.classList.add("ap-noviz"); s.more.querySelector(".ap-more-btn").hidden = true; s.more.querySelector(".ap-more-body").hidden = false; }
+  function tableOnly(s) { s.viz.hidden = true; s.card.classList.add("ap-noviz"); s.more.querySelector(".ap-more-btn").hidden = true; s.body.hidden = false; place(); }
   function chartMode(s) { s.viz.hidden = false; s.card.classList.remove("ap-noviz"); s.more.querySelector(".ap-more-btn").hidden = false; setOpen(s.card, !!open[s.card.id]); }
   const fromTracker = id => document.getElementById(id)?.classList.contains("is-tracker");
 

@@ -2614,6 +2614,7 @@ html.ap-lb-open { overflow: hidden; }
 
           <div class="financial-section excel-card" id="plusLoanCard"><div class="excel-card-header"><h4 class="excel-card-title" style="margin:0;">Loan Terms &amp; Tests</h4><div class="excel-card-badge" id="plusLoanBadge" style="display:none;"></div></div><div id="plusLoanBody"></div></div>
           <div class="financial-section excel-card" id="plusJvCard"><div class="excel-card-header"><h4 class="excel-card-title" style="margin:0;">Partnership, Guaranties &amp; Waterfall</h4><div class="excel-card-badge" id="plusJvBadge" style="display:none;"></div></div><div id="plusJvBody"></div></div>
+          <div class="financial-section excel-card" id="drawsCashCard"><div class="excel-card-header"><h4 class="excel-card-title" style="margin:0;">Loan Draws &amp; Cash Balance</h4><div class="excel-card-badge" id="drawsCashCardBadge" style="display:none;"></div></div><div id="drawsCashCardBody"></div></div>
           <div class="financial-section excel-card am-freeze-card" id="budgetActualsCard">
             <div class="excel-card-header">
               <h4 class="excel-card-title" style="margin:0;">Budget vs Actuals</h4>
@@ -2710,6 +2711,9 @@ html.ap-lb-open { overflow: hidden; }
           <div class="financial-section excel-card" id="plusUtilCard"><div class="excel-card-header"><h4 class="excel-card-title" style="margin:0;">Utility Recovery</h4><div class="excel-card-badge" id="plusUtilBadge" style="display:none;"></div></div><div id="plusUtilBody"></div></div>
         </div>
         <div class="phs-full-row">
+          <div class="financial-section excel-card" id="contractsPropCard"><div class="excel-card-header"><h4 class="excel-card-title" style="margin:0;">Contracts &amp; Renewals</h4><div class="excel-card-badge" id="contractsPropCardBadge" style="display:none;"></div></div><div id="contractsPropCardBody"></div></div>
+        </div>
+        <div class="phs-full-row">
           <div class="financial-section excel-card am-freeze-card" id="technicianCard">
             <div class="excel-card-header">
               <h4 class="excel-card-title" style="margin:0;">Service Team Turnaround &amp; Efficiency</h4>
@@ -2763,6 +2767,14 @@ html.ap-lb-open { overflow: hidden; }
 
         <div class="map-section" id="mapCard" style="display:none;">
           <iframe allowfullscreen loading="lazy" title="Property map"></iframe>
+        </div>
+
+        <div class="property-details" id="marketSnapCard" style="display:none;">
+          <div class="card-header">
+            <h4 class="excel-card-title" style="margin:0;">Market Snapshot</h4>
+            <div class="excel-card-badge" id="marketSnapCardBadge" style="display:none;"></div>
+          </div>
+          <div id="marketSnapCardBody"></div>
         </div>
       </div>
 
@@ -12155,7 +12167,7 @@ const AM_REFI = (() => {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const CARD_SEL = ".excel-card, .property-details, .rendering-section, .map-section, .project-header, .ps-project-header";
-  const PAGES = ["projectContent", "assetDirectoryContent", "leadSummaryContent", "compAnalysisContent", "refiContent", "cashForecastContent"];
+  const PAGES = ["projectContent", "assetDirectoryContent", "leadSummaryContent", "compAnalysisContent", "refiContent", "cashForecastContent", "contractLogsContent", "loanDrawsContent", "marketResearchContent"];
   const BLOCKERS = ["egLoadingOverlay", "egAuthSpinnerOverlay", "egAuthOverlay", "projectLoadingOverlay"];
   const EASE = "cubic-bezier(.16,.84,.3,1)";
   const state = new WeakMap();          // card -> { wait, seen, rows, chart, tiles }
@@ -12183,6 +12195,7 @@ const AM_REFI = (() => {
     const ls = $("leadSummaryContent"), dir = $("assetDirectoryContent"), pc = $("projectContent");
     const cp = $("compAnalysisContent"), rf = $("refiContent");
     const fc = $("cashForecastContent"); if (shown(fc)) return "fc:" + (fc.dataset.view || "");
+    for (const id of ["contractLogsContent", "loanDrawsContent", "marketResearchContent"]) { const x = $(id); if (shown(x)) return id + ":" + (x.dataset.view || ""); }
     if (shown(cp)) return "cp:" + (cp.dataset.view || "");
     if (shown(rf)) return "rf:" + (rf.dataset.view || "");
     if (shown(ls)) return "ls";
@@ -15186,12 +15199,12 @@ const AM_TABS = (() => {
       ["ops", "Operations", ["coverServiceSummaryCard", "coverTurnsCard", "plusTurnScoreCard", "plusUtilHomeCard", "coverReputationSummaryCard"]],
       ["sources", "Sources", ["plusSourcesCard"]]],
     property: [
-      ["overview", "Overview", ["amStatusCard", "leasingCard", "weeklyLeasingPerformanceCard", "occupancyBudgetCard", "renewalsCard", "leasingFunnelCard", "noticesCard", "delinquencyCard", "amNotesCard", "propertyDetailsCard", "galleryCard", "mapCard"]],
+      ["overview", "Overview", ["amStatusCard", "leasingCard", "weeklyLeasingPerformanceCard", "occupancyBudgetCard", "renewalsCard", "leasingFunnelCard", "noticesCard", "delinquencyCard", "amNotesCard", "propertyDetailsCard", "galleryCard", "mapCard", "marketSnapCard"]],
       ["leasing", "Leasing", ["plusWeeklyCard", "plusScoreCard", "plusAppsCard", "askedSignedCard", "plusVacCard", "futureExposureCard", "delqUnitsCard"]],
       ["pricing", "Pricing", ["pricingCard", "priceLadderCard", "askingHistoryCard", "plusHistCard", "plusEffCard", "plusBooksCard", "concTruthCard", "plusConcCard", "tradeOutsCard"]],
       ["renewals", "Renewals", ["plusRenewCard", "plusPushCard", "leaseExpirationsCard", "plusTermCard"]],
-      ["finance", "Financials & Capital", ["cashOutlookCard", "propDebtCard", "plusLoanCard", "plusJvCard", "budgetActualsCard", "rentRollSummaryCard", "rentRollCard", "assetManagementCard"]],
-      ["ops", "Operations", ["workOrdersCard", "reputationCard", "turnsWorkCard", "turnLogCard", "plusTurnCostCard", "plusUtilCard", "technicianCard", "reviewsCard", "turnsCard"]]]
+      ["finance", "Financials & Capital", ["cashOutlookCard", "propDebtCard", "plusLoanCard", "plusJvCard", "drawsCashCard", "budgetActualsCard", "rentRollSummaryCard", "rentRollCard", "assetManagementCard"]],
+      ["ops", "Operations", ["workOrdersCard", "reputationCard", "turnsWorkCard", "turnLogCard", "plusTurnCostCard", "plusUtilCard", "contractsPropCard", "technicianCard", "reviewsCard", "turnsCard"]]]
   };
   const cur = { cover: "overview", property: "overview" };
   let kind = null;
@@ -16385,5 +16398,1802 @@ const AM_PAGESTORY = (() => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", late);
 })();
 </script>
+<!-- ===== CONTRACT LOGS, LOAN DRAWS & MARKET RESEARCH ===== -->
+<style>
+/* Contract Logs, Loan Draws and Market Research pages, and their cards on the
+   property page. Cards, tables, tiles, chips, fields and charts are the
+   dashboard's own; this adds the page padding, open detail rows, the forms
+   and the map. */
+#contractLogsContent, #loanDrawsContent, #marketResearchContent { padding: 2rem 5%; animation: fadeIn 0.6s ease-in-out; }
+#contractLogsContent .am-chart, #loanDrawsContent .am-chart, #marketResearchContent .am-chart, #drawsCashCard .am-chart { overflow: visible; }
+#clMain, #ldLanding, #ldProperty, #mrLanding, #mrProperty { margin-bottom: 4rem; }
+.x3-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin-bottom: 0.9rem; }
+.x3-toolbar > .am-lede { flex: 1 1 420px; }
+.x3-toolbar .x3-spacer { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.am-btn-seg-row { display: inline-flex; }
+tr.x3-click { cursor: pointer; }
+.excel-table tr.x3-click:hover td { background: #f4f8fb; }
+.excel-table tr.x3-row-open > td { background: #eef5fb; }
+.excel-table tr.x3-row-open > td:first-child { background: #e3eef7; }
+.excel-table tr.x3-click:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+/* an open row: what the contract or draw holds, across the visible width of its table */
+.x3-detail { position: sticky; left: 0; box-sizing: border-box; width: var(--x3-w, 100%); max-width: 100%; padding: 0.9rem 1rem 1.1rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr); gap: 1.25rem 1.5rem; white-space: normal; }
+.x3-detail h5 { margin: 0 0 0.45rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--am-muted); }
+.x3-detail ul { margin: 0; padding-left: 1.05rem; font-size: 0.82rem; color: var(--secondary); line-height: 1.55; }
+.x3-detail .am-mini td { white-space: normal; }
+.x3-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.28rem 0.9rem; margin: 0; font-size: 0.82rem; }
+.x3-kv dt { color: var(--am-muted); }
+.x3-kv dd { margin: 0; color: var(--secondary); font-weight: 600; }
+.x3-note { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--am-muted); line-height: 1.5; }
+.x3-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.7rem; }
+.x3-inline input, .x3-inline select { font: inherit; font-size: 0.82rem; padding: 0.32rem 0.45rem; border: 1px solid var(--am-line); border-radius: 6px; background: #fff; color: var(--secondary); min-width: 0; }
+.x3-inline input[type="text"] { flex: 1 1 10rem; }
+.x3-src { display: inline-block; font-size: 0.68rem; font-weight: 600; color: var(--am-muted); background: #eef2f7; border-radius: 4px; padding: 0.05rem 0.35rem; white-space: nowrap; }
+.x3-src.is-logged { color: #0b4f80; background: #e8f1f9; }
+.x3-need { border-color: var(--am-att) !important; box-shadow: 0 0 0 2px var(--am-att-bg); }
+/* forms: log a contract, log a draw */
+.x3-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem 1rem; padding: 1rem; background: #f6f8fa; border-radius: 12px; margin: 0 0 1rem; }
+.x3-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em; color: var(--am-muted); min-width: 0; }
+.x3-form input, .x3-form select, .x3-form textarea { font: inherit; font-size: 0.84rem; font-weight: 400; padding: 0.38rem 0.5rem; border: 1px solid var(--am-line); border-radius: 6px; background: #fff; color: var(--secondary); box-sizing: border-box; width: 100%; }
+.x3-form input:focus, .x3-form select:focus, .x3-form textarea:focus, .x3-inline input:focus, .x3-inline select:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: transparent; }
+.x3-form textarea { min-height: 4.6rem; resize: vertical; }
+.x3-form .x3-wide { grid-column: span 2; }
+.x3-form .x3-full { grid-column: 1 / -1; }
+.x3-form .x3-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+/* loan draws */
+.ld-top { display: grid; grid-template-columns: minmax(240px, 0.7fr) minmax(0, 2fr); gap: 1rem 1.5rem; align-items: start; margin-bottom: 0.4rem; }
+.ld-fields .rf-input input { width: 8.5rem; }
+.ld-fields .rf-was { margin: 0.1rem 0 0.5rem; }
+.ld-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.excel-table tr.ld-proj td { color: var(--am-muted); }
+.excel-table tr.ld-proj td.excel-row-label { font-weight: 500; }
+.ld-steps { list-style: none; padding-left: 0 !important; }
+.ld-steps li { color: var(--am-muted); }
+.ld-steps li.on { color: var(--am-ok); font-weight: 600; }
+/* market research */
+.mr-top { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 1.25rem; align-items: start; }
+.mr-side .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mr-map { position: relative; z-index: 0; height: 460px; border-radius: 12px; overflow: hidden; background: #eef2f6; box-shadow: inset 0 0 0 1px var(--am-line); }
+.mr-map.is-placing, .mr-map.is-placing .leaflet-container { cursor: crosshair; }
+.mr-map .leaflet-container { font-family: inherit; }
+.mr-map-note { position: absolute; left: 0.6rem; bottom: 0.6rem; right: 0.6rem; font-size: 0.76rem; background: rgba(255,255,255,0.92); border-radius: 8px; padding: 0.35rem 0.55rem; color: var(--secondary); }
+.mr-pin-wrap { background: none; border: 0; }
+.mr-pin { width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 12px/1 "Poppins", sans-serif; color: #fff; background: var(--secondary); box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0,0,0,0.3); }
+.mr-pin.is-group { background: var(--primary); }
+.mr-pin.is-point { background: #c98a14; }
+.mr-pin.is-sister { background: #9fb6cc; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,0.25); }
+.mr-pop { display: flex; flex-direction: column; gap: 0.7rem; font: 400 0.82rem/1.45 "Poppins", sans-serif; color: var(--secondary); max-height: 260px; overflow: auto; }
+.mr-pop span { color: var(--am-muted); }
+.mr-pop .am-btn { margin-top: 0.35rem; padding: 0.35rem 0.6rem; font-size: 0.76rem; }
+.mr-search input { font: inherit; font-size: 0.84rem; width: 16rem; max-width: 100%; padding: 0.38rem 0.55rem; border: 1px solid var(--am-line); border-radius: 8px; color: var(--secondary); }
+.mr-search input:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: transparent; }
+.mr-link, .mr-x { font: inherit; font-size: inherit; border: 0; background: none; color: var(--primary); cursor: pointer; padding: 0; }
+.mr-x { font-size: 0.8rem; color: var(--am-muted); margin-left: 0.3rem; }
+.mr-x:hover { color: var(--am-att); }
+.excel-table td.mr-on { background-color: rgba(0, 112, 185, 0.06); font-weight: 600; }
+#marketSnapCard table { width: 100%; border-collapse: collapse; }
+#marketSnapCard table th, #marketSnapCard table td { padding: 0.5rem 0; font-size: 0.9rem; border: none; vertical-align: top; }
+#marketSnapCard table th { width: 60%; font-weight: 700; color: var(--secondary); text-align: left; }
+#marketSnapCard table td { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dark); }
+#contractsPropCard .excel-table { --excel-min-width: 0px; }
+@media (max-width: 1279px) { .mr-top { grid-template-columns: minmax(0, 1fr); } .mr-side .am-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .x3-detail { grid-template-columns: minmax(0, 1fr); } .ld-top { grid-template-columns: minmax(0, 1fr); } .x3-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  #contractLogsContent, #loanDrawsContent, #marketResearchContent { font-size: 0.85rem; }
+  .x3-form { grid-template-columns: minmax(0, 1fr); }
+  .x3-form .x3-wide { grid-column: auto; }
+  .ld-tiles, .mr-side .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mr-map { height: 340px; }
+  .mr-search input { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { #contractLogsContent, #loanDrawsContent, #marketResearchContent { animation: none; } }
+</style>
+<script>
+/* ============================================================
+   CONTRACT LOGS, LOAN DRAWS & MARKET RESEARCH (AM)
+   Three more pages on the left dropdown, built like Re-Fi Modeling
+   and the Cash Flow Forecast: same page header, cards, tables,
+   tiles, chips, charts, section bar and frozen-table scrolling.
+   The right dropdown picks the property; "Full TGC Portfolio"
+   shows every property. Each page also has a card on the property
+   page (Overview: Market Snapshot; Financials & Capital: Loan Draws
+   & Cash Balance; Operations: Contracts).
+
+   Data contracts (until the AM Worker serves them, the pages read
+   what is embedded below and label anything generated "Sample Data"):
+     AM_CONTRACTS_ENDPOINT → { updatedAt, contracts:[{ id, level:
+       "corp"|"prop", k, cat, vendor, service, basis:"flat"|"unit"|
+       "pct", rate, months, start, end, auto, renewMo, notice, esc,
+       owner, sow:[...], extras:[[service, rate]], billed:[[date,
+       item, amount]], notes }] }   (dates YYYY-MM-DD)
+     AM_DRAWS_ENDPOINT → { updatedAt, loans:{ <key>:{ commit, drawn,
+       openCash, draws:[{ no, submitted, expected, funded, status,
+       lines:{ hard, soft, ret, ir, od, reimb }, notes }] } } }
+     AM_MARKET_ENDPOINT → GET ?lat=&lng=&rings=1,3,5 → { updatedAt,
+       source, rings:{ "1":{ pop, pop5, popGr5, ... }, "3":{...},
+       "5":{...} } }  (variable keys: AM_MR.VARS). The Worker holds
+       the SitesUSA REGIS Online API key; it never goes in this page.
+   Everything typed on these pages (a logged contract, a charge, a
+   draw, a status, opening cash, a site pin) is kept in this browser.
+   ============================================================ */
+const AM_CONTRACTS_ENDPOINT = null;   // e.g. "/am-contracts"
+const AM_DRAWS_ENDPOINT     = null;   // e.g. "/am-draws"
+const AM_MARKET_ENDPOINT    = null;   // e.g. "/am-sitesusa-trade-area"
+
+/* ---------- shared helpers for the three pages ---------- */
+const AM_X3 = (() => {
+  const X = AM_XP, { esc } = X;
+  const DAY = 864e5;
+  const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const iso = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "";
+  const parse = s => { if (!s) return null; if (s instanceof Date) return s; const m = String(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+  const mdy = d => d ? `${d.getMonth() + 1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}` : "—";
+  const monYr = d => d ? `${X.MON[d.getMonth()]} ${d.getFullYear()}` : "—";
+  const monShort = d => d ? `${X.MON[d.getMonth()]} ${String(d.getFullYear()).slice(2)}` : "—";
+  const addMonths = (d, n) => { const r = new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); if (r.getDate() !== d.getDate()) r.setDate(0); return r; };
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const days = (a, b) => Math.round((b - a) / DAY);
+  const START = AM_FC.START;                                     // Dec 1, 2026: month 0 of the forecast
+  const monthIdx = d => (d.getFullYear() - START.getFullYear()) * 12 + d.getMonth() - START.getMonth();
+  const monthDate = i => new Date(START.getFullYear(), START.getMonth() + i, 1);
+  function store(key) {
+    let s = null;
+    const get = () => { if (s) return s; try { s = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { s = {}; } return s; };
+    return { get, save: () => { try { localStorage.setItem(key, JSON.stringify(get())); } catch (e) {} } };
+  }
+  function csv(name, rows) {
+    const q = v => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const blob = new Blob([rows.map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+  const k$ = AM_FCU.k$;
+  const chip = (cls, label) => `<span class="am-chip am-chip-${cls}">${esc(label)}</span>`;
+  const tag = (logged, label) => `<span class="x3-src${logged ? " is-logged" : ""}">${esc(label || (logged ? "Logged Here" : "Sample"))}</span>`;
+  /* an open detail row spans the visible width of its table, not the whole scrolled table */
+  function fitDetails(scope) { (scope || document).querySelectorAll(".excel-table-wrap").forEach(w => { if (w.clientWidth) w.style.setProperty("--x3-w", `${w.clientWidth}px`); }); }
+  window.addEventListener("resize", () => fitDetails(document));
+  const uid = () => "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const num = v => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : 0; };
+  const ICON = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 3.9 3.9 1.6-3.9 1.6L8 12.5 6.4 8.6 2.5 7l3.9-1.6z" fill="currentColor"/><circle cx="13" cy="12.5" r="1.3" fill="currentColor"/><circle cx="3.2" cy="13" r="0.9" fill="currentColor"/></svg>`;
+  /* the short read at the top of a page, in the same style as the other pages */
+  function story(root, topic, lede, pts, isSample) {
+    if (!root) return;
+    let el = root.querySelector(":scope > .ap-story");
+    if (!el) {
+      el = document.createElement("div"); el.className = "ap-story ap-story-page"; el.setAttribute("aria-label", "In brief");
+      const head = root.querySelector(":scope > .ps-project-header"); if (head) head.after(el); else root.prepend(el);
+    }
+    el.hidden = !lede;
+    const html = lede ? `<div class="ap-story-in"><div class="ap-story-head"><span class="ap-story-badge">${ICON}In Brief</span><span class="ap-story-topic">${esc(topic)}</span>${isSample ? `<span class="ap-story-flag">Sample Data</span>` : ""}<span class="ap-story-date">Read from the cards on this page</span></div>`
+      + `<p class="ap-story-lede">${lede}</p>${pts.filter(Boolean).length ? `<ul class="ap-story-pts">${pts.filter(Boolean).map(p => `<li>${p}</li>`).join("")}</ul>` : ""}</div>` : "";
+    if (el.__html !== html) { el.__html = html; el.innerHTML = html; }
+  }
+  const b = s => `<strong>${s}</strong>`;
+  const plural = (n, one, many) => `${Math.round(n).toLocaleString("en-US")} ${Math.round(n) === 1 ? one : (many || one + "s")}`;
+  /* page shell shared by the three pages */
+  function shell(o) {
+    let root = null, comm = "all", observer = null;
+    const isOpen = () => !!root && root.style.display !== "none";
+    function mount() {
+      if (root) return;
+      root = document.createElement("div");
+      root.id = o.id; root.style.display = "none";
+      root.innerHTML = o.html();
+      const anchor = o.after.map(id => document.getElementById(id)).find(Boolean) || document.getElementById("projectContent");
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(root, anchor.nextSibling); else document.body.appendChild(root);
+      X.addOption(o.value, o.label, o.optionAfter);
+      o.wire(root);
+      let rt = null, lastW = 0;
+      window.addEventListener("resize", () => {
+        if (!isOpen()) return;
+        clearTimeout(rt);
+        rt = setTimeout(() => { const w = root.clientWidth; if (Math.abs(w - lastW) > 2) { lastW = w; o.onResize ? o.onResize() : render(); } fitDetails(root); }, 160);
+      });
+      X.addScroller({ isOpen, ids: () => o.freeze });
+    }
+    function render() {
+      if (!isOpen()) return;
+      root.dataset.view = comm;
+      try { o.render(comm); } catch (e) { console.error(`[AM ${o.label}]`, e); }
+      X.clampCards(); X.bars({ ids: () => o.freeze });
+      if (typeof AM_PHONE_LOCK !== "undefined") AM_PHONE_LOCK.refresh();
+      if (typeof updateExcelScrollbarPadding === "function") try { updateExcelScrollbarPadding(root); } catch (e) {}
+      fitDetails(root);
+    }
+    function setProp(k, silent) {
+      comm = k && k !== "tgcportfolio" && projects[k] ? k : "all";
+      const sel = document.getElementById("projectSelector"); if (sel) sel.value = comm === "all" ? "tgcportfolio" : comm;
+      o.freeze.forEach(id => { const bx = document.getElementById(id + "TableWrap"); if (bx) { bx.scrollTop = 0; bx.scrollLeft = 0; } });
+      if (!silent) { if (typeof amScrollTop === "function") amScrollTop(); render(); }
+    }
+    function open(k) {
+      mount();
+      const sel = document.getElementById("projectSelector"), prev = k || (sel && !sel.disabled ? sel.value : comm);
+      X.hideRest(api);
+      if (observer) observer.disconnect();
+      root.style.display = "block";
+      root.style.animation = "none"; void root.offsetHeight; root.style.animation = "";
+      if (typeof amScrollTop === "function") amScrollTop(); else window.scrollTo(0, 0);
+      if (typeof populateProjectDropdown === "function") populateProjectDropdown();
+      const st = document.getElementById("stateSelector"); if (st) st.value = o.value;
+      setProp(prev, true);
+      render();
+      observer = X.watch(api);
+      if (o.onOpen) o.onOpen();
+    }
+    function close() {
+      if (observer) { observer.disconnect(); observer = null; }
+      if (root) root.style.display = "none";
+      if (o.onClose) o.onClose();
+    }
+    const api = { value: o.value, open, close, isOpen, setProp, render, root: () => root, comm: () => comm };
+    X.register(api);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+    return api;
+  }
+  /* opens another page on a property: the same path the left dropdown takes */
+  function openPage(value, k) {
+    const st = document.getElementById("stateSelector");
+    if (!st || ![...st.options].some(x => x.value === value)) return;
+    st.value = value;
+    st.dispatchEvent(new Event("change", { bubbles: true }));
+    const sel = document.getElementById("projectSelector");
+    if (k && sel) { sel.value = k; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+  }
+  return { today, iso, parse, mdy, monYr, monShort, addMonths, addDays, days, START, monthIdx, monthDate, store, csv, k$, chip, tag, fitDetails, uid, num, story, b, plural, shell, openPage, DAY };
+})();
+
+/* ============================================================
+   CONTRACT LOGS PAGE
+   Every service contract, corporate and property: what it costs,
+   when its term ends, the date notice is due to stop or rebid it
+   ("act by"), what the base contract covers, the rate card for
+   work outside it, and what has been billed outside it.
+   ============================================================ */
+const AM_CL = (() => {
+  const X = AM_XP, U = AM_X3, { $, esc, int0, pct1 } = X;
+  const VALUE = "contractlogs";
+  const FREEZE = ["clRenewCard", "clCorpCard", "clPropCard", "clExtrasCard"];
+  const ANCHOR = new Date(2026, 11, 14);          // sample terms are laid out from this date, so they hold still
+  const NORTH = ["CO", "MN", "IA", "IN"], WARM = ["FL", "AZ"];
+
+  /* ---------- what each kind of contract covers, and its rate card for everything else ---------- */
+  const CAT = {
+    mgmt: { label: "Management Agreement", basis: "pct", termMo: 36, auto: true, renewMo: 12, notice: 60, esc: 0, owner: "Asset Management",
+      sow: ["Leasing, marketing and resident relations", "Rent collection, delinquency and eviction coordination", "Accounting, the monthly financial package and the annual budget",
+            "Hiring, payroll and supervision of the on-site team", "Vendor procurement and contract administration", "Routine maintenance and make-ready oversight"],
+      extras: [["Construction or capital project supervision", "5% of project cost", 2500, 14000], ["Lender or JV special reporting", "$150/hr", 600, 2400],
+               ["Insurance claim administration", "3% of the claim", 900, 6500], ["Property tax appeal coordination", "By quote", 1200, 4800]] },
+    land: { label: "Landscaping", basis: "unit", lo: 14, hi: 22, termMo: 12, auto: true, renewMo: 12, notice: 30, esc: 0.03, owner: "Property",
+      sow: ["Mowing, edging and blowing weekly in season", "Shrub and ground-cover pruning monthly", "Weed control in beds and hardscape", "Fertilizer and pre-emergent, four applications a year",
+            "Irrigation start-up, monthly inspection and winterization", "Fall leaf removal"],
+      extras: [["Irrigation repairs", "$68/hr plus parts", 240, 1850], ["Seasonal color installation", "$185 a flat, installed", 900, 3600], ["Mulch", "$62 a cubic yard, installed", 1800, 7400],
+               ["Tree work over 12 ft", "By quote", 650, 4200], ["Storm cleanup", "$85/hr per crew member", 400, 2600]] },
+    snow: { label: "Snow & Ice Removal", basis: "flat", lo: 1800, hi: 3600, months: 6, season: true, auto: false, notice: 30, esc: 0.03, owner: "Property",
+      sow: ["Plowing of drives and parking at a 2-inch trigger", "Sidewalk and stair shoveling at 1 inch", "De-icing of walks at every event", "Snow stacking in the designated areas"],
+      extras: [["Snow hauling", "$165/hr per loader and truck", 1300, 5200], ["Plowing below the trigger at our request", "$195 a push", 195, 780], ["Extra de-icer applications", "$0.12 a sq ft", 300, 1400]] },
+    trash: { label: "Valet Trash & Waste", basis: "unit", lo: 24, hi: 31, termMo: 36, auto: true, renewMo: 12, notice: 60, esc: 0.04, owner: "Property",
+      sow: ["Doorstep collection five nights a week", "Compactor and dumpster hauls on schedule", "Recycling hauls", "Bulk items, up to two a week"],
+      extras: [["Move-out trash-outs", "$95 a unit", 95, 950], ["Overflow or extra hauls", "$325 a pull", 325, 1625], ["Bulk items beyond the allowance", "$35 an item", 70, 420], ["Contamination fees", "Passed through", 150, 600]] },
+    pest: { label: "Pest Control", basis: "unit", lo: 1.6, hi: 2.6, termMo: 12, auto: true, renewMo: 12, notice: 30, esc: 0.03, owner: "Property",
+      sow: ["Monthly exterior perimeter treatment", "Interior service calls for common pests, unlimited", "Quarterly rodent bait-station service", "Annual termite inspection"],
+      extras: [["Bed bug heat treatment", "$1,100 a unit", 1100, 3300], ["Bed bug chemical treatment", "$325 a unit", 325, 975], ["German roach clean-out", "$185 a unit", 185, 740], ["Wildlife removal", "$250 a trap set plus $75 an animal", 325, 900]] },
+    pool: { label: "Pool Service", basis: "flat", lo: 1500, hi: 2600, termMo: 12, auto: true, renewMo: 12, notice: 30, esc: 0.03, owner: "Property",
+      sow: ["Cleaning three times a week in season", "Chemical balancing and logs", "Health department testing and compliance", "Opening and closing"],
+      extras: [["Equipment repairs", "$95/hr plus parts", 280, 2400], ["Algae treatment", "$250 an event", 250, 750], ["Acid wash", "$1,850", 1850, 1850], ["Off-season visits", "$120 each", 120, 480]] },
+    fire: { label: "Fire & Life Safety", basis: "flat", lo: 1000, hi: 1900, termMo: 36, auto: true, renewMo: 12, notice: 60, esc: 0.03, owner: "Property",
+      sow: ["Annual fire alarm inspection and testing (NFPA 72)", "Quarterly and annual sprinkler inspections (NFPA 25)", "Annual extinguisher service", "Central-station monitoring, 24/7", "Annual backflow testing"],
+      extras: [["Deficiency repairs", "$135/hr plus parts", 400, 4800], ["After-hours emergency calls", "$205/hr", 410, 1230], ["Fire watch", "$55/hr per guard", 1320, 5280], ["Re-inspection after a failed test", "$450", 450, 450]] },
+    access: { label: "Access Control & Gates", basis: "flat", lo: 650, hi: 1250, termMo: 36, auto: true, renewMo: 12, notice: 90, esc: 0.03, owner: "Property",
+      sow: ["Access system monitoring and software license", "Quarterly preventive maintenance", "Fob and credential management portal"],
+      extras: [["Gate operator repairs", "$125/hr plus parts", 250, 2200], ["Replacement fobs", "$9 each", 90, 450], ["After-hours call-outs", "$195/hr", 195, 585], ["Camera additions", "By quote", 1200, 6500]] },
+    internet: { label: "Bulk Internet & TV", basis: "unit", lo: 52, hi: 68, termMo: 84, auto: true, renewMo: 12, notice: 180, esc: 0.02, owner: "Asset Management",
+      sow: ["Managed Wi-Fi to every home", "Common-area and amenity Wi-Fi", "24/7 resident support line", "Equipment maintenance and replacement"],
+      extras: [["Ethernet drops in amenity spaces", "$240 each", 240, 1440], ["Additional static IPs", "$15 a month each", 90, 360], ["Event bandwidth upgrades", "By quote", 300, 900]] },
+    elev: { label: "Elevator Maintenance", basis: "flat", lo: 700, hi: 1200, termMo: 60, auto: true, renewMo: 60, notice: 90, esc: 0.04, owner: "Property",
+      sow: ["Monthly preventive maintenance", "Parts and labor, cosmetic items excluded", "Annual state inspection coordination", "Emergency phone monitoring"],
+      extras: [["After-hours callbacks", "$285/hr", 570, 1710], ["Misuse or vandalism repairs", "$195/hr plus parts", 390, 2100], ["Modernization", "By quote", 4500, 18000]] },
+    jan: { label: "Common-Area Cleaning", basis: "flat", lo: 2400, hi: 4200, termMo: 12, auto: true, renewMo: 1, notice: 30, esc: 0.03, owner: "Property",
+      sow: ["Clubhouse and fitness center cleaned six days a week", "Hallways and stairwells weekly", "Trash corral and pet stations twice a week", "Amenity restrooms restocked"],
+      extras: [["Carpet extraction", "$0.28 a sq ft", 600, 2800], ["Post-event cleanup", "$45/hr", 180, 540], ["Window washing", "$2,400 a service", 2400, 2400]] },
+    tech: { label: "Technology", basis: "flat", owner: "Corporate", sow: [], extras: [] },
+    other: { label: "Other Service", basis: "flat", owner: "Property", sow: [], extras: [] }
+  };
+  const CAT_KEYS = Object.keys(CAT);
+
+  /* ---------- the corporate tech stack ---------- */
+  const CORP = [
+    { id: "corp-entrata", vendor: "Entrata", service: "Property Management Platform", basis: "unit", rate: 4.25, start: "2025-04-01", termMo: 36, auto: true, renewMo: 12, notice: 90, esc: 0.03, owner: "Corporate · Accounting",
+      sow: ["Property management and accounting core", "Leasing CRM, online leasing and the resident portal", "Resident payments", "Box Score, rent roll and leasing exports that feed this dashboard", "API access for the AM Worker"],
+      extras: [["New property onboarding", "By quote, per property"], ["Added modules (e.g. revenue management)", "Per unit, per month"], ["Custom report development", "$175/hr"], ["API call overages", "Per the order form"]],
+      billed: [["2026-09-18", "New property onboarding · Garrett Pleasant Grove", 6500], ["2026-04-02", "Custom report development", 1400]],
+      notes: "Per-unit fees grow as each lease-up is added to the platform." },
+    { id: "corp-opiniion", vendor: "Opiniion", service: "Resident Feedback & Reputation", basis: "flat", rate: 4900, start: "2026-03-01", termMo: 12, auto: true, renewMo: 12, notice: 30, esc: 0.03, owner: "Corporate · Marketing",
+      sow: ["Automated surveys at move-in, work orders and renewal", "Google review generation", "Reputation dashboard and API (feeds Reputation on this dashboard)"],
+      extras: [["Additional properties", "Per property, per month"], ["Custom surveys", "By quote"]], billed: [], notes: "" },
+    { id: "corp-sitesusa", vendor: "SitesUSA · REGIS Online", service: "Market Mapping & Demographics", basis: "flat", rate: 850, start: "2026-02-01", termMo: 12, auto: true, renewMo: 12, notice: 60, esc: 0.03, owner: "Corporate · Asset Management",
+      sow: ["REGIS Online seats", "Demographic reports and map shading (Applied Geographic Solutions data, refreshed every six months)", "Trade areas: rings, drive times and custom polygons", "Traffic counts, merchants, shopping centers and mobile visitation layers"],
+      extras: [["API access for automated research", "Confirm at the 12/15/26 meeting"], ["Additional seats", "Per seat, per year"], ["Custom data loads", "By quote"]], billed: [],
+      notes: "API meeting 12/15/2026: confirm whether API access is in the current subscription or an add-on, the call limits, and the variable list. Feeds Market Research once the AM Worker holds the API key." },
+    { id: "corp-m365", vendor: "Microsoft 365", service: "Email, Teams & Office", basis: "flat", rate: 6200, start: "2026-07-01", termMo: 12, auto: true, renewMo: 12, notice: 30, esc: 0, owner: "Corporate · IT",
+      sow: ["Exchange email", "Teams", "SharePoint and OneDrive", "Office apps"], extras: [["Additional seats", "Per seat, per month"], ["Add-on licenses", "Per seat, per month"]], billed: [], notes: "" },
+    { id: "corp-cloudflare", vendor: "Cloudflare", service: "AM Worker Hosting", basis: "flat", rate: 25, start: "2026-01-01", termMo: 1, auto: true, renewMo: 1, notice: 0, esc: 0, owner: "Corporate · Asset Management",
+      sow: ["Workers requests and storage for the AM Worker (am-dashboard-worker)"], extras: [["Usage above the plan", "Per million requests"]], billed: [], notes: "Month to month." },
+    { id: "corp-github", vendor: "GitHub", service: "Dashboard Hosting & Code", basis: "flat", rate: 84, start: "2026-05-01", termMo: 12, auto: true, renewMo: 12, notice: 0, esc: 0, owner: "Corporate · Asset Management",
+      sow: ["Organization seats and repositories", "GitHub Pages hosting (thegarrettco.github.io)"], extras: [["Additional seats", "Per seat, per month"]], billed: [], notes: "" }
+  ].map(c => Object.assign({ level: "corp", k: null, cat: "tech", months: 12, end: U.iso(U.addMonths(U.parse(c.start), c.termMo)), src: "sample" }, c));
+
+  /* ---------- sample property contracts (same every load) ---------- */
+  const scache = new Map();
+  function sampleFor(k) {
+    if (scache.has(k)) return scache.get(k);
+    const P = projects[k] || {}, r = X.rngFor("am-cl:" + k), st = P.state || "";
+    const cats = ["mgmt", "land", "trash", "pest", "fire", "access", "internet"];
+    if (WARM.includes(st) || r() < 0.7) cats.push("pool");
+    if (NORTH.includes(st)) cats.push("snow");
+    const elevators = r() < 0.3 ? 1 + Math.floor(r() * 3) : 0;
+    if (elevators) cats.push("elev");
+    if (r() < 0.6) cats.push("jan");
+    const out = cats.map(cat => {
+      const T = CAT[cat];
+      let start, end;
+      if (T.season) { start = new Date(2026, 10, 1); end = new Date(2027, 3, 30); }
+      else { end = U.addDays(ANCHOR, Math.round(8 + r() * 720)); start = U.addMonths(end, -T.termMo); }
+      let rate = T.basis === "pct" ? null : T.lo + r() * (T.hi - T.lo);
+      if (T.basis === "unit") rate = Math.round(rate * 100) / 100; else if (rate !== null) rate = Math.round(rate / 25) * 25;
+      if (cat === "elev") rate *= elevators;
+      const months = T.season ? 6 : cat === "pool" && !WARM.includes(st) ? 6 : 12;
+      const nb = cat === "mgmt" ? Math.floor(r() * 2) : Math.floor(r() * 5);
+      const billed = [];
+      for (let i = 0; i < nb; i++) {
+        const x = T.extras[Math.floor(r() * T.extras.length)];
+        billed.push([U.iso(U.addDays(ANCHOR, -Math.round(5 + r() * 355))), x[0], Math.round((x[2] + r() * (x[3] - x[2])) / 5) * 5]);
+      }
+      billed.sort((a, c) => (a[0] < c[0] ? 1 : -1));
+      return { id: `${k}-${cat}`, level: "prop", k, cat, vendor: cat === "mgmt" ? (P.mgmt || "Management company") : "Sample Vendor", service: T.label, basis: T.basis, rate, months,
+               start: U.iso(start), end: U.iso(end), auto: T.auto, renewMo: T.renewMo || 0, notice: T.notice, esc: T.esc, owner: T.owner,
+               sow: T.sow, extras: T.extras.map(x => [x[0], x[1]]), billed,
+               notes: cat === "elev" ? `${elevators} elevator${elevators > 1 ? "s" : ""}.` : cat === "internet" ? "Billed to the property and recovered through the resident technology fee." : cat === "mgmt" ? "Fee is the forecast's management fee on effective gross income." : "",
+               src: "sample" };
+    });
+    scache.set(k, out);
+    return out;
+  }
+
+  /* ---------- logged here, and the live feed when it exists ---------- */
+  const ST = U.store("am_contracts_v1");
+  const S = () => { const s = ST.get(); s.added = s.added || []; s.charges = s.charges || {}; return s; };
+  let live = null, liveAt = null;
+  async function loadLive() {
+    if (!AM_CONTRACTS_ENDPOINT || typeof amLoad !== "function") return;
+    const j = await amLoad(AM_CONTRACTS_ENDPOINT);
+    if (j && Array.isArray(j.contracts) && j.contracts.length) { live = j.contracts.map(c => Object.assign({ src: "live", sow: [], extras: [], billed: [], months: 12 }, c)); liveAt = j.updatedAt || null; if (api.isOpen()) api.render(); }
+  }
+  function all() {
+    const base = live || CORP.concat(X.keys().flatMap(sampleFor));
+    const s = S();
+    return base.concat(s.added).map(c => (s.charges[c.id] && s.charges[c.id].length) ? Object.assign({}, c, { billed: (c.billed || []).concat(s.charges[c.id]).sort((a, x) => (a[0] < x[0] ? 1 : -1)) }) : c);
+  }
+
+  /* ---------- terms, cost and status ---------- */
+  const unitsAll = () => X.keys().reduce((a, k) => a + (projects[k].units || 0), 0);
+  const egiMemo = new Map();
+  function egi12(k) {
+    if (egiMemo.has(k)) return egiMemo.get(k);
+    let v = null;
+    try { v = AM_FC.compare(k).base.tot[0].egi; } catch (e) { v = (projects[k]?.units || 200) * 1500 * 12; }
+    egiMemo.set(k, v); return v;
+  }
+  function rateOf(c) { return c.basis === "pct" ? (c.rate ?? (() => { try { return AM_FC.base(c.k).mgmtPct; } catch (e) { return 0.03; } })()) : c.rate || 0; }
+  function monthly(c, t) {
+    const rate = rateOf(c);
+    let base = c.basis === "unit" ? rate * (c.level === "corp" ? unitsAll() : (projects[c.k]?.units || 0)) : c.basis === "pct" ? rate * egi12(c.k) / 12 : rate;
+    const yrs = c.basis === "pct" ? 0 : Math.max(0, Math.floor(U.days(U.parse(c.start) || t, t) / 365.25));
+    return base * Math.pow(1 + (c.esc || 0), yrs);
+  }
+  function basisText(c) {
+    const r = rateOf(c);
+    return c.basis === "pct" ? `${(r * 100).toFixed(2)}% of EGI` : c.basis === "unit" ? `$${r.toFixed(2)} a unit, monthly` : `$${Math.round(r).toLocaleString("en-US")} a month${(c.months || 12) < 12 ? ` · ${c.months} months a year` : ""}`;
+  }
+  function termOf(c, t) {
+    let start = U.parse(c.start) || t, end = U.parse(c.end) || t, rolled = 0;
+    if (c.auto && c.renewMo > 0) while (end < t && rolled < 400) { start = end; end = U.addMonths(end, c.renewMo); rolled++; }
+    return { start, end, actBy: U.addDays(end, -(c.notice || 0)), rolled };
+  }
+  function statusOf(c, T, t) {
+    const dAct = U.days(t, T.actBy), dEnd = U.days(t, T.end);
+    if (dEnd < 0) return { dAct, dEnd, cls: "att", label: "Expired · Month to Month", rank: 0 };
+    if (c.auto && c.renewMo <= 1) return { dAct, dEnd, cls: "pre", label: "Month to Month", rank: 4 };
+    if (dAct < 0) return { dAct, dEnd, cls: c.auto ? "pre" : "wat", label: c.auto ? `Renews ${U.mdy(T.end)}` : `Ends ${U.mdy(T.end)}`, rank: c.auto ? 4 : 2 };
+    if (dAct <= 30) return { dAct, dEnd, cls: "att", label: dAct === 0 ? "Act Today" : `Act in ${dAct} Day${dAct === 1 ? "" : "s"}`, rank: 1 };
+    if (dAct <= 90) return { dAct, dEnd, cls: "wat", label: "Notice Window", rank: 2 };
+    if (dAct <= 365) return { dAct, dEnd, cls: "pre", label: "Decide Within a Year", rank: 3 };
+    return { dAct, dEnd, cls: "ok", label: "Active", rank: 5 };
+  }
+  function view(c, t) {
+    const T = termOf(c, t), s = statusOf(c, T, t), m = monthly(c, t), ann = m * (c.months || 12);
+    const b12 = (c.billed || []).filter(x => { const d = U.parse(x[0]); return d && U.days(d, t) >= 0 && U.days(d, t) <= 365; });
+    const ext12 = b12.reduce((a, x) => a + (+x[2] || 0), 0);
+    return { c, T, s, m, ann, ext12, n12: b12.length, extPct: ann > 0 ? ext12 / ann : null, cat: CAT[c.cat] || CAT.other, where: c.level === "corp" ? "Corporate" : (projects[c.k]?.name || c.k) };
+  }
+  const catLabel = c => (c.level === "corp" ? c.service : (CAT[c.cat] || CAT.other).label);
+
+  /* ---------- page state ---------- */
+  const f = { level: "all", cat: "all", month: null };
+  const open = new Set();
+  let V = [], comm = "all";
+  const isSample = () => !live;
+
+  /* ---------- the month chart: act-by dates over the next 12 months ---------- */
+  function monthBuckets(list, t) {
+    const m0 = new Date(t.getFullYear(), t.getMonth(), 1);
+    return Array.from({ length: 12 }, (_, i) => {
+      const a = U.addMonths(m0, i), z = U.addMonths(m0, i + 1);
+      const items = list.filter(v => v.s.rank > 0 && v.T.actBy >= a && v.T.actBy < z && v.T.actBy >= t);
+      return { a, key: U.iso(a).slice(0, 7), items, corp: items.filter(v => v.c.level === "corp"), prop: items.filter(v => v.c.level !== "corp"),
+               val: items.reduce((s, v) => s + v.ann, 0) };
+    });
+  }
+  function drawMonths(host, B) {
+    const w = X.W(host), h = 190, L = 40, R = 10, T0 = 12, Bt = 26;
+    const max = Math.max(1, ...B.map(x => x.items.length)), step = X.niceStep(max, 4), top = Math.ceil(max / step) * step;
+    const bw = (w - L - R) / B.length, y = v => T0 + (1 - v / top) * (h - T0 - Bt);
+    let g = "";
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${w - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${X.C.grid}"/>${X.txt(L - 6, y(v) + 4, String(Math.round(v)), "end")}`;
+    B.forEach((x, i) => {
+      const x0 = L + i * bw, cw = Math.max(6, bw * 0.62), cx = x0 + (bw - cw) / 2;
+      const yp = y(x.prop.length), yc = y(x.prop.length + x.corp.length);
+      const on = f.month === x.key;
+      g += `<g class="xp-row" data-i="${i}" data-cl-month="${x.key}" style="cursor:pointer"><rect x="${x0}" y="${T0}" width="${bw}" height="${h - T0 - Bt}" fill="transparent"/>`;
+      if (x.prop.length) g += `<rect x="${cx.toFixed(1)}" y="${yp.toFixed(1)}" width="${cw.toFixed(1)}" height="${(y(0) - yp).toFixed(1)}" rx="3" fill="#0070b9"${on ? ' stroke="#fdb82b" stroke-width="2"' : ""}/>`;
+      if (x.corp.length) g += `<rect x="${cx.toFixed(1)}" y="${yc.toFixed(1)}" width="${cw.toFixed(1)}" height="${(yp - yc).toFixed(1)}" rx="3" fill="#333e4e"/>`;
+      if (x.items.length) g += X.txt(cx + cw / 2, yc - 5, String(x.items.length), "middle", 'font-weight="600"');
+      g += X.txt(x0 + bw / 2, h - 8, U.monShort(x.a)) + `</g>`;
+    });
+    host.innerHTML = X.svgOpen(w, h, "Act-by dates by month over the next 12 months. Hover to read a month, click to list it.", "xp-click") + g + "</svg>";
+    const read = $("clMonthsRead");
+    X.wireRows(host.querySelector("svg"), B.length, i => {
+      if (!read) return;
+      if (i < 0) { read.textContent = "Hover a month to read it; click it to list its contracts below."; read.classList.remove("is-on"); return; }
+      const x = B[i], by = {};
+      x.items.forEach(v => { const l = catLabel(v.c); by[l] = (by[l] || 0) + 1; });
+      read.textContent = `${U.monYr(x.a)} · ${U.plural(x.items.length, "act-by date")} · ${U.k$(x.val)} a year${x.items.length ? ` · ${Object.entries(by).sort((a, c) => c[1] - a[1]).slice(0, 4).map(([l, n]) => `${l} (${n})`).join(", ")}` : ""}`;
+      read.classList.add("is-on");
+    }, { horizontal: true, onPick: i => setMonth(B[i].key) });
+  }
+  function setMonth(key) { f.month = f.month === key ? null : key; renderSummary(); renderRenew(); }
+
+  /* ---------- the property timeline: each contract's term and its act-by date ---------- */
+  function drawGantt(host, list, t) {
+    const w = X.W(host), Lb = Math.min(220, Math.max(140, w * 0.22)), R = 14, rowH = 26, top = 22, h = top + list.length * rowH + 26;
+    const a = U.addDays(t, -30), z = U.addMonths(t, 24), x = d => Lb + Math.max(0, Math.min(1, (d - a) / (z - a))) * (w - Lb - R);
+    let g = "";
+    for (let i = 0; i <= 8; i++) { const d = U.addMonths(new Date(t.getFullYear(), t.getMonth(), 1), i * 3); if (d > z) break; g += `<line x1="${x(d).toFixed(1)}" x2="${x(d).toFixed(1)}" y1="${top - 4}" y2="${h - 22}" stroke="${X.C.grid}"/>${X.txt(x(d), h - 8, U.monShort(d))}`; }
+    const col = { att: "#b03a2e", wat: "#c98a14", pre: "#4f6378", ok: "#1e7b4a" };
+    list.forEach((v, i) => {
+      const y0 = top + i * rowH, ym = y0 + rowH / 2;
+      const s = v.T.start < a ? a : v.T.start, e = v.T.end > z ? z : v.T.end;
+      g += `<g class="xp-row" data-i="${i}"><rect x="0" y="${y0}" width="${w}" height="${rowH}" fill="transparent"/>`;
+      g += X.txt(8, ym + 4, catLabel(v.c).length > 26 ? catLabel(v.c).slice(0, 25) + "…" : catLabel(v.c), "start");
+      if (e > s) g += `<rect x="${x(s).toFixed(1)}" y="${(ym - 5).toFixed(1)}" width="${Math.max(2, x(e) - x(s)).toFixed(1)}" height="10" rx="4" fill="#dbe7f2"/>`;
+      if (v.T.end <= z) g += `<line x1="${x(v.T.end).toFixed(1)}" x2="${x(v.T.end).toFixed(1)}" y1="${ym - 8}" y2="${ym + 8}" stroke="#333e4e" stroke-width="2"/>`;
+      if (v.T.actBy >= a && v.T.actBy <= z) { const cx = x(v.T.actBy); g += `<path d="M${cx.toFixed(1)} ${ym - 7}l7 7-7 7-7-7z" fill="${col[v.s.cls] || "#4f6378"}" stroke="#fff" stroke-width="1.5"/>`; }
+      g += `</g>`;
+    });
+    g += `<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${top - 10}" y2="${h - 22}" stroke="#0070b9" stroke-dasharray="3 3"/>${X.txt(x(t) + 4, top - 10, "Today", "start", 'fill="#0070b9"')}`;
+    host.innerHTML = X.svgOpen(w, h, "Each contract's current term, with its act-by date as a diamond. Hover a row to read it.") + g + "</svg>";
+    const read = $("clMonthsRead");
+    X.wireRows(host.querySelector("svg"), list.length, i => {
+      if (!read) return;
+      if (i < 0) { read.textContent = "Hover a contract to read its dates. The diamond is the act-by date; the dark tick is the end of the term."; read.classList.remove("is-on"); return; }
+      const v = list[i];
+      read.textContent = `${catLabel(v.c)} · ${v.c.vendor} · act by ${U.mdy(v.T.actBy)} (${v.c.notice || 0} days' notice) · term ends ${U.mdy(v.T.end)}${v.c.auto ? ` · renews for ${v.c.renewMo} month${v.c.renewMo === 1 ? "" : "s"} unless notice is given` : " · does not renew on its own"} · ${U.k$(v.ann)} a year`;
+      read.classList.add("is-on");
+    });
+  }
+
+  /* ---------- filters ---------- */
+  const inScope = v => (comm === "all" || v.c.k === comm) && (f.level === "all" || v.c.level === f.level) && (f.cat === "all" || v.c.cat === f.cat);
+  function filterBar(list) {
+    const n = l => list.filter(v => (comm === "all" || v.c.k === comm) && (l === "all" || v.c.level === l)).length;
+    const cats = [...new Set(list.filter(v => comm === "all" || v.c.k === comm).map(v => v.c.cat))].sort((a, c) => (CAT[a] || CAT.other).label.localeCompare((CAT[c] || CAT.other).label));
+    const chip = (v, l) => `<button type="button" class="am-fchip ${f.level === v ? "on" : ""}" data-cl-level="${v}">${l} <span>${int0(n(v))}</span></button>`;
+    return `<div class="am-filters">
+      ${comm === "all" ? `<div class="am-filter"><span class="am-filter-label">Show</span>${chip("all", "All")}${chip("corp", "Corporate")}${chip("prop", "Property")}</div>` : ""}
+      <div class="am-filter"><span class="am-filter-label">Category</span><select class="am-sort" data-cl-cat aria-label="Category"><option value="all">Every category</option>${cats.map(c => `<option value="${c}"${f.cat === c ? " selected" : ""}>${esc((CAT[c] || CAT.other).label)}</option>`).join("")}</select></div>
+      ${f.month ? `<div class="am-filter"><button type="button" class="am-fchip on" data-cl-month="${f.month}">${esc(U.monYr(U.parse(f.month + "-01")))} ✕</button></div>` : ""}
+      <span class="am-filter-count"><button type="button" class="am-btn am-btn-ghost" data-cl-export>Export CSV</button></span>
+    </div>`;
+  }
+
+  /* ---------- cards ---------- */
+  function renderSummary() {
+    const t = U.today(), list = V.filter(inScope);
+    const ann = list.reduce((a, v) => a + v.ann, 0), ext = list.reduce((a, v) => a + v.ext12, 0);
+    const act30 = list.filter(v => v.s.rank === 1), act90 = list.filter(v => v.s.dAct >= 0 && v.s.dAct <= 90), exp = list.filter(v => v.s.rank === 0);
+    const auto = list.filter(v => v.c.auto).length;
+    const T = AM_FCU.tile;
+    const head = comm === "all" ? "" : `<p class="am-lede">${esc(projects[comm].name)}: ${U.plural(list.length, "contract")} on file, managed by ${esc(projects[comm].mgmt || "—")}. The timeline shows each contract's current term; the diamond is the act-by date, the last day to give notice before it renews or ends.</p>`;
+    $("clSummaryCardBody").innerHTML = filterBar(V) + head + `
+      <div class="am-tiles">
+        ${T("Contracts on File", int0(list.length), comm === "all" ? `${int0(list.filter(v => v.c.level === "corp").length)} corporate · ${int0(list.filter(v => v.c.level !== "corp").length)} property` : `${int0(auto)} renew on their own`)}
+        ${T("Annual Contract Value", U.k$(ann), "base contracts, at today's rates")}
+        ${T("Act Within 30 Days", int0(act30.length + exp.length), act30.length + exp.length ? `${U.k$(act30.concat(exp).reduce((a, v) => a + v.ann, 0))} a year${exp.length ? ` · ${int0(exp.length)} expired` : ""}` : "nothing due")}
+        ${T("Act Within 90 Days", int0(act90.length), act90.length ? `${U.k$(act90.reduce((a, v) => a + v.ann, 0))} a year` : "nothing due")}
+        ${T("Billed Outside the Base", U.k$(ext), ann > 0 ? `last 12 months · ${pct1(ext / ann)} of base` : "last 12 months")}
+        ${T("Renew on Their Own", int0(auto), list.length ? `${pct1(auto / list.length)} of contracts auto-renew` : "")}
+      </div>
+      <div class="fc-port-chart" id="clMonthsChart" style="margin-top:1rem"></div>
+      <div class="xp-readout" id="clMonthsRead">${comm === "all" ? "Hover a month to read it; click it to list its contracts below." : "Hover a contract to read its dates. The diamond is the act-by date; the dark tick is the end of the term."}</div>
+      ${comm === "all" ? `<div class="am-legend">${X.legendSq("Property contracts", "#0070b9")}${X.legendSq("Corporate tech stack", "#333e4e")}</div>` : `<div class="am-legend">${X.legendDot("Act within 30 days", "#b03a2e")}${X.legendDot("Notice window, 31–90 days", "#c98a14")}${X.legendDot("Later", "#4f6378")}${X.legendSq("Current term", "#dbe7f2")}</div>`}`;
+    X.badge("clSummaryCardBadge", isSample() ? X.SAMPLE : `Contract Log${liveAt ? ` · ${liveAt}` : ""}`, isSample());
+    const host = $("clMonthsChart");
+    if (comm === "all") drawMonths(host, monthBuckets(list, t));
+    else drawGantt(host, list.slice().sort((a, c) => a.T.actBy - c.T.actBy), t);
+  }
+
+  function detailRow(v, cols) {
+    const c = v.c, t = U.today(), logged = c.src === "logged";
+    const billed = (c.billed || []).slice(0, 12);
+    return `<tr class="am-pw-detail x3-detail-row" data-cl-detail="${esc(c.id)}"><td colspan="${cols}"><div class="x3-detail am-wrap">
+      <div><h5>Terms</h5><dl class="x3-kv">
+        <dt>Vendor</dt><dd>${esc(c.vendor)}</dd>
+        <dt>${c.level === "corp" ? "Service" : "Property"}</dt><dd>${esc(c.level === "corp" ? c.service : v.where)}</dd>
+        <dt>Cost</dt><dd>${esc(basisText(c))}</dd>
+        <dt>Today</dt><dd>${U.k$(v.m)} a month · ${U.k$(v.ann)} a year</dd>
+        <dt>Escalator</dt><dd>${c.esc ? `${(c.esc * 100).toFixed(1)}% a year` : "None"}</dd>
+        <dt>Term</dt><dd>${U.mdy(v.T.start)} to ${U.mdy(v.T.end)}${v.T.rolled ? ` (renewed ${v.T.rolled}×)` : ""}</dd>
+        <dt>Renewal</dt><dd>${c.auto ? `Renews for ${c.renewMo} month${c.renewMo === 1 ? "" : "s"} unless notice is given` : "Does not renew on its own"}</dd>
+        <dt>Notice</dt><dd>${c.notice ? `${c.notice} days · act by ${U.mdy(v.T.actBy)}` : "None required"}</dd>
+        <dt>Managed by</dt><dd>${esc(c.owner || "—")}</dd>
+      </dl>${c.notes ? `<p class="x3-note">${esc(c.notes)}</p>` : ""}</div>
+      <div><h5>Scope of Work: Included in the Base</h5>${(c.sow || []).length ? `<ul>${c.sow.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : `<p class="x3-note">No scope on file yet.</p>`}
+        <h5 style="margin-top:1rem">Additional Services: Rate Card</h5>${(c.extras || []).length ? `<div class="am-mini-scroll"><table class="am-mini"><thead><tr><th>Service Outside the Base</th><th>Rate</th></tr></thead><tbody>${c.extras.map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</tbody></table></div>` : `<p class="x3-note">No rate card on file yet.</p>`}</div>
+      <div><h5>Billed Outside the Base, Last 12 Months</h5>
+        ${billed.length ? `<div class="am-mini-scroll"><table class="am-mini"><thead><tr><th>Date</th><th>Item</th><th style="text-align:right">Amount</th></tr></thead><tbody>${billed.map(x => `<tr><td>${U.mdy(U.parse(x[0]))}</td><td>${esc(x[1])}</td><td class="excel-number">${X.money0(+x[2])}</td></tr>`).join("")}</tbody></table></div>
+          <p class="x3-note">${X.money0(v.ext12)} over ${U.plural(v.n12, "invoice")}${v.extPct !== null ? `, ${pct1(v.extPct)} of the base contract` : ""}.${v.extPct !== null && v.extPct >= 0.15 ? " At this level, consider writing the repeat items into the base scope at a better rate." : ""}</p>` : `<p class="x3-note">Nothing billed outside the base in the last 12 months.</p>`}
+        <div class="x3-inline" data-cl-charge-form="${esc(c.id)}">
+          <input type="date" value="${U.iso(t)}" aria-label="Charge date" data-cl-c="date">
+          <input type="text" placeholder="Item (e.g. irrigation repair)" aria-label="Item" data-cl-c="item" list="clExtrasList-${esc(c.id)}">
+          <datalist id="clExtrasList-${esc(c.id)}">${(c.extras || []).map(x => `<option value="${esc(x[0])}"></option>`).join("")}</datalist>
+          <input type="text" inputmode="decimal" placeholder="$ Amount" aria-label="Amount" data-cl-c="amt" style="width:7rem">
+          <button type="button" class="am-btn am-btn-ghost" data-cl-charge="${esc(c.id)}">Log Charge</button>
+        </div>
+        ${logged ? `<div class="x3-inline"><button type="button" class="am-btn am-btn-ghost" data-cl-del="${esc(c.id)}">Delete This Logged Contract</button></div>` : ""}
+      </div>
+    </div></td></tr>`;
+  }
+  const whereCell = v => v.c.level === "corp" ? `<td>Corporate</td>` : comm === "all" ? `<td><a class="excel-link" href="#" data-xp-pick="${esc(v.c.k)}">${esc(v.where)}</a></td>` : `<td>${esc(v.where)}</td>`;
+  const firstCell = (v, label, tid) => `<td class="excel-row-label"><button type="button" class="am-expander" aria-expanded="${open.has(tid + ":" + v.c.id)}" aria-label="Show the contract">${open.has(tid + ":" + v.c.id) ? "▾" : "▸"}</button>${esc(label)}${v.c.src === "logged" ? " " + U.tag(true) : ""}</td>`;
+  function rowsWithDetail(tid, list, cells, cols) {
+    return list.map(v => `<tr class="x3-click${open.has(tid + ":" + v.c.id) ? " x3-row-open" : ""}" data-cl-row="${tid}:${esc(v.c.id)}" tabindex="0">${cells(v)}</tr>` + (open.has(tid + ":" + v.c.id) ? detailRow(v, cols) : "")).join("");
+  }
+
+  function renderRenew() {
+    const t = U.today();
+    let list = V.filter(inScope).filter(v => v.s.rank <= 3 && (v.s.rank === 0 || (v.T.actBy >= t && U.days(t, v.T.actBy) <= 365) || (!v.c.auto && v.s.dEnd >= 0 && v.s.dAct < 0)));
+    if (f.month) list = list.filter(v => U.iso(v.T.actBy).slice(0, 7) === f.month);
+    list.sort((a, c) => a.s.rank === 0 && c.s.rank !== 0 ? -1 : c.s.rank === 0 && a.s.rank !== 0 ? 1 : a.T.actBy - c.T.actBy);
+    const cols = 12;
+    const body = list.length ? rowsWithDetail("renew", list, v => `${firstCell(v, catLabel(v.c), "renew")}${whereCell(v)}<td>${esc(v.c.vendor)}</td>
+        <td class="excel-number" data-sort="${v.T.actBy.getTime()}">${U.mdy(v.T.actBy)}</td><td class="excel-number" data-sort="${v.s.dAct}">${v.s.dAct < 0 ? "Passed" : int0(v.s.dAct)}</td>
+        <td class="excel-number" data-sort="${v.T.end.getTime()}">${U.mdy(v.T.end)}</td><td>${v.c.auto ? `Auto · ${v.c.renewMo} mo` : "Ends"}</td><td class="excel-number">${v.c.notice ? `${v.c.notice} days` : "None"}</td>
+        <td class="excel-number" data-sort="${v.ann}">${U.k$(v.ann)}</td><td class="excel-number" data-sort="${v.ext12}">${v.ext12 ? U.k$(v.ext12) : "—"}</td><td>${esc(v.c.owner || "—")}</td>
+        <td data-sort="${v.s.rank}">${U.chip(v.s.cls, v.s.label)}</td>`, cols)
+      : `<tr><td colspan="${cols}" class="am-empty">No act-by dates in this view${f.month ? " for that month" : " in the next 12 months"}.</td></tr>`;
+    X.fillFrozen("clRenewCard", `<p class="am-lede">${f.month ? `Act-by dates in ${esc(U.monYr(U.parse(f.month + "-01")))}` : "Every act-by date in the next 12 months, soonest first"}${comm === "all" ? "" : ` at ${esc(projects[comm].name)}`}. The act-by date is the term end less the notice period: after it, an auto-renewing contract is locked in for another term. Click a row for its scope, rate card and charges.</p>`,
+      `<thead><tr><th>Contract</th><th>Where</th><th>Vendor</th><th>Act By</th><th>Days Left</th><th>Term Ends</th><th>Renewal</th><th>Notice</th><th>Annual Value</th><th>Billed Outside, 12 Mo</th><th>Managed By</th><th>Status</th></tr></thead><tbody>${body}</tbody>`, "");
+    X.badge("clRenewCardBadge", f.month ? U.monYr(U.parse(f.month + "-01")) : "Next 12 Months", false);
+  }
+
+  function renderCorp() {
+    const show = comm === "all";
+    ["clCorpCard", "clCorpHr"].forEach(id => { const el = $(id); if (el) el.style.display = show ? "" : "none"; });
+    if (!show) return;
+    const list = V.filter(v => v.c.level === "corp" && (f.cat === "all" || v.c.cat === f.cat)).sort((a, c) => a.T.actBy - c.T.actBy);
+    const total = list.reduce((a, v) => a + v.ann, 0), cols = 11;
+    X.fillFrozen("clCorpCard", `<p class="am-lede">The company-wide tools and subscriptions: ${U.plural(list.length, "contract")} worth ${U.k$(total)} a year. Several feed this dashboard directly (Entrata, Opiniion, Cloudflare, GitHub); SitesUSA feeds Market Research once its API is connected.</p>`,
+      `<thead><tr><th>Vendor</th><th>Service</th><th>Cost Basis</th><th>Monthly</th><th>Annual</th><th>Term Ends</th><th>Act By</th><th>Notice</th><th>Renewal</th><th>Managed By</th><th>Status</th></tr></thead>
+       <tbody>${rowsWithDetail("corp", list, v => `${firstCell(v, v.c.vendor, "corp")}<td>${esc(v.c.service)}</td><td>${esc(basisText(v.c))}</td>
+        <td class="excel-number" data-sort="${v.m}">${U.k$(v.m)}</td><td class="excel-number" data-sort="${v.ann}">${U.k$(v.ann)}</td><td class="excel-number" data-sort="${v.T.end.getTime()}">${U.mdy(v.T.end)}</td>
+        <td class="excel-number" data-sort="${v.T.actBy.getTime()}">${U.mdy(v.T.actBy)}</td><td class="excel-number">${v.c.notice ? `${v.c.notice} days` : "None"}</td><td>${v.c.auto ? `Auto · ${v.c.renewMo} mo` : "Ends"}</td><td>${esc(v.c.owner || "—")}</td>
+        <td data-sort="${v.s.rank}">${U.chip(v.s.cls, v.s.label)}</td>`, cols)}</tbody>`,
+      "Per-unit platform fees count every home on the dashboard. Terms and prices are sample data until the contract log is loaded; SitesUSA's subscription and seats are as described on sitesusa.com.");
+    X.badge("clCorpCardBadge", isSample() ? X.SAMPLE : "Contract Log", isSample());
+  }
+
+  function renderProp() {
+    const list = V.filter(v => v.c.level !== "corp" && (comm === "all" || v.c.k === comm) && (f.cat === "all" || v.c.cat === f.cat));
+    if (comm === "all") list.sort((a, c) => a.where.localeCompare(c.where) || catLabel(a.c).localeCompare(catLabel(c.c)));
+    else list.sort((a, c) => a.T.actBy - c.T.actBy);
+    const total = list.reduce((a, v) => a + v.ann, 0), cols = comm === "all" ? 12 : 11;
+    X.fillFrozen("clPropCard", `<p class="am-lede">${comm === "all" ? `${U.plural(list.length, "property contract")} across ${U.plural(new Set(list.map(v => v.c.k)).size, "property", "properties")}, ${U.k$(total)} a year.` : `${U.plural(list.length, "contract")} at ${esc(projects[comm].name)}, ${U.k$(total)} a year.`} Click a row for what the base contract covers, the rate card for work outside it, and what has been billed outside it.</p>`,
+      `<thead><tr><th>Contract</th>${comm === "all" ? "<th>Property</th>" : ""}<th>Vendor</th><th>Cost Basis</th><th>Monthly</th><th>Annual</th><th>Term Ends</th><th>Act By</th><th>Renewal</th><th>Billed Outside, 12 Mo</th><th>Outside ÷ Base</th><th>Status</th></tr></thead>
+       <tbody>${list.length ? rowsWithDetail("prop", list, v => `${firstCell(v, catLabel(v.c), "prop")}${comm === "all" ? whereCell(v) : ""}<td>${esc(v.c.vendor)}</td><td>${esc(basisText(v.c))}</td>
+        <td class="excel-number" data-sort="${v.m}">${U.k$(v.m)}</td><td class="excel-number" data-sort="${v.ann}">${U.k$(v.ann)}</td><td class="excel-number" data-sort="${v.T.end.getTime()}">${U.mdy(v.T.end)}</td>
+        <td class="excel-number" data-sort="${v.T.actBy.getTime()}">${U.mdy(v.T.actBy)}</td><td>${v.c.auto ? `Auto · ${v.c.renewMo} mo` : "Ends"}</td>
+        <td class="excel-number" data-sort="${v.ext12}">${v.ext12 ? U.k$(v.ext12) : "—"}</td><td class="excel-number${v.extPct >= 0.15 ? " am-neg" : ""}" data-sort="${v.extPct ?? -1}">${v.extPct ? pct1(v.extPct) : "—"}</td>
+        <td data-sort="${v.s.rank}">${U.chip(v.s.cls, v.s.label)}</td>`, cols) : `<tr><td colspan="${cols}" class="am-empty">No contracts in this view.</td></tr>`}</tbody>`,
+      `Management fees are the Cash Flow Forecast's fee on its next-12-month effective gross income; per-unit contracts count the property's homes; escalators apply on each anniversary. Vendors, terms, scopes and prices are sample data until the contract log is loaded.`);
+    X.badge("clPropCardBadge", isSample() ? X.SAMPLE : "Contract Log", isSample());
+  }
+
+  function renderExtras() {
+    const t = U.today();
+    if (comm === "all") {
+      const by = new Map();
+      V.filter(v => v.c.level !== "corp" && (f.cat === "all" || v.c.cat === f.cat)).forEach(v => {
+        const o = by.get(v.c.k) || { k: v.c.k, n: 0, base: 0, ext: 0, inv: 0, cats: {} };
+        o.n++; o.base += v.ann; o.ext += v.ext12; o.inv += v.n12; if (v.ext12) o.cats[catLabel(v.c)] = (o.cats[catLabel(v.c)] || 0) + v.ext12;
+        by.set(v.c.k, o);
+      });
+      const rows = [...by.values()].sort((a, c) => c.ext - a.ext);
+      const tot = rows.reduce((a, o) => ({ base: a.base + o.base, ext: a.ext + o.ext, inv: a.inv + o.inv }), { base: 0, ext: 0, inv: 0 });
+      X.fillFrozen("clExtrasCard", `<p class="am-lede">Work billed outside the base contracts over the last 12 months: ${U.k$(tot.ext)} on ${U.plural(tot.inv, "invoice")}, ${tot.base ? pct1(tot.ext / tot.base) : "—"} of base contract value. Where a property's out-of-scope spend runs high, the repeat items are candidates to write into the base scope at a better rate.</p>`,
+        `<thead><tr><th>Property</th><th>Contracts</th><th>Base, a Year</th><th>Billed Outside, 12 Mo</th><th>Outside ÷ Base</th><th>Invoices</th><th>Largest Category</th></tr></thead>
+         <tbody>${rows.map(o => { const top = Object.entries(o.cats).sort((a, c) => c[1] - a[1])[0]; return `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(o.k)}">${esc(projects[o.k].name)}</a></td>
+           <td class="excel-number">${int0(o.n)}</td><td class="excel-number" data-sort="${o.base}">${U.k$(o.base)}</td><td class="excel-number" data-sort="${o.ext}">${o.ext ? U.k$(o.ext) : "—"}</td>
+           <td class="excel-number${o.base && o.ext / o.base >= 0.1 ? " am-neg" : ""}" data-sort="${o.base ? o.ext / o.base : 0}">${o.base && o.ext ? pct1(o.ext / o.base) : "—"}</td><td class="excel-number">${int0(o.inv)}</td>
+           <td>${top ? `${esc(top[0])} · ${U.k$(top[1])}` : "—"}</td></tr>`; }).join("")}
+           <tr class="excel-total"><td>Portfolio</td><td class="excel-number">${int0(rows.reduce((a, o) => a + o.n, 0))}</td><td class="excel-number">${U.k$(tot.base)}</td><td class="excel-number">${U.k$(tot.ext)}</td><td class="excel-number">${tot.base ? pct1(tot.ext / tot.base) : "—"}</td><td class="excel-number">${int0(tot.inv)}</td><td></td></tr></tbody>`, "");
+    } else {
+      const items = V.filter(v => v.c.k === comm && (f.cat === "all" || v.c.cat === f.cat)).flatMap(v => (v.c.billed || []).map(x => ({ v, d: U.parse(x[0]), item: x[1], amt: +x[2] || 0, rate: ((v.c.extras || []).find(e => e[0] === x[1]) || [])[1] })))
+        .filter(x => x.d && U.days(x.d, t) >= 0 && U.days(x.d, t) <= 365).sort((a, c) => c.d - a.d);
+      const tot = items.reduce((a, x) => a + x.amt, 0);
+      X.fillFrozen("clExtrasCard", `<p class="am-lede">${U.plural(items.length, "charge")} outside the base contracts at ${esc(projects[comm].name)} in the last 12 months, ${X.money0(tot)} in all. Log a new one from any contract's row above.</p>`,
+        `<thead><tr><th>Date</th><th>Contract</th><th>Item</th><th>Amount</th><th>Rate Card</th></tr></thead>
+         <tbody>${items.length ? items.map(x => `<tr><td class="excel-number" data-sort="${x.d.getTime()}">${U.mdy(x.d)}</td><td class="excel-row-label">${esc(catLabel(x.v.c))}</td><td class="am-wrap">${esc(x.item)}</td><td class="excel-number" data-sort="${x.amt}">${X.money0(x.amt)}</td><td>${esc(x.rate || "Not on the rate card")}</td></tr>`).join("")
+           : `<tr><td colspan="5" class="am-empty">Nothing billed outside the base in the last 12 months.</td></tr>`}</tbody>`, "");
+    }
+    X.badge("clExtrasCardBadge", isSample() ? X.SAMPLE : "Contract Log", isSample());
+  }
+
+  function renderLog() {
+    const k = comm !== "all" ? comm : "";
+    const opts = X.keys().map(x => `<option value="${x}"${x === k ? " selected" : ""}>${esc(projects[x].name)}</option>`).join("");
+    const catOpts = CAT_KEYS.map(c => `<option value="${c}">${esc(CAT[c].label)}</option>`).join("");
+    const t = U.today(), s = S();
+    $("clLogCardBody").innerHTML = `<p class="am-lede">Add a contract that is not on file yet. It is kept in this browser and joins every table above; the scope and rate card fill in from the category until you type your own. Export CSV (top of the page) carries everything to a spreadsheet or to the AM Worker's contract feed.</p>
+      <form class="x3-form" id="clForm" autocomplete="off">
+        <label>For<select name="where"><option value="corp">Corporate</option>${opts}</select></label>
+        <label>Category<select name="cat">${catOpts}</select></label>
+        <label class="x3-wide">Vendor<input name="vendor" required placeholder="Vendor name"></label>
+        <label>Service<input name="service" placeholder="e.g. Pool service"></label>
+        <label>Term Starts<input type="date" name="start" value="${U.iso(t)}" required></label>
+        <label>Term Ends<input type="date" name="end" value="${U.iso(U.addMonths(t, 12))}" required></label>
+        <label>Monthly Cost<input name="rate" inputmode="decimal" placeholder="$"></label>
+        <label>Renews on Its Own<select name="auto"><option value="1">Yes</option><option value="0">No</option></select></label>
+        <label>Renewal Term, Months<input name="renewMo" inputmode="numeric" value="12"></label>
+        <label>Notice, Days<input name="notice" inputmode="numeric" value="30"></label>
+        <label>Escalator, % a Year<input name="esc" inputmode="decimal" value="3"></label>
+        <label class="x3-wide">Scope of Work (One per Line)<textarea name="sow" placeholder="Leave blank to use the category's standard scope"></textarea></label>
+        <label class="x3-wide">Rate Card (Service | Rate, One per Line)<textarea name="extras" placeholder="Irrigation repairs | $68/hr plus parts"></textarea></label>
+        <label class="x3-full">Notes<input name="notes" placeholder="Anything to remember at renewal"></label>
+        <div class="x3-actions">${s.added.length ? `<span class="xp-note" style="margin-right:auto">${U.plural(s.added.length, "contract")} logged here</span>` : ""}<button type="reset" class="am-btn am-btn-ghost">Clear</button><button type="submit" class="am-btn">Add Contract</button></div>
+      </form>`;
+    const fm = $("clForm"); if (fm && k) fm.elements.where.value = k;
+  }
+
+  function renderStory() {
+    const t = U.today(), list = V.filter(v => comm === "all" || v.c.k === comm);
+    const soon = list.filter(v => v.s.rank === 1 || v.s.rank === 0).sort((a, c) => a.T.actBy - c.T.actBy);
+    const in90 = list.filter(v => v.s.dAct >= 0 && v.s.dAct <= 90);
+    const ann = list.reduce((a, v) => a + v.ann, 0), ext = list.reduce((a, v) => a + v.ext12, 0);
+    const lede = `${U.b(U.plural(list.length, "contract"))} on file${comm === "all" ? "" : ` at ${esc(projects[comm].name)}`}, worth ${U.b(U.k$(ann))} a year; ${U.b(int0(soon.length))} need a decision within 30 days and ${U.b(int0(in90.length))} within 90.`;
+    const pts = [];
+    if (soon.length) pts.push(`Soonest: ${soon.slice(0, 3).map(v => `${esc(catLabel(v.c))}${comm === "all" && v.c.level !== "corp" ? ` at ${esc(v.where)}` : ""} (${v.s.rank === 0 ? "expired" : `act by ${U.mdy(v.T.actBy)}`})`).join("; ")}.`);
+    if (ext) { const top = list.filter(v => v.ext12).sort((a, c) => c.ext12 - a.ext12)[0]; pts.push(`${U.k$(ext)} billed outside the base contracts in the last 12 months (${ann ? pct1(ext / ann) : "—"} of base); the most on ${esc(catLabel(top.c))}${comm === "all" && top.c.level !== "corp" ? ` at ${esc(top.where)}` : ""} (${U.k$(top.ext12)}).`); }
+    if (comm === "all") { const corp = list.filter(v => v.c.level === "corp" && v.T.actBy >= t && v.s.rank <= 3).sort((a, c) => a.T.actBy - c.T.actBy)[0]; if (corp) pts.push(`Next tech-stack decision: ${esc(corp.c.vendor)}, act by ${U.mdy(corp.T.actBy)}.`); }
+    U.story(api.root(), "Contract Logs", lede, pts, isSample());
+  }
+
+  function render(k) {
+    comm = k;
+    const t = U.today();
+    V = all().map(c => view(c, t));
+    $("clSubtitle").textContent = comm === "all" ? "Renewals, Scope of Work & Services Outside the Contract" : `${projects[comm].name}${projects[comm].location ? ` · ${projects[comm].location}` : ""}`;
+    renderSummary(); renderRenew(); renderCorp(); renderProp(); renderExtras(); renderLog(); renderStory();
+    X.subnav("Contract Logs", (comm === "all" ? [["At a Glance", "clSummaryCard"], ["Act-By Dates", "clRenewCard"], ["Tech Stack", "clCorpCard"], ["Property Contracts", "clPropCard"], ["Outside the Base", "clExtrasCard"], ["Log a Contract", "clLogCard"]]
+      : [["At a Glance", "clSummaryCard"], ["Act-By Dates", "clRenewCard"], ["Contracts", "clPropCard"], ["Outside the Base", "clExtrasCard"], ["Log a Contract", "clLogCard"]]));
+  }
+
+  /* ---------- events ---------- */
+  function rerender() { const y = window.scrollY; api.render(); window.scrollTo(0, y); }
+  function exportCsv() {
+    const t = U.today();
+    U.csv(`Contract Log ${U.iso(t)}.csv`, [["Level", "Property", "Category", "Vendor", "Service", "Cost Basis", "Monthly", "Annual", "Term Start", "Term End", "Act By", "Auto-Renews", "Renewal Months", "Notice Days", "Escalator", "Billed Outside 12 Mo", "Status", "Source"]]
+      .concat(V.filter(v => comm === "all" || v.c.k === comm).map(v => [v.c.level === "corp" ? "Corporate" : "Property", v.c.level === "corp" ? "" : v.where, catLabel(v.c), v.c.vendor, v.c.service || "", basisText(v.c), Math.round(v.m), Math.round(v.ann),
+        U.iso(v.T.start), U.iso(v.T.end), U.iso(v.T.actBy), v.c.auto ? "Yes" : "No", v.c.renewMo || "", v.c.notice || 0, v.c.esc || 0, Math.round(v.ext12), v.s.label, v.c.src])));
+  }
+  function wire(root) {
+    root.addEventListener("click", e => {
+      if (e.target.closest("[data-xp-pick]")) return;                       // the page router opens the property
+      const t = e.target;
+      const lv = t.closest("[data-cl-level]"); if (lv) { f.level = lv.dataset.clLevel; rerender(); return; }
+      const mo = t.closest("[data-cl-month]"); if (mo && !t.closest("svg")) { setMonth(mo.dataset.clMonth); return; }
+      if (t.closest("[data-cl-export]")) { exportCsv(); return; }
+      const ch = t.closest("[data-cl-charge]");
+      if (ch) {
+        const box = ch.closest("[data-cl-charge-form]"), id = ch.dataset.clCharge;
+        const d = box.querySelector('[data-cl-c="date"]').value, item = box.querySelector('[data-cl-c="item"]').value.trim(), amt = U.num(box.querySelector('[data-cl-c="amt"]').value);
+        if (!d || !item || !(amt > 0)) { box.querySelectorAll("input").forEach(i => { if (!i.value) i.classList.add("x3-need"); }); return; }
+        const s = S(); (s.charges[id] = s.charges[id] || []).push([d, item, Math.round(amt * 100) / 100]); ST.save(); rerender(); return;
+      }
+      const del = t.closest("[data-cl-del]");
+      if (del) { const s = S(); s.added = s.added.filter(c => c.id !== del.dataset.clDel); delete s.charges[del.dataset.clDel]; ST.save(); rerender(); return; }
+      if (t.closest(".x3-detail-row")) return;                              // clicks inside an open contract stay there
+      const row = t.closest("[data-cl-row]");
+      if (row) { const id = row.dataset.clRow; if (open.has(id)) open.delete(id); else open.add(id); rerender(); }
+    });
+    root.addEventListener("keydown", e => {
+      const row = e.target.closest && e.target.closest("tr[data-cl-row]");
+      if (row && e.target === row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); }
+      const r = e.target.closest && e.target.closest("[data-xp-pick]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); r.click(); }
+    });
+    root.addEventListener("change", e => {
+      if (e.target.matches("[data-cl-cat]")) { f.cat = e.target.value; rerender(); }
+      if (e.target.matches('#clForm [name="cat"]')) { const fm = e.target.form; if (!fm.elements.service.value) fm.elements.service.placeholder = CAT[e.target.value].label; }
+    });
+    root.addEventListener("submit", e => {
+      if (e.target.id !== "clForm") return;
+      e.preventDefault();
+      const F = e.target.elements, cat = F.cat.value, T = CAT[cat] || CAT.other, where = F.where.value;
+      const lines = s => String(s || "").split("\n").map(x => x.trim()).filter(Boolean);
+      const extras = lines(F.extras.value).map(l => { const p = l.split("|"); return [p[0].trim(), (p[1] || "").trim() || "By quote"]; });
+      const rec = { id: U.uid(), level: where === "corp" ? "corp" : "prop", k: where === "corp" ? null : where, cat, vendor: F.vendor.value.trim(), service: F.service.value.trim() || T.label,
+                    basis: "flat", rate: U.num(F.rate.value), months: 12, start: F.start.value, end: F.end.value, auto: F.auto.value === "1", renewMo: Math.max(0, Math.round(U.num(F.renewMo.value))) || 12,
+                    notice: Math.max(0, Math.round(U.num(F.notice.value))), esc: U.num(F.esc.value) / 100, owner: where === "corp" ? "Corporate" : "Property",
+                    sow: lines(F.sow.value).length ? lines(F.sow.value) : T.sow.slice(), extras: extras.length ? extras : T.extras.map(x => [x[0], x[1]]), billed: [], notes: F.notes.value.trim(), src: "logged" };
+      if (!rec.vendor || !U.parse(rec.start) || !U.parse(rec.end)) return;
+      const s = S(); s.added.push(rec); ST.save();
+      open.add("prop:" + rec.id); open.add("corp:" + rec.id);
+      rerender();
+    });
+  }
+
+  const shell = U.shell({
+    id: "contractLogsContent", value: VALUE, label: "Contract Logs", after: ["assetDirectoryContent", "projectContent"], optionAfter: ["loandraws", "refimodeling", "companalysis", "leadsummary", "cashforecast", "amdashboard"],
+    freeze: FREEZE,
+    html: () => `
+      <div class="ps-project-header"><h2>Contract Logs</h2><h3 id="clSubtitle">Renewals, Scope of Work &amp; Services Outside the Contract</h3></div>
+      <div class="main-grid is-portfolio" id="clMain">
+        ${X.card("clSummaryCard", "Renewals at a Glance")}
+        <hr class="home-divider">
+        ${X.card("clRenewCard", "Act-By Dates, Next 12 Months", null, true)}
+        <hr class="home-divider" id="clCorpHr">
+        ${X.card("clCorpCard", "Corporate Tech Stack", null, true)}
+        <hr class="home-divider">
+        ${X.card("clPropCard", "Property Contracts", null, true)}
+        <hr class="home-divider">
+        ${X.card("clExtrasCard", "Additional Services Billed, Last 12 Months", null, true)}
+        <hr class="home-divider">
+        ${X.card("clLogCard", "Log a Contract")}
+      </div>`,
+    wire, render, onOpen: () => loadLive()
+  });
+  const api = shell;
+  /* for the property page card and the other pages */
+  function forProperty(k) { const t = U.today(); return all().filter(c => c.k === k).map(c => view(c, t)).sort((a, c) => a.T.actBy - c.T.actBy); }
+  return Object.assign(api, { forProperty, catLabel, CAT });
+})();
+
+/* ============================================================
+   LOAN DRAWS PAGE
+   Each construction loan's draws (funded, in process, logged here,
+   and projected from what is left to draw), and every property's
+   cash balance month by month:
+     ending cash = opening cash + the Cash Flow Forecast's cash flow
+                   after debt service + draws that land in our cash
+   Interest reserve, operating deficit and owner reimbursement
+   draws land in our operating cash: the forecast already carries
+   the interest and the shortfall they pay for. Hard costs, soft
+   costs and retainage pay the contractor and vendors through the
+   draw, so they move the loan balance but not our cash.
+   Commitments and drawn-to-date come from Loan Terms & Tests where
+   the loan documents give them; draw history is sample data until
+   the draw log is loaded.
+   ============================================================ */
+const AM_LD = (() => {
+  const X = AM_XP, U = AM_X3, FU = AM_FCU, { $, esc, fin, int0, pct1 } = X;
+  const VALUE = "loandraws";
+  const FREEZE = ["ldLandingCard", "ldProcessCard", "ldStmtCard", "ldLogCard"];
+  const CATS = [["hard", "Hard Costs", false], ["soft", "Soft Costs", false], ["ret", "Retainage Release", false], ["ir", "Interest Reserve", true], ["od", "Operating Deficit", true], ["reimb", "Owner Reimbursement", true]];
+  const CASH = CATS.filter(c => c[2]).map(c => c[0]);
+  const STATUSES = ["Drafting", "Submitted", "Inspection", "Approved", "Funded"];
+  const STEPS = ["Pay application (AIA G702/G703)", "Lien waivers", "Inspector's site visit and report", "Title date-down", "Lender approval", "Funds wired"];
+  const DONE = { Drafting: 0, Submitted: 2, Inspection: 3, Approved: 5, Funded: 6, Projected: 0 };
+  const sumLines = (l, keys) => (keys || CATS.map(c => c[0])).reduce((a, c) => a + (+((l || {})[c]) || 0), 0);
+
+  /* ---------- the loan: commitment and drawn to date ---------- */
+  const money = s => { const m = String(s || "").match(/\$([\d,]+(?:\.\d+)?)\s*([MK])?/i); if (!m) return null; const v = parseFloat(m[1].replace(/,/g, "")); return m[2] ? v * (m[2].toUpperCase() === "M" ? 1e6 : 1e3) : v; };
+  const lcache = new Map();
+  function loanOf(k) {
+    if (lcache.has(k)) return lcache.get(k);
+    const cap = (typeof AM_PLUS !== "undefined" && AM_PLUS.data && AM_PLUS.data.props[k] && AM_PLUS.data.props[k].capital) || {};
+    const L = {}; (cap.loan || []).forEach(r => { L[r[0]] = r[1]; });
+    const T = X.tracker(k), amt = L.Amount || "", type = L.Type || "", P = projects[k] || {};
+    const pre = !!(T && T.status === "pre");
+    const out = { lender: L.Lender || P.lender || "—", type: type || (pre ? "Construction loan" : "—"), cons: /construction/i.test(type) || /^construction$/i.test(amt) || pre,
+                  commit: null, drawn: null, commitSrc: "Loan Terms", drawnSrc: "Loan Terms", maturity: L.Maturity || "—", asOf: cap.asOf || "" };
+    if (out.cons) {
+      let m;
+      if ((m = amt.match(/\$([\d,.]+)\s*([MK])?\s*of\s*\$([\d,.]+)\s*([MK])?/i))) { out.drawn = money("$" + m[1] + (m[2] || "")); out.commit = money("$" + m[3] + (m[4] || "")); }
+      else if ((m = amt.match(/\(\$([\d,.]+)\s*([MK])?\s*drawn\)/i))) { out.commit = money(amt); out.drawn = money("$" + m[1] + (m[2] || "")); }
+      else if (/100% drawn/i.test(amt)) { out.commit = out.drawn = money(amt); }
+      else if (money(amt)) out.commit = money(amt);
+      if (k === "thegallery" && typeof RF_GALLERY !== "undefined" && out.commit === null) { out.commit = out.drawn = RF_GALLERY.common.exBal; out.commitSrc = out.drawnSrc = "Bridge v06"; }
+      const r = X.rngFor("am-ld-loan:" + k), occ = T && fin(T.occ) ? T.occ : 0.5;
+      if (out.commit === null) { out.commit = Math.round((P.units || 250) * (140000 + r() * 20000) / 1e5) * 1e5; out.commitSrc = "Sample"; }
+      if (out.drawn === null) { const p = pre ? 0.55 + r() * 0.12 : Math.min(0.99, 0.8 + occ * 0.22 + (r() - 0.5) * 0.04); out.drawn = Math.round(out.commit * p / 1e4) * 1e4; out.drawnSrc = "Sample"; }
+    }
+    lcache.set(k, out);
+    return out;
+  }
+
+  /* ---------- kept in this browser ---------- */
+  const ST = U.store("am_draws_v1");
+  const S = () => { const s = ST.get(); s.cash = s.cash || {}; s.logged = s.logged || {}; s.status = s.status || {}; return s; };
+  let live = null;
+  async function loadLive() {
+    if (!AM_DRAWS_ENDPOINT || typeof amLoad !== "function") return;
+    const j = await amLoad(AM_DRAWS_ENDPOINT);
+    if (j && j.loans && typeof j.loans === "object") { live = j; if (api.isOpen()) api.render(); renderPropCardIfShown(); }
+  }
+
+  /* ---------- opening cash and the floor to hold ---------- */
+  function defaults(k) {
+    const P = projects[k] || {}, T = X.tracker(k), r = X.rngFor("am-ld-cash:" + k), u = P.units || 200;
+    const L = live && live.loans && live.loans[k];
+    let open, src = "Sample";
+    if (L && fin(L.openCash)) { open = L.openCash; src = "Draw Log"; }
+    else if (k === "thegallery" && typeof RF_GALLERY !== "undefined") { open = RF_GALLERY.common.opCash0; src = "AM Model 26-11"; }
+    else open = Math.round(u * (T && T.status === "pre" ? 900 : T && T.book !== "stab" ? 600 + r() * 800 : 350 + r() * 450) / 1000) * 1000;
+    return { open, min: Math.max(25000, Math.round(u * 300 / 5000) * 5000), src };
+  }
+  function settings(k) { const d = defaults(k), s = S().cash[k] || {}; return { open: fin(s.open) ? s.open : d.open, min: fin(s.min) ? s.min : d.min, src: fin(s.open) ? "Typed Here" : d.src, d, edited: fin(s.open) || fin(s.min) }; }
+
+  /* ---------- draws: history, in process, logged here, projected ---------- */
+  function history(k, L) {
+    const r = X.rngFor("am-ld-hist:" + k), T = X.tracker(k), pre = !!(T && T.status === "pre"), occ = T && fin(T.occ) ? T.occ : 0.5;
+    const stage = pre ? "pre" : occ < 0.3 ? "early" : "late";
+    const past = { pre: { hard: 0.72, soft: 0.16, ir: 0.1, od: 0.02 }, early: { hard: 0.7, soft: 0.15, ir: 0.12, od: 0.03 }, late: { hard: 0.66, soft: 0.14, ir: 0.14, od: 0.06 } }[stage];
+    const n = (pre ? 10 : 14) + Math.floor(r() * 12), share = { pre: 0.3, early: 0.2, late: 0.1 }[stage];
+    const split = (amt, sh) => { const l = {}; let left = amt; const ks = Object.keys(sh); ks.forEach((c, i) => { const v = i === ks.length - 1 ? left : Math.round(amt * sh[c] * (0.85 + r() * 0.3)); l[c] = Math.max(0, Math.min(left, v)); left -= l[c]; }); return l; };
+    const w = Array.from({ length: 6 }, (_, i) => stage === "late" ? 6 - i : 1 + r() * 0.4), ws = w.reduce((a, x) => a + x, 0);
+    const recentTot = Math.round(L.drawn * share), draws = [];
+    let used = 0;
+    const recent = w.map((x, i) => { const amt = Math.round(recentTot * x / ws / 100) * 100; used += amt; return amt; });
+    const lumpAmt = Math.max(0, L.drawn - used);
+    draws.push({ id: `${k}-lump`, k, no: `1–${n - 6}`, label: `Draws 1–${n - 6}`, submitted: null, expected: null, funded: new Date(2026, 4, 20), status: "Funded", lines: split(lumpAmt, past), src: "sample", lump: true,
+                 notes: "Earlier draws, combined. With the recent draws they add to the drawn-to-date figure on the loan." });
+    recent.forEach((amt, i) => {
+      const fd = new Date(2026, 5 + i, 15 + Math.floor(r() * 9)), sd = U.addDays(fd, -(10 + Math.floor(r() * 8)));
+      draws.push({ id: `${k}-d${n - 5 + i}`, k, no: String(n - 5 + i), label: `Draw ${n - 5 + i}`, submitted: sd, expected: fd, funded: fd, status: "Funded", lines: split(amt, past), src: "sample", notes: "" });
+    });
+    return { draws, n, stage };
+  }
+  function drawnByCat(draws) { const o = {}; CATS.forEach(([c]) => { o[c] = 0; }); draws.forEach(d => CATS.forEach(([c]) => { o[c] += +d.lines[c] || 0; })); return o; }
+  const SPLIT = { pre: { hard: 0.6, soft: 0.12, ret: 0.06, ir: 0.2, od: 0.02, reimb: 0 }, early: { hard: 0.45, soft: 0.12, ret: 0.08, ir: 0.27, od: 0.08, reimb: 0 }, late: { hard: 0.15, soft: 0.06, ret: 0.09, ir: 0.48, od: 0.22, reimb: 0 } };
+  const SPREAD = { pre: 10, early: 6, late: 3 };
+  function applyStatus(d) {
+    const o = S().status[d.id]; if (!o) return d;
+    const x = Object.assign({}, d, { status: o.status || d.status, edited: true });
+    const dt = U.parse(o.date);
+    if (x.status === "Funded") { x.funded = dt || x.expected || U.today(); if (!x.expected) x.expected = x.funded; }
+    else { x.funded = null; if (dt) x.expected = dt; }
+    return x;
+  }
+  const cashDate = d => d.status === "Funded" ? (d.funded || d.expected) : d.expected;
+
+  function build(k, M) {
+    const L = loanOf(k), out = { k, L, draws: [], left: {}, budget: null, irOut: null, stage: null, n: 0 };
+    const logged = (S().logged[k] || []).map(d => Object.assign({}, d, { submitted: U.parse(d.submitted), expected: U.parse(d.expected), funded: U.parse(d.funded), src: "logged" })).map(applyStatus);
+    const liveL = live && live.loans && live.loans[k];
+    if (liveL && Array.isArray(liveL.draws)) {
+      out.draws = liveL.draws.map((d, i) => applyStatus({ id: `${k}-live-${i}`, k, no: String(d.no ?? i + 1), label: `Draw ${d.no ?? i + 1}`, submitted: U.parse(d.submitted), expected: U.parse(d.expected), funded: U.parse(d.funded), status: d.status || (d.funded ? "Funded" : "Submitted"), lines: d.lines || {}, notes: d.notes || "", src: "live" })).concat(logged);
+      if (fin(liveL.commit)) { L.commit = liveL.commit; L.commitSrc = "Draw Log"; }
+      if (fin(liveL.drawn)) { L.drawn = liveL.drawn; L.drawnSrc = "Draw Log"; }
+      L.cons = true;
+    } else if (!L.cons) { out.draws = logged; return finish(out, M); }
+    let hist = { draws: [], n: 0, stage: "late" };
+    if (!liveL || !Array.isArray(liveL.draws)) { hist = history(k, L); out.draws = hist.draws.slice(); }
+    out.stage = hist.stage; out.n = hist.n;
+    const rem = Math.max(0, L.commit - L.drawn);
+    const left = {}; CATS.forEach(([c]) => { left[c] = Math.round(rem * SPLIT[hist.stage][c]); });
+    out.budget = { drawn: drawnByCat(out.draws.filter(d => d.status === "Funded" && (!cashDate(d) || cashDate(d) < U.START))), startLeft: Object.assign({}, left) };
+    /* logged draws dated on or after Dec 1, 2026 draw down what is left; earlier ones are records only */
+    logged.forEach(d => { const dt = cashDate(d) || d.submitted; if (dt && dt >= U.START) CATS.forEach(([c]) => { left[c] = Math.max(0, left[c] - (+d.lines[c] || 0)); }); });
+    out.draws = out.draws.concat(logged.filter(d => !out.draws.some(x => x.id === d.id)));
+    const busy = new Set(logged.map(d => { const dt = cashDate(d) || d.submitted; return dt ? U.monthIdx(dt) : -99; }));
+    /* the forecast pays the interest and the operating shortfall; the reserves cover them while they last */
+    const n = SPREAD[hist.stage], hard0 = left.hard, soft0 = left.soft;
+    let irOut = left.ir > 0 ? null : 0;
+    const proj = [];
+    for (let i = 0; i < M.length; i++) {
+      const l = {};
+      if (busy.has(i)) { proj.push(null); continue; }
+      l.hard = i < n ? Math.min(left.hard, Math.round(hard0 / n)) : 0;
+      l.soft = i < n ? Math.min(left.soft, Math.round(soft0 / n)) : 0;
+      if (i === n - 1) { l.hard = left.hard; l.soft = left.soft; }
+      l.ret = i === n ? left.ret : 0;
+      /* NOI pays interest first; the reserve funds only the shortfall, as construction lenders require */
+      const short = Math.max(0, M[i].ds - Math.max(0, M[i].noi));
+      l.ir = Math.min(left.ir, Math.round(short));
+      if (irOut === null && left.ir < short - 1) irOut = i;
+      l.od = Math.min(left.od, Math.max(0, Math.round(-M[i].noi)));
+      l.reimb = 0;
+      CATS.forEach(([c]) => { left[c] -= l[c] || 0; });
+      proj.push(sumLines(l) > 0 ? l : null);
+    }
+    out.irOut = irOut;
+    out.left = left;
+    const nextNo = hist.n + 1 + logged.length;
+    proj.forEach((l, i) => {
+      if (!l) return;
+      const md = U.monthDate(i);
+      if (i === 0 && !liveL) {
+        const rr = X.rngFor("am-ld-now:" + k), stx = ["Submitted", "Inspection", "Inspection", "Approved"][Math.floor(rr() * 4)];
+        out.draws.push(applyStatus({ id: `${k}-d${hist.n + 1}`, k, no: String(hist.n + 1), label: `Draw ${hist.n + 1}`, submitted: new Date(2026, 10, 17 + Math.floor(rr() * 12)), expected: new Date(2026, 11, 15 + Math.floor(rr() * 14)), funded: null, status: stx, lines: l, src: "sample",
+                                     notes: stx === "Approved" ? "Approved: waiting on title date-down and the wire." : stx === "Inspection" ? "In process: the inspector's site visit is scheduled." : "Submitted: pay application and lien waivers are with the lender." }));
+      } else {
+        out.draws.push({ id: `${k}-p${i}`, k, no: "—", label: `Projected · ${U.monYr(md)}`, submitted: null, expected: new Date(md.getFullYear(), md.getMonth(), 20), funded: null, status: "Projected", lines: l, src: "projected", notes: "" });
+      }
+    });
+    return finish(out, M, nextNo);
+  }
+  function finish(out, M, nextNo) {
+    out.draws.forEach(d => { const dt = cashDate(d); d.mi = dt ? U.monthIdx(dt) : -99; d.total = sumLines(d.lines); d.toCash = sumLines(d.lines, CASH); });
+    out.draws.sort((a, c) => ((cashDate(a) || 0) - (cashDate(c) || 0)) || String(a.id).localeCompare(String(c.id)));
+    out.nextNo = nextNo || 1;
+    return out;
+  }
+
+  /* ---------- the cash roll-forward ---------- */
+  function cash(k) {
+    let c; try { c = AM_FC.compare(k); } catch (e) { return null; }
+    const M = c.scen.M, B = build(k, M), st = settings(k);
+    let bal = st.open, balF = st.open;
+    const rows = M.map((m, i) => {
+      const ds = B.draws.filter(d => d.mi === i);
+      const fl = {}; CASH.forEach(x => { fl[x] = ds.reduce((a, d) => a + (+d.lines[x] || 0), 0); });
+      const flF = ds.filter(d => d.status === "Funded").reduce((a, d) => a + d.toCash, 0);
+      const draws = CASH.reduce((a, x) => a + fl[x], 0);
+      const open = bal; bal = bal + m.cf + draws; balF = balF + m.cf + flF;
+      return { i, label: m.label, open, cf: m.cf, ds: m.ds, noi: m.noi, ir: fl.ir, od: fl.od, reimb: fl.reimb, draws, drawsAll: ds.reduce((a, d) => a + d.total, 0), end: bal, endF: balF };
+    });
+    const w12 = rows.slice(0, 12), low12 = w12.reduce((a, r) => r.end < a.end ? r : a, w12[0]), low24 = rows.reduce((a, r) => r.end < a.end ? r : a, rows[0]);
+    return { k, c, M, B, st, rows, low12, low24, below12: w12.filter(r => r.end < st.min).length, need12: Math.max(0, st.min - low12.end), need24: Math.max(0, st.min - low24.end),
+             draws12: w12.reduce((a, r) => a + r.draws, 0), cf12: w12.reduce((a, r) => a + r.cf, 0), edited: c.edited };
+  }
+  function read(x) {
+    if (!x) return { cls: "pre", label: "—" };
+    if (x.need12 > 0) return { cls: "att", label: "Short of Minimum" };
+    if (x.low12.end < x.st.min * 1.5) return { cls: "wat", label: "Thin" };
+    return { cls: "ok", label: "Covered" };
+  }
+  const irText = B => !B.L.cons || !B.budget ? "—" : B.irOut === null ? `Past ${U.monYr(U.monthDate(23))}` : B.irOut === 0 ? "Used Up" : `To ${U.monYr(U.monthDate(B.irOut - 1))}`;
+  const isSample = k => !live && loanOf(k).drawnSrc !== "Draw Log";
+
+  /* ---------- charts ---------- */
+  function cashChart(host, x, readEl, compact) {
+    const lab = x.rows.map(r => r.label);
+    FU.timeChart(host, {
+      labels: lab, label: "Cash balance by month: with every expected draw, and with funded draws only",
+      panels: [{ h: compact ? 150 : 200, fmt: v => FU.k$(v), zero: true, series: [{ values: x.rows.map(r => r.end), color: FU.C.what }, { values: x.rows.map(r => r.endF), color: FU.C.now, dash: true }, { values: x.rows.map(() => x.st.min), color: FU.C.neg, dash: true }] }]
+        .concat(compact ? [] : [{ h: 70, title: "Draws landing in our cash", fmt: v => FU.k$(v), zero: true, series: [], bars: { values: x.rows.map(r => r.draws), tiny: 1 } }]),
+      marks: lab.map((_, i) => i).filter(i => i > 0 && AM_FC.mDate(i).getMonth() === 0).map(i => ({ i, label: String(AM_FC.mDate(i).getFullYear()) })),
+      onAt: i => {
+        if (!readEl) return;
+        if (i === null) { readEl.textContent = "Hover the chart to read any month."; readEl.classList.remove("is-on"); return; }
+        const r = x.rows[i];
+        readEl.textContent = `${AM_FC.mLong(i)} · ends at ${FU.k$(r.end)} (funded draws only ${FU.k$(r.endF)}) · cash flow after debt service ${FU.k$(r.cf)} · draws to our cash ${FU.k$(r.draws)}${r.drawsAll > r.draws + 1 ? ` · ${FU.k$(r.drawsAll - r.draws)} more paid straight to contractors` : ""}`;
+        readEl.classList.add("is-on");
+      }
+    });
+  }
+
+  /* ---------- page state ---------- */
+  let comm = "all", showForm = false;
+  const openRows = new Set();
+  const lineCell = v => v ? X.money0(v) : "—";
+
+  function renderLanding() {
+    const keys = X.keys(), XS = keys.map(k => cash(k)).filter(Boolean);
+    const cons = XS.filter(x => x.B.L.cons);
+    const commit = cons.reduce((a, x) => a + x.B.L.commit, 0), drawn = cons.reduce((a, x) => a + x.B.L.drawn, 0);
+    const proc = XS.flatMap(x => x.B.draws.filter(d => d.status !== "Funded" && d.status !== "Projected"));
+    const open0 = XS.reduce((a, x) => a + x.st.open, 0);
+    const port = Array.from({ length: 24 }, (_, i) => ({ end: XS.reduce((a, x) => a + x.rows[i].end, 0), endF: XS.reduce((a, x) => a + x.rows[i].endF, 0), draws: XS.reduce((a, x) => a + x.rows[i].draws, 0), cf: XS.reduce((a, x) => a + x.rows[i].cf, 0), label: XS[0].rows[i].label }));
+    const minSum = XS.reduce((a, x) => a + x.st.min, 0);
+    const low = port.slice(0, 12).reduce((a, r, i) => r.end < a.v ? { v: r.end, i } : a, { v: Infinity, i: 0 });
+    const short = XS.filter(x => x.need12 > 0);
+    const T = FU.tile;
+    $("ldSummaryCardBody").innerHTML = `
+      <p class="am-lede">Ending cash = opening cash + the Cash Flow Forecast's cash flow after debt service + draws that land in our cash, before any distributions to partners. Interest reserve draws (the interest NOI cannot cover), operating deficit and owner reimbursement draws land in our cash; hard costs, soft costs and retainage pay contractors through the draw. Any what-ifs on the Cash Flow Forecast flow through here.</p>
+      <div class="am-tiles">
+        ${T("Construction Commitments", X.moneyM(commit, 1), `${U.plural(cons.length, "loan")}`)}
+        ${T("Drawn to Date", X.moneyM(drawn, 1), commit ? `${pct1(drawn / commit)} of commitments` : "")}
+        ${T("Left to Draw", X.moneyM(commit - drawn, 1), "projected below by month")}
+        ${T("Draws in Process", int0(proc.length), proc.length ? `${FU.k$(proc.reduce((a, d) => a + d.total, 0))} · ${FU.k$(proc.reduce((a, d) => a + d.toCash, 0))} to our cash` : "none")}
+        ${T("Cash on Hand, 12/1/26", FU.k$(open0), `minimum to hold ${FU.k$(minSum)}`)}
+        ${T("Short of Minimum, 12 Mo", int0(short.length), short.length ? `${FU.k$(short.reduce((a, x) => a + x.need12, 0))} to hold the minimum` : "every property covered")}
+      </div>
+      <div class="fc-port-chart" id="ldPortChart"></div>
+      <div class="xp-readout" id="ldPortRead">Hover the chart to read any month.</div>
+      <div class="am-legend">${X.legendLine("Portfolio cash, every expected draw", FU.C.what)}${X.legendLine("Funded draws only", FU.C.now, true)}${X.legendLine("Minimum to hold, every property", FU.C.neg, true)}${X.legendSq("Draws landing in our cash", FU.C.pos)}</div>
+      <div class="am-footnote"><p>Lowest portfolio cash in the next 12 months: ${FU.k$(low.v)} in ${AM_FC.mLong(low.i)}. "Funded draws only" stops every draw not yet funded, the case where a lender holds funding. Commitments and drawn-to-date are the loan documents' figures (Loan Terms &amp; Tests) where they give them; the rest, the draw history and opening cash are sample data until the draw log and bank balances are loaded. Opening cash and the minimum can be typed on each property's view.</p></div>`;
+    X.badge("ldSummaryCardBadge", live ? "Draw Log" : X.SAMPLE, !live);
+    cashChart($("ldPortChart"), { rows: port.map((r, i) => Object.assign({ i, drawsAll: r.draws }, r)), st: { min: minSum } }, $("ldPortRead"));
+    const rows = XS.slice().sort((a, c) => (c.need12 - a.need12) || (a.low12.end / Math.max(1, a.st.min) - c.low12.end / Math.max(1, c.st.min)));
+    X.fillFrozen("ldLandingCard", `<p class="am-lede">Choose a property to see its draws and its month-by-month cash, or pick one from the property menu above. Shortest of its minimum first.</p>`,
+      `<thead><tr><th>Property</th><th>Loan</th><th>Lender</th><th>Commitment</th><th>Drawn</th><th>% Drawn</th><th>Left to Draw</th><th>In Process</th><th>Interest Reserve Lasts</th><th>Cash 12/1</th><th>Lowest Cash, 12 Mo</th><th>Month</th><th>Months Below Minimum</th><th>Cash Read</th></tr></thead>
+       <tbody>${rows.map(x => { const L = x.B.L, ip = x.B.draws.filter(d => d.status !== "Funded" && d.status !== "Projected"), rd = read(x); return `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(x.k)}">${esc(projects[x.k].name)}</a></td>
+         <td>${esc(L.cons ? "Construction" : (L.type && L.type !== "—" ? L.type.replace(/\s*\(.*\)$/, "") : "Term / Bridge"))}</td><td>${esc(L.lender)}</td>
+         <td class="excel-number" data-sort="${L.cons ? L.commit : -1}">${L.cons ? X.moneyM(L.commit, 1) : "—"}</td><td class="excel-number" data-sort="${L.cons ? L.drawn : -1}">${L.cons ? X.moneyM(L.drawn, 1) : "—"}</td>
+         <td class="excel-number">${L.cons && L.commit ? pct1(L.drawn / L.commit) : "—"}</td><td class="excel-number" data-sort="${L.cons ? L.commit - L.drawn : -1}">${L.cons ? X.moneyM(L.commit - L.drawn, 1) : "—"}</td>
+         <td class="excel-number">${ip.length ? `${int0(ip.length)} · ${FU.k$(ip.reduce((a, d) => a + d.total, 0))}` : "—"}</td><td>${irText(x.B)}</td>
+         <td class="excel-number" data-sort="${x.st.open}">${FU.k$(x.st.open)}</td><td class="excel-number${x.low12.end < x.st.min ? " am-neg" : ""}" data-sort="${x.low12.end}">${FU.k$(x.low12.end)}</td><td class="excel-number">${esc(x.low12.label)}</td>
+         <td class="excel-number">${int0(x.below12)}</td><td data-sort="${x.need12 > 0 ? 0 : rd.cls === "wat" ? 1 : 2}">${U.chip(rd.cls, rd.label)}</td></tr>`; }).join("")}</tbody>`,
+      "Interest reserve lasts: the last month the reserve still covers the interest NOI cannot (lenders apply NOI to interest first). Lowest cash includes every expected draw.");
+    $("ldLandingCardTable").classList.add("xp-pick");
+    X.badge("ldLandingCardBadge", "Loan Terms · Forecast", false);
+    const pr = proc.map(d => ({ d, x: XS.find(x => x.k === d.k) })).sort((a, c) => (a.d.expected || 0) - (c.d.expected || 0));
+    X.fillFrozen("ldProcessCard", `<p class="am-lede">${pr.length ? `${U.plural(pr.length, "draw")} submitted and not yet funded, ${FU.k$(pr.reduce((a, p) => a + p.d.total, 0))} in all.` : "No draws in process."} Open a property to move a draw along or mark it funded.</p>`,
+      `<thead><tr><th>Property</th><th>Draw</th><th>Status</th><th>Submitted</th><th>Expected Funding</th><th>Days Out</th><th>Total</th><th>To Our Cash</th><th>To Contractors</th><th>Source</th></tr></thead>
+       <tbody>${pr.length ? pr.map(({ d }) => `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(d.k)}">${esc(projects[d.k].name)}</a></td><td>${esc(d.label)}</td><td>${U.chip(d.status === "Approved" ? "ok" : "wat", d.status)}</td>
+         <td class="excel-number">${U.mdy(d.submitted)}</td><td class="excel-number">${U.mdy(d.expected)}</td><td class="excel-number">${d.expected ? int0(U.days(U.today(), d.expected)) : "—"}</td>
+         <td class="excel-number" data-sort="${d.total}">${X.money0(d.total)}</td><td class="excel-number">${X.money0(d.toCash)}</td><td class="excel-number">${X.money0(d.total - d.toCash)}</td><td>${U.tag(d.src === "logged", d.src === "logged" ? "Logged Here" : d.src === "live" ? "Draw Log" : "Sample")}</td></tr>`).join("")
+         : `<tr><td colspan="10" class="am-empty">No draws in process.</td></tr>`}</tbody>`, "");
+    X.badge("ldProcessCardBadge", live ? "Draw Log" : X.SAMPLE, !live);
+    const shortList = short.sort((a, c) => c.need12 - a.need12);
+    U.story(api.root(), "Loan Draws", `${U.b(X.moneyM(commit - drawn, 1))} left to draw on ${U.b(U.plural(cons.length, "construction loan"))} (${commit ? pct1(drawn / commit) : "—"} drawn); ${U.b(int0(proc.length))} draw${proc.length === 1 ? "" : "s"} in process. Portfolio cash runs from ${U.b(FU.k$(open0))} today to a low of ${U.b(FU.k$(low.v))} in ${esc(AM_FC.mLong(low.i))}.`,
+      [shortList.length ? `Short of their minimum within 12 months: ${shortList.slice(0, 4).map(x => `${esc(projects[x.k].name)} (${FU.k$(x.need12)} by ${esc(x.low12.label)})`).join("; ")}.` : "Every property holds its minimum cash for the next 12 months with its expected draws.",
+       (() => { const o = cons.filter(x => x.B.irOut !== null && x.B.irOut < 12).sort((a, c) => a.B.irOut - c.B.irOut); return o.length ? `Interest reserves used up within a year: ${o.slice(0, 4).map(x => `${esc(projects[x.k].name)} (${x.B.irOut === 0 ? "already" : esc(AM_FC.mLong(x.B.irOut))})`).join("; ")}; from then the interest NOI cannot cover comes out of cash.` : ""; })(),
+       `Draws landing in our cash over the next 12 months: ${FU.k$(port.slice(0, 12).reduce((a, r) => a + r.draws, 0))}, against ${FU.k$(port.slice(0, 12).reduce((a, r) => a + r.cf, 0))} of cash flow after debt service.`], !live);
+  }
+
+  function field(key, label, val) {
+    return `<label class="rf-field"><span class="rf-label">${esc(label)}</span><span class="rf-input pre"><b>$</b><input type="text" inputmode="decimal" autocomplete="off" value="${Math.round(val).toLocaleString("en-US")}" data-ld-set="${key}" aria-label="${esc(label)}"><em></em></span></label>`;
+  }
+  function renderProperty(k) {
+    const x = cash(k); if (!x) return;
+    const B = x.B, L = B.L, T = FU.tile, rd = read(x);
+    const ip = B.draws.filter(d => d.status !== "Funded" && d.status !== "Projected");
+    const nextD = B.draws.filter(d => d.status !== "Funded" && d.expected && d.expected >= U.START).sort((a, c) => a.expected - c.expected)[0];
+    /* cash balance */
+    $("ldCashCardBody").innerHTML = `
+      <div class="am-status-head">${U.chip(rd.cls, rd.label)}<span class="am-chip am-chip-book">${x.edited ? "With Forecast What-Ifs" : "Current Course"}</span><span class="am-status-why">${x.need12 > 0 ? `Falls ${FU.k$(x.need12)} below the ${FU.k$(x.st.min)} minimum by ${esc(AM_FC.mLong(x.low12.i))}.` : `Holds the ${FU.k$(x.st.min)} minimum for the next 12 months; lowest ${FU.k$(x.low12.end)} in ${esc(AM_FC.mLong(x.low12.i))}.`}</span></div>
+      <div class="ld-top">
+        <div class="ld-fields">
+          ${field("open", "Opening cash, 12/1/26", x.st.open)}
+          <div class="rf-was" style="display:block">${x.st.src === "Typed Here" ? `Typed here · was ${FU.k$(x.st.d.open)} (${esc(x.st.d.src)}) <button type="button" data-ld-reset="open">Undo</button>` : `Source: ${esc(x.st.src)}`}</div>
+          ${field("min", "Minimum cash to hold", x.st.min)}
+          <div class="rf-was" style="display:block">${fin((S().cash[k] || {}).min) ? `Typed here · default ${FU.k$(x.st.d.min)} <button type="button" data-ld-reset="min">Undo</button>` : "Default: $300 a home"}</div>
+        </div>
+        <div class="am-tiles ld-tiles">
+          ${T("Lowest Cash, 12 Mo", FU.k$(x.low12.end), esc(x.low12.label))}
+          ${T("Cash Needed to Hold the Minimum", FU.k$(x.need12), x.need24 > x.need12 ? `${FU.k$(x.need24)} over 24 months` : "next 12 months")}
+          ${T("Draws to Our Cash, 12 Mo", FU.k$(x.draws12), `against ${FU.k$(x.cf12)} of cash flow`)}
+          ${T(L.cons ? "Interest Reserve Lasts" : "Months Below Minimum", L.cons ? irText(B) : int0(x.below12), L.cons ? (B.left ? `${FU.k$(B.budget ? B.budget.startLeft.ir : 0)} left today` : "") : "next 12 months")}
+        </div>
+      </div>
+      <div class="fc-port-chart" id="ldCashChart"></div>
+      <div class="xp-readout" id="ldCashRead">Hover the chart to read any month.</div>
+      <div class="am-legend">${X.legendLine("Cash, every expected draw", FU.C.what)}${X.legendLine("Funded draws only", FU.C.now, true)}${X.legendLine("Minimum to hold", FU.C.neg, true)}${X.legendSq("Draws landing in our cash", FU.C.pos)}</div>
+      <div class="am-wi-rowbtns"><button type="button" class="am-btn am-btn-ghost" data-ld-fc>Open Cash Flow Forecast</button>${x.st.edited ? `<button type="button" class="am-btn am-btn-ghost" data-ld-reset="all">Back to Default Cash</button>` : ""}</div>`;
+    X.badge("ldCashCardBadge", isSample(k) ? X.SAMPLE : "Draw Log · Forecast", isSample(k));
+    cashChart($("ldCashChart"), x, $("ldCashRead"));
+    /* monthly roll-forward */
+    X.fillFrozen("ldStmtCard", `<p class="am-lede">Month by month: opening cash, the forecast's cash flow after debt service (NOI less interest, reserves and capital items), the draws that land in our cash, and the ending balance before any distributions to partners.</p>`,
+      `<thead><tr><th>Month</th><th>Opening Cash</th><th>NOI</th><th>Debt Service</th><th>Cash Flow After Debt Service</th><th>Interest Reserve Draw</th><th>Operating Deficit Draw</th><th>Owner Reimbursement</th><th>Ending Cash</th><th>vs Minimum</th><th>Funded Draws Only</th><th>Paid to Contractors</th></tr></thead>
+       <tbody>${x.rows.map(r => `<tr><td class="excel-row-label">${esc(AM_FC.mLong(r.i))}</td><td class="excel-number">${X.money0(r.open)}</td><td class="excel-number${r.noi < 0 ? " is-negative" : ""}">${X.money0(r.noi)}</td><td class="excel-number">${X.money0(-r.ds)}</td>
+         <td class="excel-number${r.cf < 0 ? " is-negative" : ""}">${X.money0(r.cf)}</td><td class="excel-number">${lineCell(r.ir)}</td><td class="excel-number">${lineCell(r.od)}</td><td class="excel-number">${lineCell(r.reimb)}</td>
+         <td class="excel-number${r.end < 0 ? " is-negative" : ""}" style="font-weight:700">${X.money0(r.end)}</td><td class="excel-number${r.end < x.st.min ? " is-negative" : " is-positive"}">${X.money0(r.end - x.st.min)}</td>
+         <td class="excel-number${r.endF < x.st.min ? " is-negative" : ""}">${X.money0(r.endF)}</td><td class="excel-number">${lineCell(r.drawsAll - r.draws)}</td></tr>`).join("")}
+         <tr class="excel-total"><td>24 Months</td><td class="excel-number">${X.money0(x.st.open)}</td><td class="excel-number">${X.money0(x.rows.reduce((a, r) => a + r.noi, 0))}</td><td class="excel-number">${X.money0(-x.rows.reduce((a, r) => a + r.ds, 0))}</td><td class="excel-number">${X.money0(x.rows.reduce((a, r) => a + r.cf, 0))}</td>
+         <td class="excel-number">${X.money0(x.rows.reduce((a, r) => a + r.ir, 0))}</td><td class="excel-number">${X.money0(x.rows.reduce((a, r) => a + r.od, 0))}</td><td class="excel-number">${X.money0(x.rows.reduce((a, r) => a + r.reimb, 0))}</td>
+         <td class="excel-number">${X.money0(x.rows[23].end)}</td><td class="excel-number">${X.money0(x.rows[23].end - x.st.min)}</td><td class="excel-number">${X.money0(x.rows[23].endF)}</td><td class="excel-number">${X.money0(x.rows.reduce((a, r) => a + r.drawsAll - r.draws, 0))}</td></tr></tbody>`,
+      "Cash flow after debt service is the Cash Flow Forecast's, with any what-ifs on file; its debt service is interest only at today's rate. A draw lands in the month it funds (the expected date until then).");
+    X.badge("ldStmtCardBadge", x.edited ? "Forecast · What-Ifs" : "Forecast · Current Course", false);
+    /* draw log */
+    const cols = 13;
+    const form = showForm ? logForm(k, B) : "";
+    const rowsHtml = B.draws.slice().reverse().map(d => {
+      const id = d.id, isOpen = openRows.has(id), proj = d.status === "Projected";
+      return `<tr class="x3-click${isOpen ? " x3-row-open" : ""}${proj ? " ld-proj" : ""}" data-ld-row="${esc(id)}" tabindex="0">
+        <td class="excel-row-label"><button type="button" class="am-expander" aria-expanded="${isOpen}" aria-label="Show the draw">${isOpen ? "▾" : "▸"}</button>${esc(d.label)}</td>
+        <td data-sort="${STATUSES.indexOf(d.status)}">${U.chip(d.status === "Funded" ? "ok" : proj ? "book" : d.status === "Approved" ? "ok" : "wat", d.status)}</td>
+        <td class="excel-number" data-sort="${d.submitted ? d.submitted.getTime() : 0}">${d.lump ? "—" : U.mdy(d.submitted)}</td>
+        <td class="excel-number" data-sort="${(cashDate(d) || new Date(0)).getTime()}">${d.lump ? "Before 6/26" : U.mdy(cashDate(d))}</td>
+        ${CATS.map(([c]) => `<td class="excel-number">${lineCell(+d.lines[c] || 0)}</td>`).join("")}
+        <td class="excel-number" style="font-weight:700" data-sort="${d.total}">${X.money0(d.total)}</td><td class="excel-number" data-sort="${d.toCash}">${lineCell(d.toCash)}</td>
+        <td>${U.tag(d.src === "logged", d.src === "logged" ? "Logged Here" : d.src === "projected" ? "Projected" : d.src === "live" ? "Draw Log" : "Sample")}</td></tr>` + (isOpen ? drawDetail(d, cols) : "");
+    }).join("");
+    X.fillFrozen("ldLogCard", `<div class="x3-toolbar"><p class="am-lede" style="margin:0">${L.cons ? `${esc(L.lender)} · ${esc(L.type)} · ${X.moneyM(L.commit, 2)} committed, ${X.moneyM(L.drawn, 2)} drawn (${pct1(L.drawn / L.commit)}), matures ${esc(L.maturity)}. ${ip.length ? `${U.plural(ip.length, "draw")} in process.` : ""} Newest first; click a draw to move it along or mark it funded.` : `No construction draws on this loan (${esc(L.lender)}${L.type && L.type !== "—" ? `, ${esc(L.type)}` : ""}). Log reserve releases, holdbacks or owner reimbursements here and they land in the cash balance above.`}</p>
+        <span class="x3-spacer"><button type="button" class="am-btn${showForm ? " am-btn-ghost" : ""}" data-ld-toggle>${showForm ? "Close the Form" : "Log a Draw"}</button><button type="button" class="am-btn am-btn-ghost" data-ld-export>Export CSV</button></span></div>${form}`,
+      `<thead><tr><th>Draw</th><th>Status</th><th>Submitted</th><th>Funded / Expected</th>${CATS.map(c => `<th>${c[1]}</th>`).join("")}<th>Total</th><th>To Our Cash</th><th>Source</th></tr></thead>
+       <tbody>${rowsHtml || `<tr><td colspan="${cols}" class="am-empty">No draws yet. Use Log a Draw to add one.</td></tr>`}</tbody>`,
+      L.cons ? `Projected draws are what is left to draw, laid out by month: hard and soft costs over the remaining construction, retainage at the end, the interest reserve paying the part of the forecast's interest that NOI does not cover and the operating-deficit line paying negative NOI, each until it runs out. A draw logged here for a month replaces that month's projection. Drawn to date: ${esc(L.drawnSrc)}; commitment: ${esc(L.commitSrc)}.` : "");
+    X.badge("ldLogCardBadge", isSample(k) ? X.SAMPLE : "Draw Log", isSample(k));
+    /* loan budget */
+    if (L.cons && B.budget) {
+      const p12 = {}, p24 = {}; CATS.forEach(([c]) => { p12[c] = 0; p24[c] = 0; });
+      B.draws.filter(d => d.mi >= 0 && d.status !== "Funded").forEach(d => CATS.forEach(([c]) => { if (d.mi < 12) p12[c] += +d.lines[c] || 0; else if (d.mi < 24) p24[c] += +d.lines[c] || 0; }));
+      const tot = o => CATS.reduce((a, [c]) => a + (o[c] || 0), 0);
+      $("ldBudgetCardBody").innerHTML = `<p class="am-lede">${X.moneyM(L.commit - L.drawn, 2)} left to draw, by budget line. ${B.irOut === null ? "The interest reserve outlasts the forecast." : B.irOut === 0 ? "The interest reserve is used up: interest comes out of cash." : `The interest reserve covers the interest NOI cannot through ${esc(AM_FC.mLong(B.irOut - 1))}; after that the shortfall comes out of cash.`}</p>
+        <div class="excel-table-wrap"><table class="excel-table xp-grid"><thead><tr><th>Budget Line</th><th>Drawn to Date</th><th>Left to Draw</th><th>Projected, Next 12 Mo</th><th>Projected, Months 13–24</th><th>Unused After 24 Mo</th><th>Lands In</th></tr></thead><tbody>
+        ${CATS.map(([c, l, cashy]) => `<tr><td class="excel-row-label">${l}</td><td class="excel-number">${lineCell(B.budget.drawn[c])}</td><td class="excel-number">${lineCell(B.budget.startLeft[c])}</td><td class="excel-number">${lineCell(p12[c])}</td><td class="excel-number">${lineCell(p24[c])}</td><td class="excel-number">${lineCell(B.left[c])}</td><td>${cashy ? "Our cash" : "Contractors"}</td></tr>`).join("")}
+        <tr class="excel-total"><td>Total</td><td class="excel-number">${X.money0(tot(B.budget.drawn))}</td><td class="excel-number">${X.money0(tot(B.budget.startLeft))}</td><td class="excel-number">${X.money0(tot(p12))}</td><td class="excel-number">${X.money0(tot(p24))}</td><td class="excel-number">${X.money0(tot(B.left))}</td><td></td></tr></tbody></table></div>
+        <div class="am-footnote"><p>Drawn to date by line and the split of what is left are sample until the lender's draw budget is loaded; the totals are the loan's (${esc(L.drawnSrc)}). Unused interest reserve or operating-deficit money after 24 months usually reallocates by lender approval.</p></div>`;
+    } else $("ldBudgetCardBody").innerHTML = `<p class="am-empty">No construction budget on this loan.</p>`;
+    X.badge("ldBudgetCardBadge", isSample(k) ? X.SAMPLE : "Draw Log", isSample(k));
+    ["ldBudgetCard", "ldBudgetHr"].forEach(id => { const el = $(id); if (el) el.style.display = L.cons ? "" : "none"; });
+    U.story(api.root(), "Loan Draws", `${esc(projects[k].name)}: cash runs from ${U.b(FU.k$(x.st.open))} today to a low of ${U.b(FU.k$(x.low12.end))} in ${esc(AM_FC.mLong(x.low12.i))}${x.need12 > 0 ? `, ${U.b(FU.k$(x.need12))} short of the ${FU.k$(x.st.min)} minimum` : `, above the ${FU.k$(x.st.min)} minimum`}.`,
+      [L.cons ? `${X.moneyM(L.commit - L.drawn, 2)} left to draw of ${X.moneyM(L.commit, 2)} (${esc(L.lender)}); interest reserve ${B.irOut === 0 ? "used up" : B.irOut === null ? "outlasts the forecast" : `lasts to ${U.monYr(U.monthDate(B.irOut - 1))}`}.` : "No construction draws on this loan; cash is the forecast's cash flow after debt service.",
+       nextD ? `Next funding: ${esc(nextD.label)}, ${X.money0(nextD.total)} expected ${U.mdy(nextD.expected)}, ${X.money0(nextD.toCash)} of it to our cash.` : "",
+       `Next 12 months: ${FU.k$(x.cf12)} of cash flow after debt service and ${FU.k$(x.draws12)} of draws landing in our cash.`], isSample(k));
+  }
+  function drawDetail(d, cols) {
+    const steps = DONE[d.status] || 0, proj = d.status === "Projected", editable = !proj && !d.lump;
+    const dt = cashDate(d);
+    return `<tr class="am-pw-detail x3-detail-row" data-ld-detail="${esc(d.id)}"><td colspan="${cols}"><div class="x3-detail am-wrap">
+      <div><h5>Where It Goes</h5><dl class="x3-kv">${CATS.map(([c, l, cashy]) => +d.lines[c] ? `<dt>${l}</dt><dd>${X.money0(+d.lines[c])} · ${cashy ? "our cash" : "contractors"}</dd>` : "").join("")}
+        <dt>Total</dt><dd>${X.money0(d.total)}</dd><dt>To Our Cash</dt><dd>${X.money0(d.toCash)}${d.mi >= 0 ? ` in ${esc(AM_FC.mLong(d.mi))}` : d.mi > -99 ? " (before 12/1/26, already in opening cash)" : ""}</dd></dl>
+        ${d.notes ? `<p class="x3-note">${esc(d.notes)}</p>` : ""}</div>
+      <div><h5>Draw Checklist</h5>${proj ? `<p class="x3-note">Projected from what is left to draw. Log the actual draw when it is submitted and it replaces this month's projection.</p>` : `<ul class="ld-steps">${STEPS.map((s, i) => `<li class="${i < steps ? "on" : ""}">${i < steps ? "✓" : "○"} ${esc(s)}</li>`).join("")}</ul>`}</div>
+      <div><h5>${editable ? "Move It Along" : "Status"}</h5>${editable ? `<div class="x3-inline" data-ld-status-form="${esc(d.id)}">
+          <select class="am-sort" data-ld-s="status" aria-label="Status">${STATUSES.map(s => `<option${s === d.status ? " selected" : ""}>${s}</option>`).join("")}</select>
+          <input type="date" data-ld-s="date" value="${U.iso(dt)}" aria-label="Funded or expected date">
+          <button type="button" class="am-btn" data-ld-status="${esc(d.id)}">Save</button>
+        </div><p class="x3-note">Funded uses the date as the funding date; any other status uses it as the expected funding date. The cash balance follows.</p>
+        ${d.edited ? `<div class="x3-inline"><button type="button" class="am-btn am-btn-ghost" data-ld-unstatus="${esc(d.id)}">Back to the Logged Status</button></div>` : ""}
+        ${d.src === "logged" ? `<div class="x3-inline"><button type="button" class="am-btn am-btn-ghost" data-ld-del="${esc(d.id)}">Delete This Logged Draw</button></div>` : ""}`
+        : `<p class="x3-note">${d.lump ? "Earlier draws, combined, funded before June 2026." : "Projected draws move with the forecast and what is left to draw."}</p>`}</div>
+    </div></td></tr>`;
+  }
+  function logForm(k, B) {
+    const t = U.today();
+    return `<form class="x3-form" id="ldForm" autocomplete="off">
+      <label>Draw Number<input name="no" value="${esc(String(B.nextNo || ""))}"></label>
+      <label>Status<select name="status">${STATUSES.map(s => `<option${s === "Submitted" ? " selected" : ""}>${s}</option>`).join("")}</select></label>
+      <label>Submitted<input type="date" name="submitted" value="${U.iso(t)}"></label>
+      <label>Funded or Expected<input type="date" name="expected" value="${U.iso(U.addDays(t, 21))}" required></label>
+      ${CATS.map(([c, l, cashy]) => `<label>${l}${cashy ? " · Our Cash" : ""}<input name="${c}" inputmode="decimal" placeholder="$"></label>`).join("")}
+      <label class="x3-full">Notes<input name="notes" placeholder="Inspector, title, anything holding it up"></label>
+      <div class="x3-actions"><span class="xp-note" style="margin-right:auto">A draw dated on or after 12/1/26 draws down what is left and replaces that month's projection; earlier dates are records only (already in drawn-to-date and opening cash).</span><button type="submit" class="am-btn">Add Draw</button></div>
+    </form>`;
+  }
+
+  function render(k) {
+    comm = k;
+    $("ldLanding").style.display = k === "all" ? "" : "none";
+    $("ldProperty").style.display = k === "all" ? "none" : "";
+    if (k === "all") {
+      $("ldSubtitle").textContent = "Construction Draws & Cash Balances";
+      renderLanding();
+      X.subnav("Loan Draws", [["Loans & Cash", "ldSummaryCard"], ["Properties", "ldLandingCard"], ["In Process", "ldProcessCard"]]);
+    } else {
+      const L = loanOf(k);
+      $("ldSubtitle").textContent = `${projects[k].name} · ${L.lender}${L.cons ? " Construction Loan" : ""}`;
+      renderProperty(k);
+      X.subnav("Loan Draws", [["Cash Balance", "ldCashCard"], ["Monthly Cash", "ldStmtCard"], ["Draw Log", "ldLogCard"]].concat(L.cons ? [["Loan Budget", "ldBudgetCard"]] : []));
+    }
+  }
+
+  /* ---------- events ---------- */
+  function rerender() { const y = window.scrollY; api.render(); window.scrollTo(0, y); renderPropCardIfShown(); }
+  function wire(root) {
+    root.addEventListener("click", e => {
+      if (e.target.closest("[data-xp-pick]")) return;
+      const t = e.target, k = comm;
+      if (t.closest("[data-ld-toggle]")) { showForm = !showForm; rerender(); return; }
+      if (t.closest("[data-ld-fc]")) { if (typeof AM_FC_PAGE !== "undefined" && AM_FC_PAGE.openFor) AM_FC_PAGE.openFor(k); return; }
+      if (t.closest("[data-ld-export]")) {
+        const x = cash(k); if (!x) return;
+        U.csv(`Loan Draws ${projects[k].name} ${U.iso(U.today())}.csv`, [["Draw", "Status", "Submitted", "Funded or Expected", ...CATS.map(c => c[1]), "Total", "To Our Cash", "Source"]]
+          .concat(x.B.draws.map(d => [d.label, d.status, U.iso(d.submitted), U.iso(cashDate(d)), ...CATS.map(([c]) => Math.round(+d.lines[c] || 0)), Math.round(d.total), Math.round(d.toCash), d.src]))
+          .concat([[], ["Month", "Opening Cash", "Cash Flow After Debt Service", "Draws to Our Cash", "Ending Cash", "Funded Draws Only"]])
+          .concat(x.rows.map(r => [AM_FC.mLong(r.i), Math.round(r.open), Math.round(r.cf), Math.round(r.draws), Math.round(r.end), Math.round(r.endF)])));
+        return;
+      }
+      const rs = t.closest("[data-ld-reset]");
+      if (rs) { const s = S(), c = s.cash[k] || {}; if (rs.dataset.ldReset === "all") delete s.cash[k]; else { delete c[rs.dataset.ldReset]; s.cash[k] = c; } ST.save(); rerender(); return; }
+      const sv = t.closest("[data-ld-status]");
+      if (sv) { const box = sv.closest("[data-ld-status-form]"); S().status[sv.dataset.ldStatus] = { status: box.querySelector('[data-ld-s="status"]').value, date: box.querySelector('[data-ld-s="date"]').value }; ST.save(); rerender(); return; }
+      const us = t.closest("[data-ld-unstatus]"); if (us) { delete S().status[us.dataset.ldUnstatus]; ST.save(); rerender(); return; }
+      const del = t.closest("[data-ld-del]"); if (del) { const s = S(); s.logged[k] = (s.logged[k] || []).filter(d => d.id !== del.dataset.ldDel); delete s.status[del.dataset.ldDel]; ST.save(); openRows.delete(del.dataset.ldDel); rerender(); return; }
+      if (t.closest(".x3-detail-row") || t.closest("#ldForm")) return;
+      const row = t.closest("[data-ld-row]");
+      if (row) { const id = row.dataset.ldRow; if (openRows.has(id)) openRows.delete(id); else openRows.add(id); rerender(); }
+    });
+    root.addEventListener("keydown", e => {
+      const row = e.target.closest && e.target.closest("tr[data-ld-row]");
+      if (row && e.target === row && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); row.click(); }
+      const r = e.target.closest && e.target.closest("[data-xp-pick]"); if (r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); r.click(); }
+    });
+    root.addEventListener("change", e => {
+      const inp = e.target.closest("input[data-ld-set]"); if (!inp) return;
+      const v = U.num(inp.value), s = S(), c = s.cash[comm] || {};
+      if (inp.value.trim() === "" || !isFinite(v)) delete c[inp.dataset.ldSet]; else c[inp.dataset.ldSet] = v;
+      s.cash[comm] = c; ST.save(); rerender();
+    });
+    root.addEventListener("submit", e => {
+      if (e.target.id !== "ldForm") return;
+      e.preventDefault();
+      const F = e.target.elements, lines = {};
+      CATS.forEach(([c]) => { const v = U.num(F[c].value); if (v > 0) lines[c] = Math.round(v * 100) / 100; });
+      if (!sumLines(lines) || !F.expected.value) { e.target.querySelectorAll("input").forEach(i => { if (CATS.some(c => c[0] === i.name) || i.name === "expected") i.classList.add("x3-need"); }); return; }
+      const st = F.status.value, d = { id: U.uid(), k: comm, no: F.no.value.trim() || "—", label: `Draw ${F.no.value.trim() || "—"}`, submitted: F.submitted.value, expected: F.expected.value, funded: st === "Funded" ? F.expected.value : null, status: st, lines, notes: F.notes.value.trim() };
+      const s = S(); (s.logged[comm] = s.logged[comm] || []).push(d); ST.save();
+      showForm = false; openRows.add(d.id); rerender();
+    });
+  }
+
+  const api = U.shell({
+    id: "loanDrawsContent", value: VALUE, label: "Loan Draws", after: ["refiContent", "compAnalysisContent", "leadSummaryContent", "assetDirectoryContent"], optionAfter: ["refimodeling", "companalysis", "leadsummary", "cashforecast", "amdashboard"],
+    freeze: FREEZE,
+    html: () => `
+      <div class="ps-project-header"><h2>Loan Draws</h2><h3 id="ldSubtitle">Construction Draws &amp; Cash Balances</h3></div>
+      <div class="main-grid is-portfolio" id="ldLanding">
+        ${X.card("ldSummaryCard", "Construction Loans &amp; Cash")}
+        <hr class="home-divider">
+        ${X.card("ldLandingCard", "Choose a Property", null, true)}
+        <hr class="home-divider">
+        ${X.card("ldProcessCard", "Draws in Process", null, true)}
+      </div>
+      <div class="main-grid is-portfolio" id="ldProperty" style="display:none;">
+        ${X.card("ldCashCard", "Cash Balance")}
+        <hr class="home-divider">
+        ${X.card("ldStmtCard", "Monthly Cash Roll-Forward", null, true)}
+        <hr class="home-divider">
+        ${X.card("ldLogCard", "Draw Log", null, true)}
+        <hr class="home-divider" id="ldBudgetHr">
+        ${X.card("ldBudgetCard", "Loan Budget: What Is Left to Draw")}
+      </div>`,
+    wire, render, onOpen: () => loadLive()
+  });
+  /* what-ifs on the Cash Flow Forecast move the cash balance */
+  AM_SCENARIO.on(() => { if (api.isOpen()) { const y = window.scrollY; api.render(); window.scrollTo(0, y); } renderPropCardIfShown(); });
+
+  /* ---------- the property page card (Financials & Capital) ---------- */
+  function renderPropCard(k) {
+    const body = $("drawsCashCardBody"); if (!body || !projects[k]) return;
+    const x = cash(k); if (!x) { body.innerHTML = `<p class="am-empty">No forecast for this property.</p>`; return; }
+    const B = x.B, L = B.L, T = FU.tile, rd = read(x);
+    body.dataset.key = k;
+    body.innerHTML = `<div class="am-status-head">${U.chip(rd.cls, rd.label)}<span class="am-status-why">${x.need12 > 0 ? `Falls ${FU.k$(x.need12)} below the ${FU.k$(x.st.min)} minimum by ${esc(AM_FC.mLong(x.low12.i))}.` : `Holds the ${FU.k$(x.st.min)} minimum for the next 12 months.`}</span></div>
+      <div class="am-tiles am-tiles-4">
+        ${T("Cash, 12/1/26", FU.k$(x.st.open), esc(x.st.src))}
+        ${T("Lowest Cash, 12 Mo", FU.k$(x.low12.end), esc(AM_FC.mLong(x.low12.i)))}
+        ${T(L.cons ? "Left to Draw" : "Draws to Our Cash, 12 Mo", L.cons ? X.moneyM(L.commit - L.drawn, 2) : FU.k$(x.draws12), L.cons ? `${pct1(L.drawn / L.commit)} of ${X.moneyM(L.commit, 1)} drawn` : "logged here")}
+        ${T(L.cons ? "Interest Reserve Lasts" : "Cash Flow After Debt, 12 Mo", L.cons ? irText(B) : FU.k$(x.cf12), L.cons ? `${FU.k$(x.draws12)} of draws to our cash, 12 mo` : "from the forecast")}
+      </div>
+      <div class="fc-outlook-chart" id="drawsCashChart"></div>
+      <div class="xp-readout" id="drawsCashRead">Hover the chart to read any month.</div>
+      <div class="fc-outlook-foot"><p class="am-lede">Ending cash = opening cash + the forecast's cash flow after debt service + interest reserve, operating deficit and owner reimbursement draws, before distributions. The dashed grey line counts funded draws only.</p>
+        <div class="am-wi-rowbtns"><button type="button" class="am-btn" data-draws-open>Open Loan Draws</button></div></div>`;
+    X.badge("drawsCashCardBadge", isSample(k) ? X.SAMPLE : "Draw Log · Forecast", isSample(k));
+    cashChart($("drawsCashChart"), x, $("drawsCashRead"), true);
+    if (!body.__wired) { body.__wired = true; body.addEventListener("click", e => { if (e.target.closest("[data-draws-open]")) U.openPage(VALUE, body.dataset.key); }); }
+  }
+  function renderPropCardIfShown() {
+    const body = $("drawsCashCardBody"), sel = $("projectSelector");
+    if (body && body.offsetParent !== null && sel && sel.value && projects[sel.value] && sel.value !== "tgcportfolio") try { renderPropCard(sel.value); } catch (e) { console.error("[AM draws card]", e); }
+  }
+  return Object.assign(api, { cash, loanOf, renderPropCard, CATS });
+})();
+
+/* ============================================================
+   MARKET RESEARCH PAGE
+   A map of every property with 1-, 3- and 5-mile trade areas, the
+   demographics inside each ring (population and growth, households,
+   income, age, education, occupations, housing, retail), what our
+   asking rent means against local incomes, and any point on the map
+   researched and compared side by side. Built for SitesUSA's REGIS
+   Online API (Applied Geographic Solutions data): once the AM Worker
+   serves AM_MARKET_ENDPOINT, every figure is SitesUSA's. Until then
+   the figures are generated sample data, labeled as such.
+   Site pins: a pin you place is kept in this browser; otherwise the
+   property's map pin, then an OpenStreetMap match on its name, then
+   its city center (approximate).
+   ============================================================ */
+const AM_MR = (() => {
+  const X = AM_XP, U = AM_X3, FU = AM_FCU, { $, esc, fin, int0, pct1 } = X;
+  const VALUE = "marketresearch";
+  const FREEZE = ["mrScoreCard", "mrRingsCard"];
+  const RINGS = [1, 3, 5];
+  const MI = 1609.344;
+  const CITY = {
+    "Glendale|AZ": [33.5387, -112.186], "Mesa|AZ": [33.4152, -111.8315], "Chandler|AZ": [33.3062, -111.8413], "Castle Rock|CO": [39.3722, -104.8561], "Colorado Springs|CO": [38.8339, -104.8214],
+    "Broomfield|CO": [39.9205, -105.0867], "Longmont|CO": [40.1672, -105.1019], "Parker|CO": [39.5186, -104.7614], "Aurora|CO": [39.7294, -104.8319], "Kissimmee|FL": [28.292, -81.4076],
+    "Fort Myers|FL": [26.6406, -81.8723], "Lutz|FL": [28.1511, -82.4615], "Rogers|AR": [36.332, -94.1185], "Knoxville|TN": [35.9606, -83.9207], "West Des Moines|IA": [41.5772, -93.7113],
+    "Greenwood|IN": [39.6137, -86.1067], "Rosemount|MN": [44.7394, -93.1258]
+  };
+  /* sample profiles by market (only to shape the sample data; SitesUSA replaces every figure) */
+  const MARKET = {
+    "Phoenix-Mesa-Chandler":            { medInc: 86000, medAge: 36.5, bach: 0.34, blue: 0.21, svc: 0.17, medVal: 445000, medRent: 1620, renter: 0.37, gr5: 0.065, hhSize: 2.62, dens: 3900, yr: 1996, unemp: 0.037 },
+    "Denver-Aurora-Lakewood":           { medInc: 96000, medAge: 37.0, bach: 0.46, blue: 0.17, svc: 0.15, medVal: 575000, medRent: 1840, renter: 0.38, gr5: 0.045, hhSize: 2.45, dens: 4300, yr: 1990, unemp: 0.040 },
+    "Colorado Springs":                 { medInc: 84000, medAge: 35.5, bach: 0.41, blue: 0.19, svc: 0.16, medVal: 455000, medRent: 1560, renter: 0.36, gr5: 0.052, hhSize: 2.52, dens: 3300, yr: 1993, unemp: 0.041 },
+    "Boulder":                          { medInc: 98000, medAge: 37.5, bach: 0.55, blue: 0.15, svc: 0.15, medVal: 610000, medRent: 1880, renter: 0.37, gr5: 0.030, hhSize: 2.45, dens: 3600, yr: 1989, unemp: 0.036 },
+    "Orlando-Kissimmee-Sanford":        { medInc: 70000, medAge: 37.0, bach: 0.30, blue: 0.20, svc: 0.24, medVal: 375000, medRent: 1720, renter: 0.42, gr5: 0.080, hhSize: 2.75, dens: 3100, yr: 1998, unemp: 0.035 },
+    "Cape Coral-Fort Myers":            { medInc: 72000, medAge: 47.0, bach: 0.31, blue: 0.20, svc: 0.21, medVal: 385000, medRent: 1650, renter: 0.30, gr5: 0.090, hhSize: 2.40, dens: 2400, yr: 1999, unemp: 0.036 },
+    "Tampa-St. Petersburg-Clearwater":  { medInc: 82000, medAge: 40.5, bach: 0.36, blue: 0.18, svc: 0.19, medVal: 410000, medRent: 1780, renter: 0.35, gr5: 0.060, hhSize: 2.50, dens: 2900, yr: 1995, unemp: 0.034 },
+    "Knoxville":                        { medInc: 72000, medAge: 39.0, bach: 0.36, blue: 0.21, svc: 0.17, medVal: 330000, medRent: 1320, renter: 0.33, gr5: 0.050, hhSize: 2.40, dens: 2200, yr: 1991, unemp: 0.033 },
+    "Des Moines-West Des Moines":       { medInc: 92000, medAge: 36.0, bach: 0.45, blue: 0.17, svc: 0.15, medVal: 335000, medRent: 1260, renter: 0.34, gr5: 0.045, hhSize: 2.40, dens: 2500, yr: 1995, unemp: 0.030 },
+    "Minneapolis-St. Paul-Bloomington": { medInc: 108000, medAge: 37.5, bach: 0.44, blue: 0.19, svc: 0.14, medVal: 420000, medRent: 1480, renter: 0.24, gr5: 0.035, hhSize: 2.70, dens: 2300, yr: 1996, unemp: 0.030 },
+    "Indianapolis-Carmel-Anderson":     { medInc: 80000, medAge: 37.5, bach: 0.34, blue: 0.23, svc: 0.16, medVal: 285000, medRent: 1260, renter: 0.31, gr5: 0.042, hhSize: 2.55, dens: 2400, yr: 1994, unemp: 0.034 },
+    "Fayetteville-Springdale-Rogers":   { medInc: 82000, medAge: 34.0, bach: 0.37, blue: 0.22, svc: 0.15, medVal: 360000, medRent: 1180, renter: 0.38, gr5: 0.090, hhSize: 2.70, dens: 2300, yr: 2002, unemp: 0.027 }
+  };
+  const STATE_MARKET = { AR: "Fayetteville-Springdale-Rogers" };
+  /* the variables shown, in SitesUSA's terms; [group, key, label, format] */
+  const VARS = [
+    ["Population", "pop", "Population", "int"], ["Population", "pop5", "Population in 5 Years", "int"], ["Population", "popGr5", "Population Growth, Next 5 Years", "pct"],
+    ["Population", "popGrPast", "Population Growth Since 2020", "pct"], ["Population", "density", "People per Square Mile", "int"], ["Population", "daypop", "Daytime Population", "int"],
+    ["Households", "hh", "Households", "int"], ["Households", "hhGr5", "Household Growth, Next 5 Years", "pct"], ["Households", "hhSize", "Average Household Size", "dec2"], ["Households", "renter", "Renter-Occupied Homes", "pct"],
+    ["Income", "medInc", "Median Household Income", "usd"], ["Income", "avgInc", "Average Household Income", "usd"], ["Income", "pci", "Per Capita Income", "usd"],
+    ["Income", "inc100", "Households Earning $100K+", "pct"], ["Income", "incGr5", "Median Income Growth, Next 5 Years", "pct"],
+    ["Age", "medAge", "Median Age", "dec1"], ["Age", "age2034", "Age 20 to 34", "pct"], ["Age", "age65", "Age 65 and Over", "pct"],
+    ["Education", "bach", "Bachelor's Degree or Higher", "pct"], ["Education", "hs", "High School Graduate or Higher", "pct"],
+    ["Occupation", "white", "White-Collar Workers", "pct"], ["Occupation", "blue", "Blue-Collar Workers", "pct"], ["Occupation", "svc", "Service Workers", "pct"], ["Occupation", "unemp", "Unemployment Rate", "pct"],
+    ["Housing", "medVal", "Median Home Value", "usd"], ["Housing", "medRent", "Median Gross Rent", "usd"], ["Housing", "yrBuilt", "Median Year Built", "year"], ["Housing", "vac", "Housing Vacancy", "pct"],
+    ["Retail", "retail", "Retail Spending Potential, a Year", "usdM"], ["Retail", "retailHH", "Retail Spending per Household", "usd"], ["Retail", "retailGap", "Retail Gap: Leakage (+) or Surplus (−)", "usdM"]
+  ];
+  const fmt = (f, v) => !fin(v) ? "—" : f === "int" ? int0(v) : f === "pct" ? pct1(v) : f === "usd" ? X.money0(v) : f === "usdM" ? (Math.abs(v) >= 1e9 ? `${v < 0 ? "−" : ""}$${(Math.abs(v) / 1e9).toFixed(2)}B` : v < 0 ? `−${X.moneyM(-v, 1)}` : X.moneyM(v, 1)) : f === "dec1" ? v.toFixed(1) : f === "dec2" ? v.toFixed(2) : f === "year" ? String(Math.round(v)) : String(v);
+  const label = key => (VARS.find(v => v[1] === key) || [, , key])[2];
+
+  /* ---------- where each property is ---------- */
+  const ST = U.store("am_market_v1");
+  const S = () => { const s = ST.get(); s.sites = s.sites || {}; s.osm = s.osm || {}; s.points = s.points || []; s.ring = RINGS.includes(s.ring) ? s.ring : 3; return s; };
+  const miles = (a, b) => { const R = 3958.8, t = Math.PI / 180, dLa = (b[0] - a[0]) * t, dLo = (b[1] - a[1]) * t; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  function cityOf(k) { const P = projects[k] || {}; return CITY[`${P.city}|${P.state}`] || null; }
+  function siteOf(k) {
+    const s = S(), P = projects[k] || {};
+    if (s.sites[k]) return { lat: s.sites[k][0], lng: s.sites[k][1], src: "set", note: "Pin placed here" };
+    const m = String(P.mapUrl || "").match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (m) return { lat: +m[1], lng: +m[2], src: "map", note: "Property map pin" };
+    const o = s.osm[k]; if (o && fin(o.lat)) return { lat: o.lat, lng: o.lng, src: "osm", note: "OpenStreetMap match on the name · confirm" };
+    const c = cityOf(k); if (c) return { lat: c[0], lng: c[1], src: "city", note: `${P.city} city center · approximate` };
+    return null;
+  }
+  const exact = st => st && (st.src === "set" || st.src === "map");
+  const finding = new Set();
+  async function findOnMap(k) {
+    const s = S(), P = projects[k] || {}, o = s.osm[k], c = cityOf(k);
+    if (!c || s.sites[k] || /q=-?\d/.test(P.mapUrl || "") || finding.has(k)) return false;
+    if (o && (fin(o.lat) || (o.miss && Date.now() - o.miss < 7 * 864e5))) return false;
+    finding.add(k);
+    try {
+      const q = `${P.name}, ${P.city}, ${P.state}`;
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=us&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
+      const j = r.ok ? await r.json() : [];
+      const hit = (j || []).map(x => ({ lat: +x.lat, lng: +x.lon, name: x.display_name })).find(x => fin(x.lat) && miles([x.lat, x.lng], c) < 20);
+      s.osm[k] = hit ? { lat: hit.lat, lng: hit.lng, name: hit.name } : { miss: Date.now() };
+      ST.save();
+      return !!hit;
+    } catch (e) { return false; } finally { finding.delete(k); }
+  }
+  async function geocode(q) {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
+    const j = r.ok ? await r.json() : [];
+    return j && j[0] ? { lat: +j[0].lat, lng: +j[0].lon, name: j[0].display_name } : null;
+  }
+
+  /* ---------- trade-area data: SitesUSA through the AM Worker, or sample ---------- */
+  function profileAt(lat, lng, k) {
+    const P = k ? projects[k] : null;
+    if (P && (MARKET[P.market] || STATE_MARKET[P.state])) return MARKET[P.market] || MARKET[STATE_MARKET[P.state]];
+    let best = null, bd = Infinity;
+    X.keys().forEach(x => { const c = cityOf(x), Px = projects[x]; const pf = MARKET[Px.market] || MARKET[STATE_MARKET[Px.state]]; if (!c || !pf) return; const d = miles([lat, lng], c); if (d < bd) { bd = d; best = pf; } });
+    return best || MARKET["Denver-Aurora-Lakewood"];
+  }
+  const erf = x => { const s = x < 0 ? -1 : 1; x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; };
+  const above = (t, med, sd = 0.85) => med > 0 ? 0.5 * (1 - erf(Math.log(t / med) / (sd * Math.SQRT2))) : null;   // share of households earning at least t
+  function sampleDemo(lat, lng, k) {
+    const pf = profileAt(lat, lng, k), r = X.rngFor(`am-mr:${lat.toFixed(3)},${lng.toFixed(3)}`);
+    const n = s => 1 + (r() * 2 - 1) * s, out = {};
+    RINGS.forEach(ring => {
+      const area = Math.PI * ring * ring, fall = ring === 1 ? 1 : ring === 3 ? 0.82 : 0.66;
+      const pop = Math.round(pf.dens * area * fall * n(0.2));
+      const gr5 = pf.gr5 * n(0.35) * (ring === 1 ? 1.15 : ring === 3 ? 1.05 : 1);
+      const hhSize = Math.round(pf.hhSize * n(0.05) * 100) / 100, hh = Math.round(pop / hhSize);
+      const medInc = Math.round(pf.medInc * n(0.12) / 100) * 100, avgInc = Math.round(medInc * (1.28 + r() * 0.1) / 100) * 100;
+      const blue = pf.blue * n(0.15), svc = pf.svc * n(0.15), retailHH = Math.round(avgInc * (0.29 + r() * 0.05) / 10) * 10;
+      out[ring] = {
+        pop, pop5: Math.round(pop * (1 + gr5)), popGr5: gr5, popGrPast: gr5 * (1.1 + r() * 0.3), density: pop / area, daypop: Math.round(pop * (0.75 + r() * 0.5)),
+        hh, hhGr5: gr5 * (1.04 + r() * 0.08), hhSize, renter: Math.min(0.85, pf.renter * n(0.18) * (ring === 1 ? 1.12 : 1)),
+        medInc, avgInc, pci: Math.round(avgInc / hhSize / 100) * 100, inc100: above(100000, medInc), incGr5: 0.11 * n(0.25),
+        medAge: pf.medAge * n(0.06), age2034: 0.22 * n(0.18) * (ring === 1 ? 1.08 : 1), age65: 0.14 * n(0.3),
+        bach: Math.min(0.8, pf.bach * n(0.15)), hs: Math.min(0.98, 0.91 * n(0.03)),
+        blue, svc, white: Math.max(0, 1 - blue - svc), unemp: pf.unemp * n(0.25),
+        medVal: Math.round(pf.medVal * n(0.12) / 1000) * 1000, medRent: Math.round(pf.medRent * n(0.08) / 5) * 5, yrBuilt: Math.round(pf.yr + (r() * 2 - 1) * 8), vac: 0.06 * n(0.35),
+        retailHH, retail: retailHH * hh, retailGap: retailHH * hh * (r() * 0.4 - 0.2)
+      };
+    });
+    return { rings: out, live: false, src: "Sample Data", asOf: "" };
+  }
+  const dcache = new Map();
+  function getDemo(lat, lng, k) {
+    const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+    if (dcache.has(key)) return dcache.get(key);
+    let p;
+    if (AM_MARKET_ENDPOINT && typeof amWorkerReady === "function" && amWorkerReady() && typeof amLoad === "function") {
+      p = amLoad(`${AM_MARKET_ENDPOINT}?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&rings=${RINGS.join(",")}`)
+        .then(j => j && j.rings ? { rings: j.rings, live: true, src: j.source || "SitesUSA REGIS Online", asOf: j.updatedAt || j.vintage || "" } : sampleDemo(lat, lng, k));
+    } else p = Promise.resolve(sampleDemo(lat, lng, k));
+    dcache.set(key, p);
+    return p;
+  }
+  function demoFor(k) { const s = siteOf(k); return s ? getDemo(s.lat, s.lng, k).then(d => Object.assign({ k, site: s }, d)) : Promise.resolve(null); }
+
+  /* ---------- our rent against local incomes ---------- */
+  function askOf(k) {
+    try { const T = X.tracker(k), tot = T && T.tiers ? T.tiers.find(x => x.label === "Total") : null; if (tot && fin(tot.wavg_rent) && tot.wavg_rent > 0) return tot.wavg_rent; } catch (e) {}
+    try { const B = AM_FC.base(k), n = B.types.reduce((a, t) => a + t.N, 0); if (n) return B.types.reduce((a, t) => a + t.ask * t.N, 0) / n; } catch (e) {}
+    return null;
+  }
+  function capacity(d, ask) {
+    if (!d || !fin(ask)) return null;
+    const need = ask * 36;
+    return { ask, need, rti: d.medInc ? ask * 12 / d.medInc : null, vsRent: d.medRent ? ask / d.medRent - 1 : null,
+             qualAll: fin(d.hh) ? d.hh * above(need, d.medInc) : null, qualRent: fin(d.hh) && fin(d.renter) ? d.hh * d.renter * above(need, d.medInc * 0.65) : null };
+  }
+
+  /* ---------- Leaflet, loaded the first time a map is drawn ---------- */
+  let leafletP = null;
+  function loadLeaflet() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (leafletP) return leafletP;
+    leafletP = new Promise((res, rej) => {
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+      const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; s.async = true;
+      s.onload = () => (window.L && window.L.map ? res(window.L) : rej(new Error("Leaflet missing")));
+      s.onerror = () => rej(new Error("Leaflet failed to load"));
+      document.head.appendChild(s);
+      setTimeout(() => rej(new Error("Leaflet timed out")), 15000);
+    }).catch(e => { leafletP = null; throw e; });
+    return leafletP;
+  }
+  const TILES = ["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }];
+  const pin = (L, cls, txt, size = 26) => L.divIcon({ className: "mr-pin-wrap", html: `<div class="mr-pin ${cls}">${esc(txt)}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+  let map = null, mapHost = null;
+  function newMap(L, host) {
+    if (map) { try { map.remove(); } catch (e) {} map = null; }
+    host.innerHTML = ""; mapHost = host;
+    map = L.map(host, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
+    L.tileLayer(TILES[0], TILES[1]).addTo(map);
+    return map;
+  }
+  function mapFallback(host, k) {
+    const P = k ? projects[k] : null;
+    host.innerHTML = P && typeof amMapUrl === "function"
+      ? `<iframe src="${esc(amMapUrl(P))}" title="Property map" loading="lazy" style="width:100%;height:100%;border:0"></iframe><div class="mr-map-note">The map library did not load, so the rings and research pins are off; the figures below still work.</div>`
+      : `<div class="am-empty" style="padding:1rem">The map library did not load. The figures below still work.</div>`;
+  }
+
+  /* ---------- page state ---------- */
+  let comm = "all", mode = "research", token = 0, lastGrowth = null;
+  const ring = () => S().ring;
+  const PORT = new Map();          // ring → { key: average } over the portfolio
+  async function portfolio() {
+    const list = (await Promise.all(X.keys().map(k => demoFor(k)))).filter(Boolean);
+    const avg = {};
+    RINGS.forEach(r => { const o = {}; VARS.forEach(([, key]) => { const v = list.map(d => d.rings[r] && d.rings[r][key]).filter(fin); o[key] = v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; }); avg[r] = o; });
+    return { list, avg, live: list.some(d => d.live) };
+  }
+  const ringChips = attr => `<span class="am-btn-seg-row">${RINGS.map(r => `<button type="button" class="am-btn-seg${ring() === r ? " on" : ""}" ${attr}="${r}">${r} Mile${r > 1 ? "s" : ""}</button>`).join("")}</span>`;
+  const srcBadge = live => live ? "SitesUSA · REGIS Online" : X.SAMPLE;
+
+  /* ---------- landing: every property ---------- */
+  async function renderLanding(my) {
+    const P = await portfolio(); if (my !== token) return;
+    const r = ring(), A = P.avg[r];
+    X.badge("mrMapCardBadge", "OpenStreetMap · CARTO", false);
+    $("mrMapCardBody").innerHTML = `<p class="am-lede">Every property on the map. Click a pin to open its trade area; properties in the same city share a pin until their exact site is placed. ${P.list.filter(d => exact(d.site)).length} of ${P.list.length} sites are placed exactly; the rest sit at an OpenStreetMap match or their city center.</p>
+      <div class="mr-map" id="mrPortMap"></div>`;
+    try {
+      const L = await loadLeaflet(); if (my !== token) return;
+      const m = newMap(L, $("mrPortMap")), groups = new Map();
+      P.list.forEach(d => { const key = `${d.site.lat.toFixed(2)},${d.site.lng.toFixed(2)}`; (groups.get(key) || groups.set(key, []).get(key)).push(d); });
+      const pts = [];
+      groups.forEach(g => {
+        const d0 = g[0], ll = [d0.site.lat, d0.site.lng]; pts.push(ll);
+        L.marker(ll, { icon: pin(L, g.length > 1 ? "is-group" : "is-site", g.length > 1 ? String(g.length) : "") , title: g.map(d => projects[d.k].name).join(", ") }).addTo(m)
+          .bindPopup(`<div class="mr-pop">${g.map(d => `<div><strong>${esc(projects[d.k].name)}</strong><br><span>${esc(projects[d.k].location || "")} · ${int0(projects[d.k].units)} homes</span><br><button type="button" class="am-btn" data-xp-pick="${esc(d.k)}">Open Trade Area</button></div>`).join("")}</div>`);
+      });
+      if (pts.length) m.fitBounds(pts, { padding: [30, 30] });
+      setTimeout(() => m.invalidateSize(), 400);
+    } catch (e) { console.error("[AM market map]", e); mapFallback($("mrPortMap"), null); }
+    const cols = ["pop", "popGr5", "hh", "hhSize", "medInc", "avgInc", "medAge", "bach", "blue", "medVal", "medRent", "renter", "retail"];
+    const rows = P.list.map(d => ({ d, v: d.rings[r] || {}, cap: capacity(d.rings[r], askOf(d.k)) })).sort((a, c) => (c.v.popGr5 || 0) - (a.v.popGr5 || 0));
+    X.fillFrozen("mrScoreCard", `<div class="x3-toolbar"><p class="am-lede" style="margin:0">Each property's ${r}-mile ring, fastest-growing first. Rent-to-income is our average asking rent over the ring's median household income; renter households at 3x are those earning at least three times our rent a year.</p><span class="x3-spacer">${ringChips("data-mr-ring")}</span></div>`,
+      `<thead><tr><th>Property</th><th>Market</th><th>Site</th>${cols.map(c => `<th>${esc(label(c))}</th>`).join("")}<th>Our Asking Rent</th><th>Rent-to-Income</th><th>Renter Households at 3x Our Rent</th></tr></thead>
+       <tbody>${rows.map(({ d, v, cap }) => `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(d.k)}">${esc(projects[d.k].name)}</a></td><td>${esc(projects[d.k].market || projects[d.k].state || "—")}</td>
+         <td>${exact(d.site) ? "Placed" : d.site.src === "osm" ? "OSM Match" : "City Center"}</td>
+         ${cols.map(c => { const f = VARS.find(x => x[1] === c)[3], hi = A && fin(A[c]) && fin(v[c]) && ["popGr5", "medInc", "bach"].includes(c) ? (v[c] > A[c] * 1.05 ? " is-positive" : v[c] < A[c] * 0.95 ? " is-negative" : "") : ""; return `<td class="excel-number${hi}" data-sort="${fin(v[c]) ? v[c] : ""}">${fmt(f, v[c])}</td>`; }).join("")}
+         <td class="excel-number">${cap ? X.money0(cap.ask) : "—"}</td><td class="excel-number${cap && cap.rti > 0.3 ? " is-negative" : ""}" data-sort="${cap ? cap.rti : ""}">${cap ? pct1(cap.rti) : "—"}</td><td class="excel-number" data-sort="${cap ? cap.qualRent : ""}">${cap ? int0(cap.qualRent) : "—"}</td></tr>`).join("")}
+         <tr class="excel-total"><td>Portfolio Average</td><td></td><td></td>${cols.map(c => `<td class="excel-number">${fmt(VARS.find(x => x[1] === c)[3], A[c])}</td>`).join("")}<td></td><td></td><td></td></tr></tbody>`,
+      `Green and red mark growth, income and education 5% above or below the portfolio average. ${P.live ? "Demographics: SitesUSA REGIS Online (Applied Geographic Solutions)." : "Demographics are sample data until the SitesUSA API is connected through the AM Worker; asking rents are the Weekly Tracker's."}`);
+    X.badge("mrScoreCardBadge", srcBadge(P.live), !P.live);
+    const top = rows.slice(0, 3), rtiHi = rows.filter(x => x.cap && x.cap.rti > 0.3);
+    U.story(api.root(), "Market Research", `${U.b(U.plural(P.list.length, "property", "properties"))} across ${U.b(int0(new Set(P.list.map(d => projects[d.k].market || projects[d.k].state)).size))} markets; inside ${r} mile${r > 1 ? "s" : ""}, the average site has ${U.b(int0(A.pop))} people growing ${U.b(pct1(A.popGr5))} over five years, with a median household income of ${U.b(X.money0(A.medInc))}.`,
+      [`Fastest growing: ${top.map(x => `${esc(projects[x.d.k].name)} (${pct1(x.v.popGr5)})`).join(", ")}.`,
+       rtiHi.length ? `Our asking rent is above 30% of the median household income around ${rtiHi.slice(0, 4).map(x => `${esc(projects[x.d.k].name)} (${pct1(x.cap.rti)})`).join(", ")}${rtiHi.length > 4 ? ` and ${rtiHi.length - 4} more` : ""}.` : "Our asking rent is under 30% of the median household income around every property.",
+       `${P.list.filter(d => !exact(d.site)).length} sites still sit at a map match or their city center; open a property and place its pin for exact rings.`], !P.live);
+  }
+
+  /* ---------- one property ---------- */
+  async function renderProperty(k, my) {
+    const site = siteOf(k);
+    const [d, P] = await Promise.all([demoFor(k), portfolio()]); if (my !== token) return;
+    if (!d) { $("mrSiteCardBody").innerHTML = `<p class="am-empty">No location on file for this property.</p>`; return; }
+    const r = ring(), v = d.rings[r] || {}, A = P.avg[r], ask = askOf(k), cap = capacity(v, ask), T = FU.tile;
+    const delta = (key, good) => { if (!A || !fin(A[key]) || !fin(v[key])) return ""; const dd = v[key] - A[key], rel = A[key] ? dd / Math.abs(A[key]) : 0; if (Math.abs(rel) < 0.02) return "in line with the portfolio"; return `${dd > 0 ? "above" : "below"} the portfolio's ${fmt(VARS.find(x => x[1] === key)[3], A[key])}`; };
+    const pts = S().points;
+    $("mrSiteCardBody").innerHTML = `
+      <div class="x3-toolbar">
+        <span class="am-filter"><span class="am-filter-label">Ring</span>${ringChips("data-mr-ring")}</span>
+        <span class="am-filter"><span class="am-filter-label">Click the Map To</span><span class="am-btn-seg-row"><button type="button" class="am-btn-seg${mode === "research" ? " on" : ""}" data-mr-mode="research">Research a Point</button><button type="button" class="am-btn-seg${mode === "site" ? " on" : ""}" data-mr-mode="site">Place the Site Pin</button></span></span>
+        <span class="x3-spacer mr-search"><input type="search" id="mrSearch" placeholder="Search an address or place" aria-label="Search an address or place"><button type="button" class="am-btn am-btn-ghost" data-mr-search>Go</button></span>
+      </div>
+      <div class="mr-top">
+        <div><div class="mr-map" id="mrSiteMap"></div><div class="xp-readout" id="mrMapRead">${esc(site.note)}${exact(site) ? "" : " · switch to Place the Site Pin and click the property to set it exactly"}${S().sites[k] ? ` · <button type="button" class="mr-link" data-mr-unsite>Undo the placed pin</button>` : ""}</div></div>
+        <div class="mr-side">
+          <div class="am-tiles">
+            ${T(`Population, ${r} Mi`, int0(v.pop), `${fmt("pct", v.popGr5)} growth in 5 years`)}
+            ${T("Median Household Income", fmt("usd", v.medInc), delta("medInc"))}
+            ${T("Median Age", fmt("dec1", v.medAge), `${fmt("pct", v.age2034)} aged 20 to 34`)}
+            ${T("Bachelor's or Higher", fmt("pct", v.bach), `${fmt("pct", v.blue)} blue-collar workers`)}
+            ${T("Median Home Value", fmt("usd", v.medVal), `median rent ${fmt("usd", v.medRent)}`)}
+            ${T("Rent-to-Income", cap ? pct1(cap.rti) : "—", cap ? `our ${X.money0(cap.ask)} asking rent` : "no asking rent on file")}
+          </div>
+          <p class="am-lede" style="margin-top:0.9rem">${cap ? `${int0(cap.qualRent)} renter households within ${r} mile${r > 1 ? "s" : ""} earn three times our rent (${X.money0(cap.need)} a year or more), out of ${int0(v.hh * v.renter)} renter households.` : ""}</p>
+        </div>
+      </div>
+      <div class="am-legend">${X.legendDot("This property", "#333e4e")}${X.legendDot("Other Garrett properties", "#9fb6cc")}${X.legendDot("Research points", "#c98a14")}${X.legendLine("1-, 3- and 5-mile rings", "#0070b9", true)}</div>`;
+    X.badge("mrSiteCardBadge", srcBadge(d.live), !d.live);
+    drawSiteMap(k, d, my);
+    /* ring by ring */
+    let body = "", g0 = null;
+    VARS.forEach(([g, key, lab, f]) => {
+      if (g !== g0) { g0 = g; body += `<tr class="excel-section-header"><td colspan="6">${esc(g)}</td></tr>`; }
+      const a = A ? A[key] : null, x = d.rings[r] ? d.rings[r][key] : null;
+      const dd = fin(a) && fin(x) ? (["pct"].includes(f) ? `${x - a >= 0 ? "+" : "−"}${Math.abs((x - a) * 100).toFixed(1)} pts` : a ? `${x - a >= 0 ? "+" : "−"}${Math.abs((x - a) / a * 100).toFixed(1)}%` : "—") : "—";
+      body += `<tr><td class="excel-row-label">${esc(lab)}</td>${RINGS.map(rr => `<td class="excel-number${rr === r ? " mr-on" : ""}">${fmt(f, d.rings[rr] ? d.rings[rr][key] : null)}</td>`).join("")}<td class="excel-number">${fmt(f, a)}</td><td class="excel-number">${dd}</td></tr>`;
+    });
+    if (ask) {
+      body += `<tr class="excel-section-header"><td colspan="6">Rent Capacity at Our Asking Rent</td></tr>`;
+      const capR = RINGS.map(rr => capacity(d.rings[rr], ask)), capA = capacity(A, ask);
+      [["Our Average Asking Rent", c => X.money0(c.ask)], ["Income Needed at 3x Rent, a Year", c => X.money0(c.need)], ["Rent-to-Income at the Median", c => pct1(c.rti)],
+       ["Our Rent vs the Area's Median Rent", c => fin(c.vsRent) ? `${c.vsRent >= 0 ? "+" : "−"}${Math.abs(c.vsRent * 100).toFixed(1)}%` : "—"], ["Households Earning 3x Our Rent", c => int0(c.qualAll)], ["Renter Households Earning 3x Our Rent", c => int0(c.qualRent)]]
+        .forEach(([lab, fn]) => { body += `<tr><td class="excel-row-label">${esc(lab)}</td>${capR.map((c, i) => `<td class="excel-number${RINGS[i] === r ? " mr-on" : ""}">${c ? fn(c) : "—"}</td>`).join("")}<td class="excel-number">${capA ? fn(capA) : "—"}</td><td class="excel-number">—</td></tr>`; });
+    }
+    X.fillFrozen("mrRingsCard", `<p class="am-lede">Every variable inside 1, 3 and 5 miles of the site, against the portfolio's average ${r}-mile ring. Change the ring above to change the comparison.</p>`,
+      `<thead><tr><th>Variable</th><th>1 Mile</th><th>3 Miles</th><th>5 Miles</th><th>Portfolio, ${r} Mi</th><th>vs Portfolio</th></tr></thead><tbody>${body}</tbody>`,
+      `${d.live ? `Source: ${esc(d.src)}${d.asOf ? `, ${esc(d.asOf)}` : ""}.` : "Sample data until the SitesUSA API is connected through the AM Worker."} Households earning 3x our rent assume incomes spread like a typical U.S. area around the median (renters at about two-thirds of the overall median); SitesUSA's income bands replace the estimate once connected.`);
+    X.badge("mrRingsCardBadge", srcBadge(d.live), !d.live);
+    /* growth and rent capacity */
+    $("mrGrowthCardBody").innerHTML = `<p class="am-lede">Five-year growth inside each ring against the portfolio's average ${r}-mile ring (the dark tick). Growth in households is the renter pool's growth; income growth is what supports rent growth.</p><div id="mrGrowthChart"></div><div class="xp-readout" id="mrGrowthRead">Hover a bar to read it.</div>
+      <div class="am-legend">${RINGS.map((rr, i) => X.legendSq(`${rr} mile${rr > 1 ? "s" : ""}`, ["#0070b9", "#4aa3dd", "#9fb6cc"][i])).join("")}${X.legendLine(`Portfolio, ${r} mi`, "#333e4e")}</div>`;
+    X.badge("mrGrowthCardBadge", srcBadge(d.live), !d.live);
+    lastGrowth = { d, A }; drawGrowth($("mrGrowthChart"), d, A);
+    /* compare sites */
+    renderCompare(k, d, my);
+    U.story(api.root(), "Market Research", `Within ${r} mile${r > 1 ? "s" : ""} of ${esc(projects[k].name)}: ${U.b(int0(v.pop))} people, growing ${U.b(pct1(v.popGr5))} over five years; median household income ${U.b(X.money0(v.medInc))}${A ? ` (${esc(delta("medInc"))})` : ""}.`,
+      [cap ? `Our ${X.money0(cap.ask)} asking rent is ${U.b(pct1(cap.rti))} of the median household income; ${int0(cap.qualRent)} renter households earn three times it.` : "",
+       `Median age ${fmt("dec1", v.medAge)}; ${fmt("pct", v.bach)} hold a bachelor's degree; ${fmt("pct", v.blue)} work blue-collar jobs; homes average ${fmt("dec2", v.hhSize)} people.`,
+       exact(site) ? "" : `The rings sit at ${esc(site.src === "osm" ? "an OpenStreetMap match" : "the city center")}: place the site pin for exact figures.`], !d.live);
+  }
+  async function drawSiteMap(k, d, my) {
+    const host = $("mrSiteMap"); if (!host) return;
+    try {
+      const L = await loadLeaflet(); if (my !== token) return;
+      const m = newMap(L, host), ll = [d.site.lat, d.site.lng], r = ring();
+      m.setView(ll, r === 1 ? 13 : 11);                                    // a circle measures its bounds against the map's view
+      const circles = RINGS.map(rr => L.circle(ll, { radius: rr * MI, color: "#0070b9", weight: rr === r ? 2 : 1.2, opacity: rr === r ? 0.9 : 0.55, dashArray: "5 5", fill: rr === r, fillOpacity: 0.05, interactive: false }).addTo(m));
+      X.keys().filter(x => x !== k).forEach(x => { const s = siteOf(x); if (s && miles([s.lat, s.lng], ll) < 25) L.marker([s.lat, s.lng], { icon: pin(L, "is-sister", "", 14) }).addTo(m).bindTooltip(projects[x].name); });
+      S().points.forEach((p, i) => L.marker([p.lat, p.lng], { icon: pin(L, "is-point", String(i + 1), 24) }).addTo(m).bindTooltip(`${i + 1}. ${p.label}`));
+      L.marker(ll, { icon: pin(L, "is-site", "★", 28), zIndexOffset: 1000 }).addTo(m).bindTooltip(projects[k].name);
+      m.fitBounds(circles[Math.min(RINGS.length - 1, RINGS.indexOf(r) + (r === 5 ? 0 : 1))].getBounds(), { padding: [10, 10] });
+      m.on("click", e => onMapClick(k, e.latlng.lat, e.latlng.lng));
+      setTimeout(() => m.invalidateSize(), 400);
+      host.classList.toggle("is-placing", mode === "site");
+    } catch (e) { console.error("[AM market map]", e); mapFallback(host, k); }
+  }
+  function drawGrowth(host, d, A) {
+    const keys = [["popGr5", "Population"], ["hhGr5", "Households"], ["incGr5", "Median income"]];
+    const w = X.W(host), h = 220, Lm = 46, R = 10, T0 = 14, Bt = 28, gw = (w - Lm - R) / keys.length, bw = Math.min(34, gw / 5);
+    const vals = keys.flatMap(([key]) => RINGS.map(r => d.rings[r] ? d.rings[r][key] : null).concat(A ? [A[key]] : [])).filter(fin);
+    const max = Math.max(0.01, ...vals), min = Math.min(0, ...vals), step = X.niceStep(max - min, 4), top = Math.ceil(max / step) * step, bot = Math.floor(min / step) * step;
+    const y = v => T0 + (1 - (v - bot) / (top - bot)) * (h - T0 - Bt);
+    let g = "";
+    for (let v = bot; v <= top + 1e-9; v += step) g += `<line x1="${Lm}" x2="${w - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${Math.abs(v) < 1e-9 ? "rgba(51,62,78,0.35)" : X.C.grid}"/>${X.txt(Lm - 6, y(v) + 4, `${(v * 100).toFixed(0)}%`, "end")}`;
+    const cols = ["#0070b9", "#4aa3dd", "#9fb6cc"], items = [];
+    keys.forEach(([key, lab], gi) => {
+      const x0 = Lm + gi * gw, xs = x0 + (gw - bw * 3 - 8) / 2;
+      RINGS.forEach((r, i) => {
+        const v = d.rings[r] ? d.rings[r][key] : null; if (!fin(v)) return;
+        const bx = xs + i * (bw + 4), idx = items.length; items.push({ lab, r, v, a: A ? A[key] : null });
+        g += `<g class="xp-row" data-i="${idx}"><rect x="${bx.toFixed(1)}" y="${Math.min(y(v), y(0)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, Math.abs(y(v) - y(0))).toFixed(1)}" rx="3" fill="${cols[i]}"/></g>`;
+      });
+      if (A && fin(A[key])) g += `<line x1="${(xs - 4).toFixed(1)}" x2="${(xs + bw * 3 + 12).toFixed(1)}" y1="${y(A[key]).toFixed(1)}" y2="${y(A[key]).toFixed(1)}" stroke="#333e4e" stroke-width="2"/>`;
+      g += X.txt(x0 + gw / 2, h - 8, lab);
+    });
+    host.innerHTML = X.svgOpen(w, h, "Five-year growth by ring against the portfolio average. Hover a bar to read it.") + g + "</svg>";
+    const read = $("mrGrowthRead");
+    X.wireRows(host.querySelector("svg"), items.length, i => {
+      if (!read) return;
+      if (i < 0) { read.textContent = "Hover a bar to read it."; read.classList.remove("is-on"); return; }
+      const it = items[i]; read.textContent = `${it.lab} growth over the next 5 years, ${it.r} mile${it.r > 1 ? "s" : ""}: ${pct1(it.v)}${fin(it.a) ? ` · portfolio ${pct1(it.a)}` : ""}`; read.classList.add("is-on");
+    }, { horizontal: true });
+  }
+  async function renderCompare(k, d, my) {
+    const s = S(), r = ring(), ask = askOf(k);
+    const pts = await Promise.all(s.points.map(p => getDemo(p.lat, p.lng, null).then(x => Object.assign({ p }, x)))); if (my !== token) return;
+    const keys = ["pop", "popGr5", "hh", "hhSize", "medInc", "avgInc", "medAge", "bach", "blue", "medVal", "medRent", "renter", "retail"];
+    const colsH = [`<th>${esc(projects[k].name)}</th>`].concat(pts.map((x, i) => `<th>${i + 1}. ${esc(x.p.label.length > 28 ? x.p.label.slice(0, 27) + "…" : x.p.label)} <button type="button" class="mr-x" data-mr-drop="${esc(x.p.id)}" aria-label="Remove this point">✕</button></th>`));
+    const rowsHtml = keys.map(key => { const f = VARS.find(x => x[1] === key)[3]; return `<tr><td class="excel-row-label">${esc(label(key))}</td><td class="excel-number">${fmt(f, d.rings[r] && d.rings[r][key])}</td>${pts.map(x => `<td class="excel-number">${fmt(f, x.rings[r] && x.rings[r][key])}</td>`).join("")}</tr>`; }).join("")
+      + (ask ? [["Rent-to-Income at Our Asking Rent", c => pct1(c.rti)], ["Renter Households Earning 3x Our Rent", c => int0(c.qualRent)]].map(([lab, fn]) => `<tr><td class="excel-row-label">${esc(lab)}</td><td class="excel-number">${(() => { const c = capacity(d.rings[r], ask); return c ? fn(c) : "—"; })()}</td>${pts.map(x => { const c = capacity(x.rings[r], ask); return `<td class="excel-number">${c ? fn(c) : "—"}</td>`; }).join("")}</tr>`).join("") : "")
+      + `<tr><td class="excel-row-label">Miles From ${esc(projects[k].name)}</td><td class="excel-number">—</td>${pts.map(x => `<td class="excel-number">${miles([x.p.lat, x.p.lng], [d.site.lat, d.site.lng]).toFixed(1)}</td>`).join("")}</tr>`;
+    $("mrCompareCardBody").innerHTML = `<div class="x3-toolbar"><p class="am-lede" style="margin:0">${pts.length ? `This property's ${r}-mile ring beside ${U.plural(pts.length, "researched point")}. ` : ""}With Research a Point on, click the map (or search an address) to add up to four points: a land site, a comp, a submarket. They stay in this browser and follow you to every property.</p>${pts.length ? `<span class="x3-spacer"><button type="button" class="am-btn am-btn-ghost" data-mr-clear>Clear the Points</button></span>` : ""}</div>
+      <div class="excel-table-wrap"><table class="excel-table xp-grid" aria-label="Compare sites"><thead><tr><th>${r}-Mile Ring</th>${colsH.join("")}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+    X.badge("mrCompareCardBadge", srcBadge(d.live), !d.live);
+    U.fitDetails(api.root());
+  }
+  function onMapClick(k, lat, lng) {
+    const s = S();
+    if (mode === "site") { s.sites[k] = [Math.round(lat * 1e6) / 1e6, Math.round(lng * 1e6) / 1e6]; ST.save(); dcache.clear(); rerender(); return; }
+    addPoint(lat, lng, `Point at ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+  }
+  function addPoint(lat, lng, lab) {
+    const s = S();
+    s.points.push({ id: U.uid(), lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, label: lab });
+    while (s.points.length > 4) s.points.shift();
+    ST.save(); rerender();
+  }
+
+  /* ---------- render ---------- */
+  function render(k) {
+    comm = k; const my = ++token;
+    $("mrLanding").style.display = k === "all" ? "" : "none";
+    $("mrProperty").style.display = k === "all" ? "none" : "";
+    if (map) { try { map.remove(); } catch (e) {} map = null; }
+    if (k === "all") {
+      $("mrSubtitle").textContent = "Demographics, Growth & Rent Capacity Around Every Site";
+      X.subnav("Market Research", [["Map", "mrMapCard"], ["Scorecard", "mrScoreCard"]]);
+      renderLanding(my).then(after).catch(e => console.error("[AM market]", e));
+    } else {
+      $("mrSubtitle").textContent = `${projects[k].name}${projects[k].location ? ` · ${projects[k].location}` : ""}`;
+      X.subnav("Market Research", [["Site & Trade Area", "mrSiteCard"], ["Ring by Ring", "mrRingsCard"], ["Growth", "mrGrowthCard"], ["Compare Sites", "mrCompareCard"]]);
+      renderProperty(k, my).then(after).catch(e => console.error("[AM market]", e));
+      findOnMap(k).then(found => { if (found && comm === k && api.isOpen()) { dcache.clear(); rerender(); } });
+    }
+  }
+  function after() {
+    X.clampCards(); X.bars({ ids: () => FREEZE });
+    if (typeof AM_PHONE_LOCK !== "undefined") AM_PHONE_LOCK.refresh();
+    if (typeof updateExcelScrollbarPadding === "function") try { updateExcelScrollbarPadding(api.root()); } catch (e) {}
+  }
+  function rerender() { const y = window.scrollY; api.render(); setTimeout(() => window.scrollTo(0, y), 0); renderSnapIfShown(); }
+  async function search() {
+    const q = ($("mrSearch") || {}).value; if (!q || !q.trim()) return;
+    const rd = $("mrMapRead"); if (rd) rd.textContent = "Searching…";
+    try {
+      const g = await geocode(q.trim());
+      if (!g) { if (rd) rd.textContent = "No match for that search."; return; }
+      if (mode === "site" && comm !== "all") { S().sites[comm] = [g.lat, g.lng]; ST.save(); dcache.clear(); rerender(); }
+      else addPoint(g.lat, g.lng, g.name.split(",").slice(0, 2).join(",").trim());
+    } catch (e) { if (rd) rd.textContent = "The address search is unavailable right now."; }
+  }
+  function wire(root) {
+    root.addEventListener("click", e => {
+      if (e.target.closest("[data-xp-pick]")) return;
+      const t = e.target;
+      const rg = t.closest("[data-mr-ring]"); if (rg) { S().ring = +rg.dataset.mrRing; ST.save(); rerender(); return; }
+      const md = t.closest("[data-mr-mode]"); if (md) { mode = md.dataset.mrMode; root.querySelectorAll("[data-mr-mode]").forEach(b => b.classList.toggle("on", b === md)); const h = $("mrSiteMap"); if (h) h.classList.toggle("is-placing", mode === "site"); return; }
+      if (t.closest("[data-mr-search]")) { search(); return; }
+      const dp = t.closest("[data-mr-drop]"); if (dp) { const s = S(); s.points = s.points.filter(p => p.id !== dp.dataset.mrDrop); ST.save(); rerender(); return; }
+      if (t.closest("[data-mr-clear]")) { S().points = []; ST.save(); rerender(); return; }
+      if (t.closest("[data-mr-unsite]")) { delete S().sites[comm]; ST.save(); dcache.clear(); rerender(); return; }
+    });
+    root.addEventListener("keydown", e => { if (e.target.id === "mrSearch" && e.key === "Enter") { e.preventDefault(); search(); } });
+  }
+  const api = U.shell({
+    id: "marketResearchContent", value: VALUE, label: "Market Research", after: ["compAnalysisContent", "leadSummaryContent", "assetDirectoryContent"], optionAfter: ["companalysis", "leadsummary", "cashforecast", "amdashboard"],
+    freeze: FREEZE,
+    html: () => `
+      <div class="ps-project-header"><h2>Market Research</h2><h3 id="mrSubtitle">Demographics, Growth &amp; Rent Capacity Around Every Site</h3></div>
+      <div class="main-grid is-portfolio" id="mrLanding">
+        ${X.card("mrMapCard", "Portfolio Map")}
+        <hr class="home-divider">
+        ${X.card("mrScoreCard", "Market Scorecard", null, true)}
+      </div>
+      <div class="main-grid is-portfolio" id="mrProperty" style="display:none;">
+        ${X.card("mrSiteCard", "Site &amp; Trade Area")}
+        <hr class="home-divider">
+        ${X.card("mrRingsCard", "Ring by Ring", null, true)}
+        <hr class="home-divider">
+        ${X.card("mrGrowthCard", "Growth Over the Next 5 Years")}
+        <hr class="home-divider">
+        ${X.card("mrCompareCard", "Compare Sites")}
+      </div>`,
+    wire, render, onResize: () => { if (map) try { map.invalidateSize(); } catch (e) {} const h = $("mrGrowthChart"); if (comm !== "all" && lastGrowth && h) drawGrowth(h, lastGrowth.d, lastGrowth.A); }, onClose: () => { if (map) { try { map.remove(); } catch (e) {} map = null; } }
+  });
+
+  /* ---------- the property page card (Overview) ---------- */
+  async function renderSnap(k) {
+    const body = $("marketSnapCardBody"), card = $("marketSnapCard"); if (!body || !projects[k]) return;
+    if (card) card.style.display = "flex";
+    body.dataset.key = k;
+    const d = await demoFor(k); if (body.dataset.key !== k) return;
+    if (!d) { body.innerHTML = `<p class="am-empty">No location on file for this property.</p>`; return; }
+    const v = d.rings[3] || {}, cap = capacity(v, askOf(k));
+    body.innerHTML = `<table>
+        <tr><th>Population, 3 Miles</th><td>${int0(v.pop)}</td></tr>
+        <tr><th>Growth, Next 5 Years</th><td>${pct1(v.popGr5)}</td></tr>
+        <tr><th>Median Household Income</th><td>${X.money0(v.medInc)}</td></tr>
+        <tr><th>Median Age</th><td>${fmt("dec1", v.medAge)}</td></tr>
+        <tr><th>Bachelor's or Higher</th><td>${pct1(v.bach)}</td></tr>
+        <tr><th>Blue-Collar Workers</th><td>${pct1(v.blue)}</td></tr>
+        <tr><th>Median Home Value</th><td>${X.money0(v.medVal)}</td></tr>
+        <tr><th>Rent-to-Income at Our Rent</th><td>${cap ? pct1(cap.rti) : "—"}</td></tr>
+      </table>
+      <p class="am-footnote" style="margin:0.6rem 0 0.8rem">${esc(d.site.note)}.</p>
+      <div class="am-wi-rowbtns" style="margin-top:0"><button type="button" class="am-btn" data-mr-open>Open Market Research</button></div>`;
+    X.badge("marketSnapCardBadge", srcBadge(d.live), !d.live);
+    if (!body.__wired) { body.__wired = true; body.addEventListener("click", e => { if (e.target.closest("[data-mr-open]")) U.openPage(VALUE, body.dataset.key); }); }
+  }
+  function renderSnapIfShown() {
+    const sel = $("projectSelector"), pc = $("projectContent");
+    if (pc && pc.offsetParent !== null && sel && projects[sel.value] && sel.value !== "tgcportfolio") renderSnap(sel.value).catch(() => {});
+  }
+  return Object.assign(api, { renderSnap, VARS, siteOf, demoFor, capacity, askOf });
+})();
+
+/* ============================================================
+   PROPERTY PAGE CARDS for the three pages: Market Snapshot
+   (Overview), Loan Draws & Cash Balance (Financials & Capital) and
+   Contracts & Renewals (Operations). They draw with the rest of the
+   property page, and again when their tab opens (charts measure
+   their card when drawn).
+   ============================================================ */
+const AM_X3_CARDS = (() => {
+  const X = AM_XP, U = AM_X3, { $, esc, int0, pct1 } = X;
+  function contracts(k) {
+    const body = $("contractsPropCardBody"); if (!body || !projects[k]) return;
+    const list = AM_CL.forProperty(k), t = U.today();
+    const ann = list.reduce((a, v) => a + v.ann, 0), ext = list.reduce((a, v) => a + v.ext12, 0);
+    const due = list.filter(v => v.s.rank <= 2 && (v.s.rank === 0 || v.s.dAct <= 90));
+    body.dataset.key = k;
+    body.innerHTML = `<div class="am-strip">
+        <div><span>Contracts</span><strong>${int0(list.length)}</strong><em>${int0(list.filter(v => v.c.auto).length)} renew on their own</em></div>
+        <div><span>Annual Value</span><strong>${U.k$(ann)}</strong><em>base contracts</em></div>
+        <div><span>Act Within 90 Days</span><strong>${int0(due.length)}</strong><em>${due.length ? `next: ${esc(AM_CL.catLabel(due[0].c))}, ${U.mdy(due[0].T.actBy)}` : "nothing due"}</em></div>
+        <div><span>Billed Outside the Base</span><strong>${U.k$(ext)}</strong><em>last 12 months${ann ? ` · ${pct1(ext / ann)} of base` : ""}</em></div>
+      </div>
+      <div class="excel-table-wrap"><table class="excel-table" aria-label="Contracts and renewals"><thead><tr><th>Contract</th><th>Vendor</th><th>Annual</th><th>Term Ends</th><th>Act By</th><th>Billed Outside, 12 Mo</th><th>Status</th></tr></thead>
+        <tbody>${list.map(v => `<tr><td class="excel-row-label">${esc(AM_CL.catLabel(v.c))}</td><td>${esc(v.c.vendor)}</td><td class="excel-number">${U.k$(v.ann)}</td><td class="excel-number">${U.mdy(v.T.end)}</td>
+          <td class="excel-number">${U.mdy(v.T.actBy)}</td><td class="excel-number">${v.ext12 ? U.k$(v.ext12) : "—"}</td><td>${U.chip(v.s.cls, v.s.label)}</td></tr>`).join("") || `<tr><td colspan="7" class="am-empty">No contracts on file.</td></tr>`}</tbody></table></div>
+      <div class="fc-outlook-foot"><p class="am-lede">The act-by date is the term end less the notice period. Open Contract Logs for each contract's scope of work, its rate card for services outside the base, and the charges billed outside it.</p>
+        <div class="am-wi-rowbtns"><button type="button" class="am-btn" data-cl-open>Open Contract Logs</button></div></div>`;
+    X.badge("contractsPropCardBadge", AM_CONTRACTS_ENDPOINT ? "Contract Log" : X.SAMPLE, !AM_CONTRACTS_ENDPOINT);
+    if (!body.__wired) { body.__wired = true; body.addEventListener("click", e => { if (e.target.closest("[data-cl-open]")) U.openPage("contractlogs", body.dataset.key); }); }
+    U.fitDetails(body);
+  }
+  function renderAll(k) {
+    if (!k || !projects[k] || k === "tgcportfolio") return;
+    try { AM_MR.renderSnap(k).catch(e => console.error("[AM market card]", e)); } catch (e) { console.error("[AM market card]", e); }
+    try { AM_LD.renderPropCard(k); } catch (e) { console.error("[AM draws card]", e); }
+    try { contracts(k); } catch (e) { console.error("[AM contracts card]", e); }
+  }
+  if (typeof AM_PLUS !== "undefined") {
+    const rp = AM_PLUS.renderProperty;
+    AM_PLUS.renderProperty = function (k) { rp.apply(this, arguments); renderAll(k); };
+  }
+  return { renderAll, contracts };
+})();
+</script>
+<!-- ===== END CONTRACT LOGS, LOAN DRAWS & MARKET RESEARCH ===== -->
 </body>
 </html>

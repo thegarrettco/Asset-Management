@@ -16638,6 +16638,32 @@ tr.x3-click { cursor: pointer; }
 .mr-links { white-space: nowrap; }
 .mr-links .mr-link + .mr-link, .mr-links .mr-link + .mr-x { margin-left: 0.7rem; }
 #mrCompsCardTable tr.is-hot td { background-color: rgba(217, 98, 43, 0.08); }
+/* market perception */
+.mr-pc-kpis { margin: 0.4rem 0 0.2rem; }
+.mr-pc-kpis .am-neg { color: #b03a2e; } .mr-pc-kpis .am-pos { color: #1e7b4a; }
+.mr-pc-pts { margin: 0.9rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; font-size: 0.9rem; line-height: 1.55; color: #3d4a5c; }
+.mr-pc-list { display: grid; gap: 0.15rem; }
+.mr-pc-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 4.5rem 10rem 9.5rem; align-items: center; gap: 0.8rem; padding: 0.4rem 0.2rem; border-bottom: 1px solid #edf1f5; cursor: help; font-size: 0.84rem; }
+.mr-pc-row:hover { background: #f7f9fb; }
+.mr-pc-lab { font-weight: 600; color: var(--secondary); }
+.mr-pc-bar { display: flex; height: 12px; border-radius: 6px; background: #f1f4f7; overflow: hidden; }
+.mr-pc-bar i { display: block; height: 100%; }
+.mr-pc-bar i.is-good, .mr-pc-sw.is-good { background: #2e9e62; }
+.mr-pc-bar i.is-bad, .mr-pc-sw.is-bad { background: #c0392b; }
+.mr-pc-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.mr-pc-n { display: flex; gap: 0.45rem; font-variant-numeric: tabular-nums; }
+.mr-pc-n b.is-good { color: #1e7b4a; } .mr-pc-n b.is-bad { color: #b03a2e; }
+.mr-pc-at { color: var(--am-muted); font-size: 0.8rem; }
+.mr-pc-voices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.mr-pc-q { margin: 0; padding: 0.75rem 0.9rem; border-radius: 10px; border-left: 3px solid; background: #fafbfc; }
+.mr-pc-q.is-bad { border-color: #c0392b; } .mr-pc-q.is-good { border-color: #2e9e62; }
+.mr-pc-q p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: #3d4a5c; }
+.mr-pc-q cite { display: block; margin-top: 0.4rem; font-style: normal; font-size: 0.76rem; color: var(--am-muted); font-weight: 600; }
+.excel-table.mr-pc-table th:nth-child(2), .excel-table.mr-pc-table th:nth-child(6), .excel-table.mr-pc-table th:nth-child(7), .excel-table.mr-pc-table td:nth-child(6), .excel-table.mr-pc-table td:nth-child(7) { text-align: left; }
+.mr-pc-table .mr-rev { font-weight: 600; color: var(--secondary); border-bottom-color: rgba(51, 62, 78, 0.35); text-align: left; }
+.mr-pc-fold { margin-top: 1rem; }
+.mr-pc-summ { margin: 0.6rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.5rem; font-size: 0.86rem; line-height: 1.55; color: #3d4a5c; }
+@media (max-width: 900px) { .mr-pc-row { grid-template-columns: 8rem minmax(0, 1fr) 3.5rem; } .mr-pc-at, .mr-pc-flag { display: none; } .mr-pc-voices { grid-template-columns: minmax(0, 1fr); } }
 .mr-rev { font: inherit; border: 0; background: none; padding: 0; color: var(--primary); cursor: pointer; font-variant-numeric: tabular-nums; border-bottom: 1px dashed rgba(0, 112, 185, 0.5); }
 .mr-rev:hover, .mr-rev:focus-visible { border-bottom-style: solid; outline: none; }
 .mr-revbox .ap-lb-panel { width: min(760px, calc(100vw - 48px)); }
@@ -18503,6 +18529,7 @@ const AM_MR = (() => {
     compsNow = { k, site, j, c };
     renderComps(k, site, j, c);
     drawComps();
+    loadPerception(my);
   }
   const compPopup = (c, i, site) => `<div class="mr-pop"><div><strong>${i + 1}. ${esc(c.name)}</strong><br><span>${esc(c.address)}</span><br><span>${miles([c.lat, c.lng], [site.lat, site.lng]).toFixed(1)} mi away${fin(c.rating) ? ` · <button type="button" class="mr-link" data-mr-rev="${i}">${c.rating.toFixed(1)} ★ (${int0(c.reviews)} reviews)</button>` : ""}</span><br>
       ${c.website ? `<a class="mr-link" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a> · ` : ""}${c.maps ? `<a class="mr-link" href="${esc(c.maps)}" target="_blank" rel="noopener">Google Maps</a> · ` : ""}<button type="button" class="mr-link" data-mr-cmp="${i}">Add to Compare</button></div></div>`;
@@ -18627,7 +18654,7 @@ const AM_MR = (() => {
       ${sec("Google's Summary", ai)}
       ${sec("What Comes Up", themes.length ? `<div class="mr-rv-themes">${good.length ? `<div><span class="mr-rv-lab">Praised</span>${good.map(t => chip(t, "is-good")).join("")}</div>` : ""}${bad.length ? `<div><span class="mr-rv-lab">Criticized</span>${bad.map(t => chip(t, "is-bad")).join("")}</div>` : ""}</div><p class="ap-lb-note">Each topic counts the sentences that mention it in these reviews; hover one for what was said.</p>` : "")}
       ${sec("Recent Reviews, Newest First", list || `<p class="ap-lb-note">No reviews yet.</p>`)}
-      <p class="ap-lb-src">Reviews and ratings from Google${j.updatedAt ? `, read ${esc(U.mdy(U.parse(j.updatedAt.slice(0, 10))))}` : ""}. Google's API shares up to five reviews per place (the ones it ranks most relevant), so the topics and sentiment here read those five; ${j.maps ? `<a href="${esc(j.maps)}" target="_blank" rel="noopener">every review is on Google Maps</a>` : "every review is on Google Maps"}. The Worker keeps each read for 7 days.</p>`;
+      <p class="ap-lb-src">Reviews and ratings from Google${j.updatedAt ? `, read ${esc(U.mdy(U.parse(j.updatedAt.slice(0, 10))))}` : ""}. Google's API shares up to five reviews per place (the ones it ranks most relevant), so the topics and sentiment here read those five; ${j.maps ? `<a href="${esc(j.maps)}" target="_blank" rel="noopener">every review is on Google Maps</a>` : "every review is on Google Maps"}. The Worker keeps each read for 14 days.</p>`;
   }
   async function openReviews(c, i) {
     const b = revShell();
@@ -18640,6 +18667,96 @@ const AM_MR = (() => {
     const j = await getReviews(c.id);
     if (b.hidden || b.querySelector("#mrRevTitle").textContent !== c.name) return;
     body.innerHTML = revHtml(c, i, j);
+  }
+
+  /* ---------- market perception: every comp's Google reviews read together ---------- */
+  const TC = t => (typeof window.AM_TITLE_CASE === "function" ? window.AM_TITLE_CASE(String(t), true) : String(t));
+  let percTok = 0;
+  async function loadPerception(my) {
+    const pt = ++percTok, body = $("mrPercCardBody"), cn = compsNow;
+    if (!body) return;
+    X.badge("mrPercCardBadge", "Google Reviews", false);
+    const say = t => { body.innerHTML = `<p class="am-lede">${t}</p>`; };
+    if (!cn || !cn.j) return say("Waiting for the comparable communities…");
+    if (cn.j.off) return say("Market perception reads the comps' Google reviews through the AM Worker, which isn't connected on this page.");
+    if (cn.j.needsKey) return say("Market perception needs the GOOGLE_PLACES_API_KEY secret on the AM Worker.");
+    if (!cn.c) return say("The comparable communities didn't load, so there are no reviews to read yet.");
+    const list = cn.c.shown;
+    if (!list.length) return say("No comparable communities to read.");
+    say(`Reading the Google reviews of ${U.plural(list.length, "comparable community", "comparable communities")}…`);
+    const res = await Promise.all(list.map(c => getReviews(c.id).catch(() => null)));
+    if (my !== token || pt !== percTok) return;
+    renderPerception(list, res);
+  }
+  function renderPerception(list, res) {
+    const body = $("mrPercCardBody"), P = projects[comm];
+    const ok = list.map((c, i) => ({ c, i, r: res[i] })).filter(x => x.r && !x.r.error && !x.r.needsKey && !x.r.off);
+    if (!ok.length) { body.innerHTML = `<p class="am-lede">${res.some(r => r && r.needsKey) ? "Market perception needs the GOOGLE_PLACES_API_KEY secret on the AM Worker." : "Google didn't return reviews for these communities just now. The page asks again next time it opens."}</p>`; return; }
+    const N = ok.length, rated = ok.filter(x => fin(x.r.rating) && x.r.count);
+    const total = rated.reduce((a, x) => a + x.r.count, 0), mkt = total ? rated.reduce((a, x) => a + x.r.rating * x.r.count, 0) / total : null;
+    const reviews = ok.flatMap(x => x.r.reviews || []), shownR = reviews.filter(r => fin(r.rating));
+    const avgShown = shownR.length ? shownR.reduce((a, r) => a + r.rating, 0) / shownR.length : null;
+    const pos = ok.reduce((a, x) => a + ((x.r.tone || {}).pos || 0), 0), neg = ok.reduce((a, x) => a + ((x.r.tone || {}).neg || 0), 0), share = pos + neg ? pos / (pos + neg) : null;
+    const mood = share == null ? "too few comments to read" : share >= 0.75 ? "mostly positive" : share >= 0.55 ? "leans positive" : share > 0.45 ? "mixed" : share > 0.25 ? "leans negative" : "mostly negative";
+    /* topics across the market: how often, which way, and at how many communities */
+    const T = new Map();
+    ok.forEach(x => (x.r.themes || []).forEach(t => {
+      const a = T.get(t.theme) || { theme: t.theme, pos: 0, neg: 0, mentions: 0, at: new Set(), atPos: new Set(), atNeg: new Set(), quotes: [] };
+      a.pos += t.pos; a.neg += t.neg; a.mentions += t.mentions; a.at.add(x.i); if (t.pos) a.atPos.add(x.i); if (t.neg) a.atNeg.add(x.i);
+      (t.quotes || []).forEach(q => a.quotes.push(Object.assign({ comp: x.c.name }, q)));
+      T.set(t.theme, a);
+    }));
+    const themes = [...T.values()].sort((a, b) => b.at.size - a.at.size || b.mentions - a.mentions);
+    const wideBar = Math.max(2, Math.ceil(N / 2));
+    const issues = themes.filter(t => t.neg > 0 && t.neg >= t.pos).sort((a, b) => b.atNeg.size - a.atNeg.size || b.neg - a.neg);
+    const praise = themes.filter(t => t.pos > t.neg).sort((a, b) => b.atPos.size - a.atPos.size || b.pos - a.pos);
+    const of = n => `${n} of ${N}`;
+    /* each community's own read */
+    const per = ok.map(x => { const tn = x.r.tone || {}, s2 = (tn.pos || 0) + (tn.neg || 0) ? tn.pos / (tn.pos + tn.neg) : null;
+      const th = x.r.themes || [], g = th.filter(t => t.pos > t.neg)[0], b = th.filter(t => t.neg >= t.pos && t.neg)[0];
+      return Object.assign({ share: s2, good: g ? g.theme : "", bad: b ? b.theme : "" }, x); });
+    const byRating = rated.slice().sort((a, b) => b.r.rating - a.r.rating);
+    const moodOf = v => v == null ? "—" : v >= 0.75 ? "Mostly Positive" : v >= 0.55 ? "Leans Positive" : v > 0.45 ? "Mixed" : v > 0.25 ? "Leans Negative" : "Mostly Negative";
+    const moodCls = v => v == null ? "" : v >= 0.55 ? " is-positive" : v <= 0.45 ? " is-negative" : "";
+    /* the read */
+    const pts = [];
+    if (issues[0]) pts.push(`${U.b(esc(TC(issues[0].theme)))} is the most common complaint, raised at ${of(issues[0].atNeg.size)} communities${issues[0].atNeg.size >= wideBar ? ": a market-wide sore point" : ""}${issues[1] && issues[1].atNeg.size >= 2 ? `, ahead of ${esc(issues[1].theme.toLowerCase())} (${of(issues[1].atNeg.size)})` : ""}.`);
+    if (praise[0]) pts.push(`Residents praise ${esc(praise[0].theme.toLowerCase())} most often (${of(praise[0].atPos.size)} communities)${praise[1] ? `, then ${esc(praise[1].theme.toLowerCase())} (${of(praise[1].atPos.size)})` : ""}.`);
+    if (byRating.length > 1) pts.push(`Best rated: ${esc(byRating[0].c.name)} at ${byRating[0].r.rating.toFixed(1)} stars; lowest: ${esc(byRating[byRating.length - 1].c.name)} at ${byRating[byRating.length - 1].r.rating.toFixed(1)}.`);
+    const wide = issues.filter(t => t.atNeg.size >= wideBar);
+    if (wide.length) pts.push(`Where ${esc(P.name)} can stand out: ${wide.slice(0, 3).map(t => esc(t.theme.toLowerCase())).join(", ")}, the complaints renters in this market keep raising.`);
+    const max = Math.max(1, ...themes.map(t => t.pos + t.neg));
+    const rows = themes.filter(t => t.pos + t.neg).slice(0, 10).map(t => {
+      const flag = t.atNeg.size >= wideBar && t.neg >= t.pos ? `<span class="am-chip am-chip-att">Market-Wide Issue</span>` : t.atPos.size >= wideBar && t.pos > t.neg ? `<span class="am-chip am-chip-ok">Market Strength</span>` : "";
+      const q = t.quotes.filter(x => x.tone !== 0).slice(0, 3).map(x => `${x.comp}: “${x.text}”`).join("\n");
+      return `<div class="mr-pc-row" title="${esc(q)}"><span class="mr-pc-lab">${esc(TC(t.theme))}</span>
+        <span class="mr-pc-bar"><i class="is-good" style="width:${(t.pos / max * 100).toFixed(1)}%"></i><i class="is-bad" style="width:${(t.neg / max * 100).toFixed(1)}%"></i></span>
+        <span class="mr-pc-n">${t.pos ? `<b class="is-good">${t.pos}</b>` : ""}${t.neg ? `<b class="is-bad">${t.neg}</b>` : ""}</span><span class="mr-pc-at">At ${of(t.at.size)} Communities</span><span class="mr-pc-flag">${flag}</span></div>`; }).join("");
+    const usedComp = new Set();                                          // quotes from as many different communities as possible
+    const voice = (t, cls) => { const fit = t.quotes.filter(x => cls === "is-bad" ? x.tone < 0 : x.tone > 0), q = fit.find(x => !usedComp.has(x.comp)) || fit[0]; if (q) usedComp.add(q.comp); return q ? `<blockquote class="mr-pc-q ${cls}"><p>“${esc(q.text)}”</p><cite>${esc(q.comp)} · ${esc(TC(t.theme))}</cite></blockquote>` : ""; };
+    const voices = issues.slice(0, 2).map(t => voice(t, "is-bad")).concat(praise.slice(0, 2).map(t => voice(t, "is-good"))).filter(Boolean).join("");
+    const summ = ok.filter(x => x.r.summary).map(x => `<li><b>${esc(x.c.name)}</b> ${esc(x.r.summary.text)}</li>`).join("");
+    const moodPhrase = { "mostly positive": "a mostly positive", "leans positive": "a somewhat positive", "mixed": "a mixed", "leans negative": "a somewhat negative", "mostly negative": "a mostly negative" }[mood] || "an unclear";
+    body.innerHTML = `<p class="am-lede">Across ${U.plural(N, "comparable community", "comparable communities")}, renters paint ${moodPhrase} picture: ${int0(pos)} positive and ${int0(neg)} negative comments in the ${int0(reviews.length)} reviews Google shares${fin(mkt) ? `, from communities averaging ${mkt.toFixed(1)} stars across ${int0(total)} reviews` : ""}.</p>
+      <div class="ap-lb-kpis ap-k4 mr-pc-kpis">
+        <div><span>Market Rating</span><strong>${fin(mkt) ? `${mkt.toFixed(1)} ★` : "—"}</strong><em>${esc(TC(`weighted by ${int0(total)} reviews`))}</em></div>
+        <div><span>Reviews Read</span><strong>${int0(reviews.length)}</strong><em>${esc(TC(`averaging ${fin(avgShown) ? avgShown.toFixed(1) : "—"} stars, from ${N} communities`))}</em></div>
+        <div><span>Overall Sentiment</span><strong class="${share == null ? "" : share >= 0.55 ? "am-pos" : share <= 0.45 ? "am-neg" : ""}">${esc(TC(mood))}</strong><em>${esc(TC(`${int0(pos)} positive, ${int0(neg)} negative comments`))}</em></div>
+        <div><span>Top Complaint</span><strong class="${issues[0] ? "am-neg" : ""}">${issues[0] ? esc(TC(issues[0].theme)) : "None"}</strong><em>${issues[0] ? esc(TC(`at ${of(issues[0].atNeg.size)} communities`)) : ""}</em></div>
+      </div>
+      ${pts.length ? `<ul class="mr-pc-pts">${pts.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+      <h5 class="tx-sub">What Renters Talk About</h5>
+      <div class="am-legend" style="margin-top:0"><span class="am-legend-item"><i class="mr-pc-sw is-good"></i>Positive Comments</span><span class="am-legend-item"><i class="mr-pc-sw is-bad"></i>Negative Comments</span></div>
+      <div class="mr-pc-list">${rows || `<p class="am-empty">No topics came up in these reviews.</p>`}</div>
+      ${voices ? `<h5 class="tx-sub">In Their Words</h5><div class="mr-pc-voices">${voices}</div>` : ""}
+      <h5 class="tx-sub">By Community</h5>
+      <div class="excel-table-wrap"><table class="excel-table xp-grid mr-pc-table" aria-label="Perception by community"><thead><tr><th>#</th><th>Community</th><th>Google Rating</th><th>Reviews</th><th>Sentiment</th><th>Most Praised</th><th>Most Criticized</th></tr></thead><tbody>
+        ${per.map(x => `<tr><td class="excel-number"><span class="mr-num">${x.i + 1}</span></td><td class="excel-row-label"><button type="button" class="mr-rev" data-mr-rev="${x.i}">${esc(x.c.name)}</button></td>
+          <td class="excel-number" data-sort="${fin(x.r.rating) ? x.r.rating : ""}">${fin(x.r.rating) ? `${x.r.rating.toFixed(1)} ★` : "—"}</td><td class="excel-number" data-sort="${x.r.count || 0}">${x.r.count ? int0(x.r.count) : "—"}</td>
+          <td class="excel-number${moodCls(x.share)}" data-sort="${x.share == null ? "" : x.share}">${moodOf(x.share)}</td><td>${x.good ? esc(TC(x.good)) : "—"}</td><td>${x.bad ? esc(TC(x.bad)) : "—"}</td></tr>`).join("")}
+      </tbody></table></div>
+      ${summ ? `<details class="tx-fold mr-pc-fold"><summary>Google's Summary for Each Community<span>${U.plural(ok.filter(x => x.r.summary).length, "summary", "summaries")}</span></summary><ul class="mr-pc-summ">${summ}</ul><p class="am-footnote">Summarized with Gemini, from Google Maps reviews.</p></details>` : ""}
+      <p class="am-footnote">From the Google reviews of every comparable community shown above (hidden comps are left out). Google shares up to five reviews per community, the ones it ranks most relevant; each topic counts the sentences that mention it, positive or negative, and the share of communities where it comes up. A topic raised negatively at half the communities or more is flagged market-wide. Hover a topic for what renters said; click a community for its reviews. Each community's reviews are read again every 14 days.</p>`;
   }
 
   /* ---------- search ---------- */
@@ -18707,7 +18824,7 @@ const AM_MR = (() => {
       locateMissing().catch(() => {});
     } else {
       $("mrSubtitle").textContent = `${projects[k].name}${projects[k].location ? ` · ${projects[k].location}` : ""}`;
-      X.subnav("Market Research", [["Site & Trade Area", "mrSiteCard"], ["Comps", "mrCompsCard"], ["Ring by Ring", "mrRingsCard"], ["Growth", "mrGrowthCard"], ["Compare Sites", "mrCompareCard"]]);
+      X.subnav("Market Research", [["Site & Trade Area", "mrSiteCard"], ["Comps", "mrCompsCard"], ["Perception", "mrPercCard"], ["Ring by Ring", "mrRingsCard"], ["Growth", "mrGrowthCard"], ["Compare Sites", "mrCompareCard"]]);
       renderProperty(k, my).then(after).catch(e => console.error("[AM market]", e));
       locateMissing(k).catch(() => {});
     }
@@ -18730,8 +18847,8 @@ const AM_MR = (() => {
       const fc = t.closest("[data-mr-focus]"); if (fc) { e.preventDefault(); focusComp(+fc.dataset.mrFocus); return; }
       const rv = t.closest("[data-mr-rev]"); if (rv) { const c = compsNow && compsNow.c && compsNow.c.shown[+rv.dataset.mrRev]; if (c) openReviews(c, +rv.dataset.mrRev); return; }
       const cp = t.closest("[data-mr-cmp]"); if (cp) { const c = compsNow && compsNow.c && compsNow.c.shown[+cp.dataset.mrCmp]; if (c) addPoint(c.lat, c.lng, c.name); return; }
-      const hd = t.closest("[data-mr-hide]"); if (hd) { const s = S(); s.hidden[comm] = [...new Set([...(s.hidden[comm] || []), hd.dataset.mrHide])]; ST.save(); if (compsNow) { compsNow.c = compsFor(comm, compsNow.j); renderComps(comm, compsNow.site, compsNow.j, compsNow.c); drawComps(); } return; }
-      if (t.closest("[data-mr-unhide]")) { delete S().hidden[comm]; ST.save(); if (compsNow) { compsNow.c = compsFor(comm, compsNow.j); renderComps(comm, compsNow.site, compsNow.j, compsNow.c); drawComps(); } return; }
+      const hd = t.closest("[data-mr-hide]"); if (hd) { const s = S(); s.hidden[comm] = [...new Set([...(s.hidden[comm] || []), hd.dataset.mrHide])]; ST.save(); if (compsNow) { compsNow.c = compsFor(comm, compsNow.j); renderComps(comm, compsNow.site, compsNow.j, compsNow.c); drawComps(); loadPerception(token); } return; }
+      if (t.closest("[data-mr-unhide]")) { delete S().hidden[comm]; ST.save(); if (compsNow) { compsNow.c = compsFor(comm, compsNow.j); renderComps(comm, compsNow.site, compsNow.j, compsNow.c); drawComps(); loadPerception(token); } return; }
       const dp = t.closest("[data-mr-drop]"); if (dp) { const s = S(); s.points = s.points.filter(p => p.id !== dp.dataset.mrDrop); ST.save(); rerender(); return; }
       if (t.closest("[data-mr-clear]")) { S().points = []; ST.save(); rerender(); return; }
     });
@@ -18772,6 +18889,8 @@ const AM_MR = (() => {
         ${X.card("mrSiteCard", "Site &amp; Trade Area")}
         <hr class="home-divider">
         ${X.card("mrCompsCard", "Comparable Communities", null, true)}
+        <hr class="home-divider">
+        ${X.card("mrPercCard", "Market Perception")}
         <hr class="home-divider">
         ${X.card("mrRingsCard", "Ring by Ring", null, true)}
         <hr class="home-divider">

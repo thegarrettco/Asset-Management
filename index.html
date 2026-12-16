@@ -2931,20 +2931,20 @@ const PROPERTY_REGISTRY = [
    mapUrl holds the property's exact location (lat,lng) for its map and
    the Market Research rings: the property website's Map & Directions
    pin, the U.S. Census geocoder or the listing's map pin, checked
-   against the street address (12/16/2026). address: the street address
-   of a property without a verified pin yet; Market Research looks it up
-   on OpenStreetMap. A site pin placed on Market Research wins over both. */
+   against the street address (12/16/2026). address: the street address;
+   a property with an address and no mapUrl yet is looked up through the
+   AM Worker's /am-geo (Google Places) for Market Research. */
 const PROPERTY_OVERRIDES = {
   agaveranch: { entrataGroupId: 100034994, mapUrl: "https://www.google.com/maps?q=33.542636,-112.278422&output=embed" },
   ara: { aliases: ["Ara Townhomes & Flats"], entrataGroupId: 100062661, mapUrl: "https://www.google.com/maps?q=39.402199,-104.887094&output=embed" },
   citizenonconstitution: { aliases: ["The Citizen on Constitution"], entrataGroupId: 100082015, mapUrl: "https://www.google.com/maps?q=38.867343,-104.685280&output=embed" },
-  ebbtidevillasandflats: { aliases: ["Ebbtide Villas & Flats"], entrataGroupId: 100051003, address: "2775 Drift Ln, Kissimmee, FL 34741" },
+  ebbtidevillasandflats: { aliases: ["Ebbtide Villas & Flats"], entrataGroupId: 100051003, address: "2775 Drift Ln, Kissimmee, FL 34741", mapUrl: "https://www.google.com/maps?q=28.32691,-81.43542&output=embed" },
   garrettbaseline: { entrataGroupId: 100164762, mapUrl: "https://www.google.com/maps?q=40.001415,-105.006490&output=embed" },
   garrettfillmore: { entrataGroupId: 100159641, mapUrl: "https://www.google.com/maps?q=38.876249,-104.844971&output=embed" },
   garrettforum: { entrataGroupId: 100107078, mapUrl: "https://www.google.com/maps?q=26.631419,-81.796338&output=embed" },
-  garrettgateway: { entrataGroupId: 100139602, address: "12300 Professional Park Dr, Fort Myers, FL 33913" },
-  garrettharvestjunctionwest: { entrataGroupId: 100139603, address: "245 Bountiful Ave, Longmont, CO 80501" },
-  garrettmesa: { entrataGroupId: 100107077, address: "1340 S 48th St, Mesa, AZ 85206" },
+  garrettgateway: { entrataGroupId: 100139602, address: "12300 Professional Park Dr, Fort Myers, FL 33913", mapUrl: "https://www.google.com/maps?q=26.56014,-81.75288&output=embed" },
+  garrettharvestjunctionwest: { entrataGroupId: 100139603, address: "245 Bountiful Ave, Longmont, CO 80501", mapUrl: "https://www.google.com/maps?q=40.14633,-105.08657&output=embed" },
+  garrettmesa: { entrataGroupId: 100107077, address: "1340 S 48th St, Mesa, AZ 85206", mapUrl: "https://www.google.com/maps?q=33.3908,-111.7275&output=embed" },
   garrettnorthpowers: { entrataGroupId: 100164763, mapUrl: "https://www.google.com/maps?q=38.893988,-104.724517&output=embed" },
   garrettparker: { entrataGroupId: 100159642, address: "15511 Belford Ave, Parker, CO 80134" },
   garrettpleasantgrove: { entrataGroupId: 100187525, location: "Rogers, Arkansas", city: "Rogers", state: "AR", address: "1845 Midsummer St, Rogers, AR 72758" },
@@ -2961,8 +2961,8 @@ const PROPERTY_OVERRIDES = {
   maevamodernapartments: { aliases: ["Maeva"], entrataGroupId: 100082016, mapUrl: "https://www.google.com/maps?q=28.198755,-82.397176&output=embed" },
   maverick: { entrataGroupId: 100034995, mapUrl: "https://www.google.com/maps?q=39.624117,-86.083389&output=embed" },
   rewindatcrest: { entrataGroupId: 100051005, mapUrl: "https://www.google.com/maps?q=38.928735,-104.804962&output=embed" },
-  stonemesa: { aliases: ["Stone Mesa Luxury Flats"], entrataGroupId: 100034997, address: "7190 Adelo Point, Colorado Springs, CO 80923" },
-  theartifact: { aliases: ["The Artifact Townhomes"], entrataGroupId: 100089289, address: "24400 E Patterson Pl, Aurora, CO 80016" },
+  stonemesa: { aliases: ["Stone Mesa Luxury Flats"], entrataGroupId: 100034997, address: "7190 Adelo Point, Colorado Springs, CO 80923", mapUrl: "https://www.google.com/maps?q=38.9345,-104.71428&output=embed" },
+  theartifact: { aliases: ["The Artifact Townhomes"], entrataGroupId: 100089289, address: "24400 E Patterson Pl, Aurora, CO 80016", mapUrl: "https://www.google.com/maps?q=39.61066,-104.7036&output=embed" },
   thebaldwin: { entrataGroupId: 100082014, mapUrl: "https://www.google.com/maps?q=38.964207,-104.735115&output=embed" },
   thegallery: { entrataGroupId: 100098678, mapUrl: "https://www.google.com/maps?q=39.575461,-104.732440&output=embed" },
   thenash: { aliases: ["The Nash Rosemount"], entrataGroupId: 100034996, mapUrl: "https://www.google.com/maps?q=44.735824,-93.087473&output=embed" },
@@ -6562,7 +6562,7 @@ function useSampleFor(sectionKey, key) {
 async function amLoad(path) {
   if (!path || !amWorkerReady()) return null;
   try {
-    const res = await fetch(`${API_BASE}${path}`, { method: "GET", headers: { "Content-Type": "application/json" } });
+    const res = await fetch(`${API_BASE}${path}`, { method: "GET" });   // no Content-Type: a plain GET skips the browser's CORS preflight round trip
     if (!res.ok) return null;
     const json = JSON.parse(await res.text());
     return (json && typeof json === "object" && Object.keys(json).length) ? json : null;
@@ -7582,7 +7582,7 @@ function amMapUrl(project) {
     const centerLat = lat + (MAP_CROP / 2) * metersPerPx / 111320;
     return `https://maps.google.com/maps?q=${lat},${lng}&ll=${centerLat.toFixed(6)},${lng}&z=${MAP_ZOOM}&t=m&output=embed`;
   }
-  return project.mapUrl || `https://www.google.com/maps?q=${encodeURIComponent(`${project.name}, ${project.location || ""}`)}&output=embed`;
+  return project.mapUrl || `https://www.google.com/maps?q=${encodeURIComponent(project.address || `${project.name}, ${project.location || ""}`)}&output=embed`;
 }
 
 /* Every page opens at the top, as in the EG Dashboard */
@@ -16460,30 +16460,81 @@ tr.x3-click { cursor: pointer; }
 /* market research */
 .mr-top { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 1.25rem; align-items: start; }
 .mr-side .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mr-map { position: relative; z-index: 0; height: 460px; border-radius: 12px; overflow: hidden; background: #eef2f6; box-shadow: inset 0 0 0 1px var(--am-line); }
-.mr-map.is-placing, .mr-map.is-placing .leaflet-container { cursor: crosshair; }
-.mr-map .leaflet-container { font-family: inherit; }
+.mr-map { position: relative; z-index: 0; height: 460px; border-radius: 12px; overflow: hidden; background: #eef1f4; box-shadow: inset 0 0 0 1px var(--am-line); }
+.mr-map .leaflet-container { font-family: inherit; background: #eef1f4; }
+.mr-map .leaflet-tile-pane { filter: saturate(0.3) brightness(1.04) contrast(0.92); }
 .mr-map-note { position: absolute; left: 0.6rem; bottom: 0.6rem; right: 0.6rem; font-size: 0.76rem; background: rgba(255,255,255,0.92); border-radius: 8px; padding: 0.35rem 0.55rem; color: var(--secondary); }
-.mr-pin-wrap { background: none; border: 0; }
-.mr-pin { width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 12px/1 "Poppins", sans-serif; color: #fff; background: var(--secondary); box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0,0,0,0.3); }
-.mr-pin.is-group { background: var(--primary); }
-.mr-pin.is-point { background: #c98a14; }
-.mr-pin.is-sister { background: #9fb6cc; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,0.25); }
+/* map markers: a dot (number or letter inside) and its name beside it */
+.mr-mk { background: none; border: 0; overflow: visible; }
+.mr-mk .mr-dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
+.mr-dot { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; font: 700 10px/1 "Poppins", sans-serif; color: #fff; flex: none; }
+.mr-dot.is-prop { width: 12px; height: 12px; background: var(--primary); box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,0.35); }
+.mr-dot.is-approx { background: #fff; box-shadow: inset 0 0 0 3px var(--primary), 0 0 0 1px #fff, 0 1px 3px rgba(0,0,0,0.3); }
+.mr-dot.is-site { width: 24px; height: 24px; font-size: 13px; background: var(--secondary); box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(0,0,0,0.35); }
+.mr-dot.is-comp { width: 20px; height: 20px; background: #d9622b; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,0.3); }
+.mr-dot.is-point { width: 20px; height: 20px; border-radius: 5px; background: #c98a14; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,0.3); }
+.mr-dot.is-search { width: 14px; height: 14px; background: #fff; box-shadow: inset 0 0 0 4px #c98a14, 0 0 0 2px #fff, 0 1px 4px rgba(0,0,0,0.3); }
+.mr-lbl { position: absolute; top: 0; left: 10px; transform: translateY(-50%); white-space: nowrap; font: 600 11.5px/1.2 "Poppins", sans-serif; color: var(--secondary); padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.86); box-shadow: 0 0 0 1px rgba(51,62,78,0.08); pointer-events: auto; }
+.mr-mk:has(.is-site) .mr-lbl { left: 17px; font-weight: 700; }
+.mr-mk:has(.is-comp) .mr-lbl, .mr-mk:has(.is-point) .mr-lbl { left: 14px; font-weight: 500; }
+.mr-mk.lbl-off .mr-lbl { visibility: hidden; }
+.mr-mk:hover .mr-lbl, .mr-mk.is-hot .mr-lbl { visibility: visible; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,0.18); z-index: 2; }
+.mr-mk.is-hot .mr-dot, .mr-mk:hover .mr-dot { outline: 3px solid rgba(0,112,185,0.35); outline-offset: 2px; }
+.mr-mk.is-dim { opacity: 0.25; }
+.mr-mkt { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; padding: 4px 10px 4px 4px; border-radius: 999px; background: #fff; color: var(--secondary); font: 600 12px/1 "Poppins", sans-serif; box-shadow: 0 1px 6px rgba(0,0,0,0.22); cursor: pointer; }
+.mr-mkt b { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--primary); color: #fff; font-size: 11px; }
+.mr-mkt:hover, .mr-mk.is-hot .mr-mkt { box-shadow: 0 0 0 2px var(--primary), 0 1px 6px rgba(0,0,0,0.22); }
+.mr-home { width: 30px; height: 30px; border: 0; border-radius: 4px; background: #fff; color: var(--secondary); font-size: 16px; cursor: pointer; box-shadow: 0 1px 5px rgba(0,0,0,0.65); }
+.mr-home:hover { background: #f4f4f4; }
 .mr-pop { display: flex; flex-direction: column; gap: 0.7rem; font: 400 0.82rem/1.45 "Poppins", sans-serif; color: var(--secondary); max-height: 260px; overflow: auto; }
 .mr-pop span { color: var(--am-muted); }
 .mr-pop .am-btn { margin-top: 0.35rem; padding: 0.35rem 0.6rem; font-size: 0.76rem; }
-.mr-search input { font: inherit; font-size: 0.84rem; width: 16rem; max-width: 100%; padding: 0.38rem 0.55rem; border: 1px solid var(--am-line); border-radius: 8px; color: var(--secondary); }
-.mr-search input:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: transparent; }
-.mr-link, .mr-x { font: inherit; font-size: inherit; border: 0; background: none; color: var(--primary); cursor: pointer; padding: 0; }
+/* portfolio map with its property list */
+.mr-port { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: stretch; }
+.mr-map-port { height: 560px; }
+.mr-plist { display: flex; flex-direction: column; min-height: 0; height: 560px; }
+.mr-plist-body { flex: 1; min-height: 0; overflow: auto; margin-top: 0.6rem; border: 1px solid var(--am-line); border-radius: 10px; }
+.mr-phead { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: 0.45rem 0.75rem; background: #f5f7f9; border-bottom: 1px solid var(--am-line); font: 600 0.74rem/1.2 "Poppins", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--secondary); }
+.mr-phead span { color: var(--am-muted); }
+.mr-prow { position: relative; display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.75rem; cursor: pointer; border-bottom: 1px solid rgba(51,62,78,0.06); }
+.mr-prow:hover, .mr-prow:focus-visible { background: rgba(0,112,185,0.06); outline: none; }
+.mr-prow[hidden], .mr-pgroup[hidden] { display: none; }
+.mr-pname { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.82rem; line-height: 1.3; color: var(--secondary); }
+.mr-pname b, .mr-pname small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mr-pname b { font-weight: 600; }
+.mr-pname small { color: var(--am-muted); font-size: 0.74rem; }
+.mr-prow .mr-pgo { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); font-size: 0.74rem; white-space: nowrap; padding: 0.25rem 0.5rem; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px var(--am-line); display: none; }
+.mr-prow:hover .mr-pgo, .mr-prow:focus-within .mr-pgo { display: inline-block; }
+.mr-pnone { padding: 0.75rem; font-size: 0.8rem; color: var(--am-muted); margin: 0; }
+/* search box with its results */
+.mr-sbox { position: relative; display: flex; gap: 0.4rem; }
+.mr-sbox input { font: inherit; font-size: 0.84rem; flex: 1; min-width: 0; width: 20rem; max-width: 100%; padding: 0.42rem 0.6rem; border: 1px solid var(--am-line); border-radius: 8px; color: var(--secondary); background: #fff; }
+.mr-port .mr-sbox input { width: auto; }
+.mr-sbox input:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: transparent; }
+.mr-results { position: absolute; z-index: 1200; top: calc(100% + 4px); left: 0; right: 0; min-width: 18rem; max-height: 320px; overflow: auto; background: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.16), 0 0 0 1px var(--am-line); padding: 0.3rem; text-align: left; }
+.mr-res { display: flex; align-items: flex-start; gap: 0.55rem; width: 100%; border: 0; background: none; padding: 0.45rem 0.5rem; border-radius: 7px; font: inherit; font-size: 0.82rem; color: var(--secondary); text-align: left; cursor: pointer; }
+.mr-res:hover, .mr-res:focus-visible { background: rgba(0,112,185,0.08); outline: none; }
+.mr-res span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.mr-res b { font-weight: 600; }
+.mr-res small { color: var(--am-muted); font-size: 0.74rem; }
+.mr-res-kind { flex: none; margin-top: 0.1rem; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--primary); width: 5.6rem; }
+.mr-res-note { padding: 0.45rem 0.5rem; font-size: 0.78rem; color: var(--am-muted); }
+.mr-link, .mr-x { font: inherit; font-size: inherit; border: 0; background: none; color: var(--primary); cursor: pointer; padding: 0; text-decoration: none; }
+.mr-link:hover { text-decoration: underline; }
 .mr-x { font-size: 0.8rem; color: var(--am-muted); margin-left: 0.3rem; }
 .mr-x:hover { color: var(--am-att); }
+.mr-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: #d9622b; color: #fff; font-size: 10px; font-weight: 700; }
+.mr-links { white-space: nowrap; }
+.mr-links .mr-link + .mr-link, .mr-links .mr-link + .mr-x { margin-left: 0.7rem; }
+#mrCompsCardTable tr.is-hot td { background-color: rgba(217, 98, 43, 0.08); }
+.mr-approx { color: var(--am-muted); font-weight: 600; cursor: help; }
 .excel-table td.mr-on { background-color: rgba(0, 112, 185, 0.06); font-weight: 600; }
 #marketSnapCard table { width: 100%; border-collapse: collapse; }
 #marketSnapCard table th, #marketSnapCard table td { padding: 0.5rem 0; font-size: 0.9rem; border: none; vertical-align: top; }
 #marketSnapCard table th { width: 60%; font-weight: 700; color: var(--secondary); text-align: left; }
 #marketSnapCard table td { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-dark); }
 #contractsPropCard .excel-table { --excel-min-width: 0px; }
-@media (max-width: 1279px) { .mr-top { grid-template-columns: minmax(0, 1fr); } .mr-side .am-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1279px) { .mr-top { grid-template-columns: minmax(0, 1fr); } .mr-side .am-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mr-port { grid-template-columns: minmax(0, 1fr); } .mr-plist { height: 360px; } }
 @media (max-width: 1100px) { .x3-detail { grid-template-columns: minmax(0, 1fr); } .ld-top { grid-template-columns: minmax(0, 1fr); } .x3-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   #contractLogsContent, #loanDrawsContent, #marketResearchContent { font-size: 0.85rem; }
@@ -16491,7 +16542,8 @@ tr.x3-click { cursor: pointer; }
   .x3-form .x3-wide { grid-column: auto; }
   .ld-tiles, .mr-side .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mr-map { height: 340px; }
-  .mr-search input { width: 100%; }
+  .mr-sbox input { width: 100%; }
+  .mr-map-port { height: 380px; }
 }
 @media (prefers-reduced-motion: reduce) { #contractLogsContent, #loanDrawsContent, #marketResearchContent { animation: none; } }
 </style>
@@ -16521,10 +16573,17 @@ tr.x3-click { cursor: pointer; }
        [[low, high|null, households]] }, "3":{...}, "5":{...} } }
        (variable keys: AM_MR.VARS), or { pending:true, retryAfter }
        while SitesUSA's rate limit holds a site back (the page asks
-       again by itself). The Worker holds the SitesUSA REGIS Online API
-       key; it never goes in this page.
+       again by itself). AM_MARKET_ENDPOINT/batch?sites=lat,lng;...
+       → { sites:{ "lat,lng": <same answer> | null } } returns every
+       site already in the Worker's KV in one call. The Worker holds the
+       SitesUSA REGIS Online API key; it never goes in this page.
+     /am-comps?lat=&lng= → { comps:[{ id, name, address, lat, lng,
+       miles, rating, reviews, website, maps }], more, updatedAt }
+       (Google Places; { needsKey:true } until the Worker has its key).
+     /am-geo?q=&lat=&lng= → { results:[{ name, address, lat, lng }] }.
    Everything typed on these pages (a logged contract, a charge, a
-   draw, a status, opening cash, a site pin) is kept in this browser.
+   draw, a status, opening cash, a research point, a hidden comp) is
+   kept in this browser.
    ============================================================ */
 const AM_CONTRACTS_ENDPOINT = null;   // e.g. "/am-contracts"
 const AM_DRAWS_ENDPOINT     = null;   // e.g. "/am-draws"
@@ -17711,7 +17770,7 @@ const AM_LD = (() => {
 const AM_MR = (() => {
   const X = AM_XP, U = AM_X3, FU = AM_FCU, { $, esc, fin, int0, pct1 } = X;
   const VALUE = "marketresearch";
-  const FREEZE = ["mrScoreCard", "mrRingsCard"];
+  const FREEZE = ["mrScoreCard", "mrCompsCard", "mrRingsCard"];
   const RINGS = [1, 3, 5];
   const MI = 1609.344;
   const CITY = {
@@ -17753,63 +17812,62 @@ const AM_MR = (() => {
   const label = key => (VARS.find(v => v[1] === key) || [, , key])[2];
 
   /* ---------- where each property is ---------- */
+  /* Each property's site is fixed: PROPERTY_OVERRIDES.mapUrl (exact), else
+     its street address looked up once (AM Worker /am-geo, Google Places;
+     OpenStreetMap when the Worker has no Google key), else its city center
+     while that lookup runs. Nobody moves a site pin by hand. */
   const ST = U.store("am_market_v1");
-  const S = () => { const s = ST.get(); s.sites = s.sites || {}; s.osm = s.osm || {}; s.points = s.points || []; s.ring = RINGS.includes(s.ring) ? s.ring : 3; return s; };
+  const S = () => { const s = ST.get(); delete s.sites; delete s.osm; s.geo = s.geo || {}; s.points = s.points || []; s.hidden = s.hidden || {}; s.ring = RINGS.includes(s.ring) ? s.ring : 3; return s; };
   const miles = (a, b) => { const R = 3958.8, t = Math.PI / 180, dLa = (b[0] - a[0]) * t, dLo = (b[1] - a[1]) * t; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  const workerOn = () => typeof amWorkerReady === "function" && amWorkerReady() && typeof amLoad === "function";
   function cityOf(k) { const P = projects[k] || {}; return CITY[`${P.city}|${P.state}`] || null; }
+  const coordsOf = P => { const m = String((P && P.mapUrl) || "").match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/); return m ? [+m[1], +m[2]] : null; };
   function siteOf(k) {
-    const s = S(), P = projects[k] || {};
-    if (s.sites[k]) return { lat: s.sites[k][0], lng: s.sites[k][1], src: "set", note: "Pin placed here" };
-    const m = String(P.mapUrl || "").match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
-    if (m) return { lat: +m[1], lng: +m[2], src: "map", note: "Property map pin" };
-    const o = s.osm[k]; if (o && fin(o.lat)) return { lat: o.lat, lng: o.lng, src: "osm", note: o.by === "address" ? `OpenStreetMap match on ${P.address} · confirm` : "OpenStreetMap match on the name · confirm" };
-    const c = cityOf(k); if (c) return { lat: c[0], lng: c[1], src: "city", note: `${P.city} city center · approximate` };
+    const P = projects[k] || {}, c = coordsOf(P);
+    if (c) return { lat: c[0], lng: c[1], src: "map", note: "Rings centered on the property" };
+    const g = S().geo[k];
+    if (P.address && g && g.addr === P.address && fin(g.lat)) return { lat: g.lat, lng: g.lng, src: "geo", note: `Rings centered on ${P.address}` };
+    const cc = cityOf(k); if (cc) return { lat: cc[0], lng: cc[1], src: "city", note: `Rings centered on ${P.city}'s city center until the address lookup finishes` };
     return null;
   }
-  const exact = st => st && (st.src === "set" || st.src === "map");
-  const finding = new Set();
-  async function findOnMap(k) {
-    const s = S(), P = projects[k] || {}, o = s.osm[k], c = cityOf(k);
-    if (!c || s.sites[k] || /q=-?\d/.test(P.mapUrl || "") || finding.has(k)) return false;
-    const addr = P.address || "";                                       // a street address on file: look that up first (once, even if a name match is cached)
-    if (o && (o.addr || "") === addr && (fin(o.lat) || (o.miss && Date.now() - o.miss < 7 * 864e5))) return false;
-    finding.add(k);
-    try {
-      let hit = null, by = null;
-      for (const [q, kind] of [[addr, "address"], [`${P.name}, ${P.city}, ${P.state}`, "name"]]) {
-        if (!q) continue;
-        if (by) await new Promise(r => setTimeout(r, 1100));             // OpenStreetMap asks for one lookup a second
-        by = kind;
-        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=us&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
+  const exact = st => !!st && (st.src === "map" || st.src === "geo");
+  /* Address and place search: the AM Worker's /am-geo (Google Places), else OpenStreetMap */
+  const geoMemo = new Map();
+  async function placeSearch(q, near) {
+    q = String(q || "").trim(); if (q.length < 3) return [];
+    const id = `${q.toLowerCase()}|${near ? near.map(x => x.toFixed(1)).join(",") : ""}`;
+    if (geoMemo.has(id)) return geoMemo.get(id);
+    let out = [];
+    if (workerOn()) {
+      const j = await amLoad(`/am-geo?q=${encodeURIComponent(q)}${near ? `&lat=${near[0].toFixed(4)}&lng=${near[1].toFixed(4)}` : ""}`);
+      out = j && Array.isArray(j.results) ? j.results.filter(x => fin(x.lat) && fin(x.lng)) : [];
+    }
+    if (!out.length) {
+      try {
+        const vb = near ? `&viewbox=${(near[1] - 0.7).toFixed(3)},${(near[0] + 0.5).toFixed(3)},${(near[1] + 0.7).toFixed(3)},${(near[0] - 0.5).toFixed(3)}` : "";
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=us${vb}&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
         const j = r.ok ? await r.json() : [];
-        hit = (j || []).map(x => ({ lat: +x.lat, lng: +x.lon, name: x.display_name })).find(x => fin(x.lat) && miles([x.lat, x.lng], c) < 20);
-        if (hit) break;
-      }
-      s.osm[k] = hit ? { lat: hit.lat, lng: hit.lng, name: hit.name, by, addr } : { miss: Date.now(), addr };
-      ST.save();
-      return !!hit;
-    } catch (e) { return false; } finally { finding.delete(k); }
+        out = (j || []).map(x => { const p = String(x.display_name || "").split(","); return { name: p[0].trim(), address: p.slice(1, 4).join(",").trim(), lat: +x.lat, lng: +x.lon }; }).filter(x => fin(x.lat) && fin(x.lng));
+      } catch (e) {}
+    }
+    if (out.length) geoMemo.set(id, out);
+    return out;
   }
-  /* Properties with only a street address on file: look each up once
-     (one a second), then redraw the portfolio map with them in place */
-  let findingAll = false;
-  async function findAllOnMap() {
-    if (findingAll) return; findingAll = true;
+  /* Properties with an address and no mapUrl: look each up once, then redraw */
+  let locating = false;
+  async function locateMissing(only) {
+    if (locating) return; locating = true;
     let found = false;
     try {
-      for (const k of X.keys()) {
-        const P = projects[k] || {}, o = S().osm[k];
-        if (!P.address || S().sites[k] || /q=-?\d/.test(P.mapUrl || "") || (o && (o.addr || "") === P.address)) continue;
-        if (await findOnMap(k)) found = true;
-        await new Promise(r => setTimeout(r, 1100));
+      for (const k of only ? [only] : X.keys()) {
+        const P = projects[k] || {}, g = S().geo[k], c = cityOf(k);
+        if (!P.address || coordsOf(P) || (g && g.addr === P.address && (fin(g.lat) || Date.now() - (g.miss || 0) < 864e5))) continue;
+        const hit = (await placeSearch(P.address, c).catch(() => [])).find(x => !c || miles([x.lat, x.lng], c) < 25);
+        S().geo[k] = hit ? { lat: Math.round(hit.lat * 1e6) / 1e6, lng: Math.round(hit.lng * 1e6) / 1e6, addr: P.address } : { miss: Date.now(), addr: P.address };
+        ST.save(); if (hit) found = true;
       }
-    } finally { findingAll = false; }
-    if (found && comm === "all" && api.isOpen()) rerender();
-  }
-  async function geocode(q) {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
-    const j = r.ok ? await r.json() : [];
-    return j && j[0] ? { lat: +j[0].lat, lng: +j[0].lon, name: j[0].display_name } : null;
+    } finally { locating = false; }
+    if (found && api.isOpen() && (!only || comm === only || comm === "all")) rerender();
   }
 
   /* ---------- trade-area data: SitesUSA through the AM Worker, or sample ---------- */
@@ -17845,7 +17903,20 @@ const AM_MR = (() => {
     });
     return { rings: out, live: false, src: "Sample Data", asOf: "" };
   }
-  const dcache = new Map();
+  /* Speed: figures SitesUSA already sent are kept in this browser
+     (localStorage, used as-is for 7 days, then refreshed quietly), and the
+     sites not kept yet come from the Worker's KV in one /am-market/batch
+     call; only sites the Worker hasn't pulled go to /am-market one by one. */
+  const dcache = new Map(), LSK = "am_market_cache_v1", FRESH = 7 * 864e5, KEEP = 35 * 864e5;
+  const dkey = (lat, lng) => `${lat.toFixed(4)},${lng.toFixed(4)}`;
+  let lsMem = null, lsT = null;
+  const lsAll = () => { if (!lsMem) { try { lsMem = JSON.parse(localStorage.getItem(LSK) || "{}") || {}; } catch (e) { lsMem = {}; } } return lsMem; };
+  function lsPut(key, d) {
+    const a = lsAll(); a[key] = { t: Date.now(), rings: d.rings, src: d.src, asOf: d.asOf };
+    clearTimeout(lsT);
+    lsT = setTimeout(() => { try { const now = Date.now(); Object.keys(a).forEach(x => { if (!a[x] || now - a[x].t > KEEP) delete a[x]; }); localStorage.setItem(LSK, JSON.stringify(a)); } catch (e) {} }, 300);
+  }
+  const liveOf = j => ({ rings: j.rings, live: true, src: j.source || "SitesUSA REGIS Online", asOf: j.vintage || j.updatedAt || "" });
   /* SitesUSA answers one site every few seconds; a site still waiting
      shows dashes and the page asks again on its own */
   let retryT = null;
@@ -17853,22 +17924,41 @@ const AM_MR = (() => {
     if (retryT) return;
     retryT = setTimeout(() => { retryT = null; if (api.isOpen()) rerender(); else renderSnapIfShown(); }, Math.min(60, Math.max(8, sec || 15)) * 1000);
   }
+  const marketUrl = (lat, lng) => `${AM_MARKET_ENDPOINT}?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&rings=${RINGS.join(",")}`;
+  function fetchDemo(lat, lng, key, quiet) {
+    return amLoad(marketUrl(lat, lng)).then(j => {
+      if (j && j.rings) { const d = liveOf(j); lsPut(key, d); return d; }
+      /* connected: a site without an answer shows dashes, never sample figures */
+      const pending = !!(j && j.pending);
+      if (pending && !quiet) { dcache.delete(key); retrySoon(j.retryAfter); }
+      return { rings: {}, live: true, pending, failed: !pending, src: "SitesUSA REGIS Online", asOf: "" };
+    });
+  }
   function getDemo(lat, lng, k) {
-    const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+    const key = dkey(lat, lng);
     if (dcache.has(key)) return dcache.get(key);
     let p;
-    if (AM_MARKET_ENDPOINT && typeof amWorkerReady === "function" && amWorkerReady() && typeof amLoad === "function") {
-      p = amLoad(`${AM_MARKET_ENDPOINT}?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&rings=${RINGS.join(",")}`)
-        .then(j => {
-          if (j && j.rings) return { rings: j.rings, live: true, src: j.source || "SitesUSA REGIS Online", asOf: j.vintage || j.updatedAt || "" };
-          /* connected: a site without an answer shows dashes, never sample figures */
-          const pending = !!(j && j.pending);
-          if (pending) { dcache.delete(key); retrySoon(j.retryAfter); }
-          return { rings: {}, live: true, pending, failed: !pending, src: "SitesUSA REGIS Online", asOf: "" };
-        });
+    if (AM_MARKET_ENDPOINT && workerOn()) {
+      const c = lsAll()[key];
+      if (c && c.rings) {
+        p = Promise.resolve({ rings: c.rings, live: true, src: c.src, asOf: c.asOf });
+        if (Date.now() - c.t > FRESH) fetchDemo(lat, lng, key, true).catch(() => {});   // newer figures for next time
+      } else p = fetchDemo(lat, lng, key, false);
     } else p = Promise.resolve(sampleDemo(lat, lng, k));
     dcache.set(key, p);
     return p;
+  }
+  let batchP = null;
+  function prefetch(sites) {
+    if (batchP) return batchP;
+    if (!AM_MARKET_ENDPOINT || !workerOn()) return Promise.resolve();
+    const want = sites.filter(s => { const key = dkey(s.lat, s.lng), c = lsAll()[key]; return !dcache.has(key) && !(c && c.rings && Date.now() - c.t <= FRESH); });
+    if (!want.length) return (batchP = Promise.resolve());
+    batchP = amLoad(`${AM_MARKET_ENDPOINT}/batch?sites=${want.map(s => `${s.lat.toFixed(5)},${s.lng.toFixed(5)}`).join(";")}&rings=${RINGS.join(",")}`).then(j => {
+      const got = (j && j.sites) || {};
+      want.forEach(s => { const r = got[`${s.lat.toFixed(5)},${s.lng.toFixed(5)}`], key = dkey(s.lat, s.lng); if (r && r.rings && !dcache.has(key)) { const d = liveOf(r); lsPut(key, d); dcache.set(key, Promise.resolve(d)); } });
+    }).catch(() => {});
+    return batchP;
   }
   function demoFor(k) { const s = siteOf(k); return s ? getDemo(s.lat, s.lng, k).then(d => Object.assign({ k, site: s }, d)) : Promise.resolve(null); }
 
@@ -17908,29 +17998,56 @@ const AM_MR = (() => {
     }).catch(e => { leafletP = null; throw e; });
     return leafletP;
   }
-  /* Street map from OpenStreetMap (free, no key). CARTO's tiles began requiring an API key. */
+  /* Street map: OpenStreetMap tiles (free, no key), muted by CSS
+     (.mr-map .leaflet-tile-pane) so the pins read first. A keyed basemap
+     (MapTiler, Stadia Maps, Mapbox) drops in here: its tile URL and credit. */
   const TILES = ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }];
-  const pin = (L, cls, txt, size = 26) => L.divIcon({ className: "mr-pin-wrap", html: `<div class="mr-pin ${cls}">${esc(txt)}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+  /* Markers are plain HTML (.mr-mk): a dot with an optional number or
+     letter, and the name beside it when there's room */
+  const mark = (L, cls, txt, lab) => L.divIcon({ className: "mr-mk", iconSize: [0, 0], html: `<span class="mr-dot ${cls}">${txt ? esc(txt) : ""}</span>${lab ? `<span class="mr-lbl">${esc(lab)}</span>` : ""}` });
   let map = null, mapHost = null;
   function newMap(L, host) {
     if (map) { try { map.remove(); } catch (e) {} map = null; }
     host.innerHTML = ""; mapHost = host;
-    map = L.map(host, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-    L.tileLayer(TILES[0], TILES[1]).addTo(map);
-    return map;
+    const m = L.map(host, { scrollWheelZoom: false, zoomControl: true, attributionControl: true, zoomSnap: 0.5 });
+    L.tileLayer(TILES[0], TILES[1]).addTo(m);
+    const wheel = () => { try { m.scrollWheelZoom.enable(); } catch (e) {} };   // the wheel zooms once the map is clicked, not while scrolling the page
+    m.once("mousedown", wheel); m.once("focus", wheel);
+    map = m;
+    return m;
   }
+  /* Names: a label shows only where it overlaps no dot and no earlier
+     (more important) label; hovering a dot always shows its name */
+  function declutter(m, items) {
+    if (!m || !items.length) return;
+    let size; try { size = m.getSize(); } catch (e) { return; }
+    const boxes = [], hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const pts = items.map(it => ({ it, p: m.latLngToContainerPoint(it.ll) }));
+    pts.forEach(({ it, p }) => { const w = it.w ? it.w / 2 : it.r || 6, h = it.w ? 15 : it.r || 6; boxes.push([p.x - w, p.y - h, p.x + w, p.y + h]); });
+    pts.forEach(({ it, p }) => {
+      const el = it.mk.getElement && it.mk.getElement(); if (!el) return;
+      const lbl = el.querySelector(".mr-lbl"); if (!lbl) return;
+      const r = it.r || 6, w = lbl.offsetWidth || it.lab.length * 6.4 + 12, b = [p.x + r + 2, p.y - 9, p.x + r + 2 + w, p.y + 9];
+      const inView = p.x > -40 && p.y > -20 && p.x < size.x + 40 && p.y < size.y + 20;
+      const off = inView && hit(b);
+      el.classList.toggle("lbl-off", off);
+      if (!off && inView) boxes.push(b);
+    });
+  }
+  const sizeLater = (m, then) => setTimeout(() => { if (map === m) { try { m.invalidateSize(); } catch (e) {} if (then) then(); } }, 400);   // the map may have been redrawn since
   function mapFallback(host, k) {
     const P = k ? projects[k] : null;
     host.innerHTML = P && typeof amMapUrl === "function"
-      ? `<iframe src="${esc(amMapUrl(P))}" title="Property map" loading="lazy" style="width:100%;height:100%;border:0"></iframe><div class="mr-map-note">The map library did not load, so the rings and research pins are off; the figures below still work.</div>`
+      ? `<iframe src="${esc(amMapUrl(P))}" title="Property map" loading="lazy" style="width:100%;height:100%;border:0"></iframe><div class="mr-map-note">The map library did not load, so the rings, comps and research pins are off; the figures below still work.</div>`
       : `<div class="am-empty" style="padding:1rem">The map library did not load. The figures below still work.</div>`;
   }
 
   /* ---------- page state ---------- */
-  let comm = "all", mode = "research", token = 0, lastGrowth = null;
+  let comm = "all", token = 0, lastGrowth = null;
   const ring = () => S().ring;
-  const PORT = new Map();          // ring → { key: average } over the portfolio
+  const LETTER = i => "ABCD"[i] || String(i + 1);
   async function portfolio() {
+    await prefetch(X.keys().map(siteOf).filter(Boolean));
     const list = (await Promise.all(X.keys().map(k => demoFor(k)))).filter(Boolean);
     const avg = {};
     RINGS.forEach(r => { const o = {}; VARS.forEach(([, key]) => { const v = list.map(d => d.rings[r] && d.rings[r][key]).filter(fin); o[key] = v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; }); avg[r] = o; });
@@ -17940,63 +18057,142 @@ const AM_MR = (() => {
   const waitNote = (pending, failed) => `${pending ? ` ${U.plural(pending, "site")} still loading from SitesUSA (it answers one site every few seconds); the page fills ${pending > 1 ? "them" : "it"} in by itself.` : ""}${failed ? ` SitesUSA didn't return figures for ${U.plural(failed, "site")}; they show dashes.` : ""}`;
   const ringChips = attr => `<span class="am-btn-seg-row">${RINGS.map(r => `<button type="button" class="am-btn-seg${ring() === r ? " on" : ""}" ${attr}="${r}">${r} Mile${r > 1 ? "s" : ""}</button>`).join("")}</span>`;
   const srcBadge = live => live ? "SitesUSA · REGIS Online" : X.SAMPLE;
+  const MKT_SHORT = { "Phoenix-Mesa-Chandler": "Phoenix", "Denver-Aurora-Lakewood": "Denver", "Orlando-Kissimmee-Sanford": "Orlando", "Cape Coral-Fort Myers": "Fort Myers", "Tampa-St. Petersburg-Clearwater": "Tampa",
+                      "Des Moines-West Des Moines": "Des Moines", "Minneapolis-St. Paul-Bloomington": "Minneapolis", "Indianapolis-Carmel-Anderson": "Indianapolis", "Fayetteville-Springdale-Rogers": "Northwest Arkansas" };
+  const marketOf = k => { const P = projects[k] || {}; return P.market || STATE_MARKET[P.state] || `${P.city}, ${P.state}`; };
+  const shortMkt = m => MKT_SHORT[m] || String(m).split("-")[0];
+  /* properties on one site share a dot: "Jasper I & II" */
+  const joinNames = names => {
+    if (names.length < 2) return names[0] || "";
+    const w = names.map(n => n.split(" ")); let i = 0;
+    while (w.every(x => x.length > i + 1 && x[i] === w[0][i])) i++;
+    return i ? `${w[0].slice(0, i).join(" ")} ${w.map(x => x.slice(i).join(" ")).join(" & ")}` : names.join(" & ");
+  };
+  const hay = k => { const P = projects[k] || {}; return [P.name, P.city, P.state, P.location, P.market, shortMkt(marketOf(k)), P.address, ...(P.aliases || [])].filter(Boolean).join(" ").toLowerCase(); };
+  const popupHtml = g => `<div class="mr-pop">${g.map(x => { const P = projects[x.k]; return `<div><strong>${esc(P.name)}</strong><br><span>${esc(P.address || P.location || "")}</span><br><span>${int0(P.units)} homes${exact(x.s) ? "" : " · location approximate"}</span><br><button type="button" class="am-btn" data-xp-pick="${esc(x.k)}">Open Trade Area</button></div>`; }).join("")}</div>`;
+  const searchBox = (id, ph) => `<div class="mr-sbox"><input type="search" id="${id}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off"><button type="button" class="am-btn am-btn-ghost" data-mr-go="${id}">Search</button><div class="mr-results" id="${id}Res" hidden></div></div>`;
 
   /* ---------- landing: every property ---------- */
+  let port = null;
   async function renderLanding(my) {
+    const sites = X.keys().map(k => ({ k, s: siteOf(k) })).filter(x => x.s);
+    const groups = new Map(); sites.forEach(x => { const id = marketOf(x.k); (groups.get(id) || groups.set(id, []).get(id)).push(x); });
+    const gl = [...groups].sort((a, b) => b[1].length - a[1].length || shortMkt(a[0]).localeCompare(shortMkt(b[0])));
+    gl.forEach(([, g]) => g.sort((a, b) => projects[a.k].name.localeCompare(projects[b.k].name)));
+    X.badge("mrMapCardBadge", "OpenStreetMap", false);
+    $("mrMapCardBody").innerHTML = `<p class="am-lede">${U.plural(sites.length, "property", "properties")} in ${U.plural(gl.length, "market")}. Pins that would overlap share a bubble with a count; click a bubble (or zoom in) to split it. Pick a property in the list to find it on the map, or click its pin for its trade area.</p>
+      <div class="mr-port">
+        <div class="mr-map mr-map-port" id="mrPortMap"></div>
+        <aside class="mr-plist">
+          ${searchBox("mrPortSearch", "Find a property, city or address")}
+          <div class="mr-plist-body" id="mrPortList">${gl.map(([id, g]) => `<div class="mr-pgroup"><div class="mr-phead">${esc(shortMkt(id))}<span>${g.length}</span></div>${g.map(x => `<div class="mr-prow" data-mr-fly="${esc(x.k)}" data-mr-hay="${esc(hay(x.k))}" tabindex="0"><span class="mr-dot is-prop${exact(x.s) ? "" : " is-approx"}"></span><span class="mr-pname"><b>${esc(projects[x.k].name)}</b><small>${esc(projects[x.k].city || "")}${projects[x.k].state ? `, ${esc(projects[x.k].state)}` : ""} · ${int0(projects[x.k].units)} homes</small></span><button type="button" class="mr-link mr-pgo" data-xp-pick="${esc(x.k)}">Trade Area</button></div>`).join("")}</div>`).join("")}
+            <p class="mr-pnone" hidden>No property matches. Press Enter or Search to look the place up on the map.</p></div>
+        </aside>
+      </div>`;
+    drawPortMap(my, sites);                                              // the map doesn't wait for the figures
     const P = await portfolio(); if (my !== token) return;
     const r = ring(), A = P.avg[r];
-    X.badge("mrMapCardBadge", "OpenStreetMap", false);
-    $("mrMapCardBody").innerHTML = `<p class="am-lede">Every property on the map. Click a pin to open its trade area; properties in the same city share a pin until their exact site is placed. ${P.list.filter(d => exact(d.site)).length} of ${P.list.length} sites are placed exactly; the rest sit at an OpenStreetMap match or their city center.</p>
-      <div class="mr-map" id="mrPortMap"></div>`;
-    try {
-      const L = await loadLeaflet(); if (my !== token) return;
-      const m = newMap(L, $("mrPortMap")), groups = new Map();
-      P.list.forEach(d => { const key = `${d.site.lat.toFixed(2)},${d.site.lng.toFixed(2)}`; (groups.get(key) || groups.set(key, []).get(key)).push(d); });
-      const pts = [];
-      groups.forEach(g => {
-        const d0 = g[0], ll = [d0.site.lat, d0.site.lng]; pts.push(ll);
-        L.marker(ll, { icon: pin(L, g.length > 1 ? "is-group" : "is-site", g.length > 1 ? String(g.length) : "") , title: g.map(d => projects[d.k].name).join(", ") }).addTo(m)
-          .bindPopup(`<div class="mr-pop">${g.map(d => `<div><strong>${esc(projects[d.k].name)}</strong><br><span>${esc(projects[d.k].location || "")} · ${int0(projects[d.k].units)} homes</span><br><button type="button" class="am-btn" data-xp-pick="${esc(d.k)}">Open Trade Area</button></div>`).join("")}</div>`);
-      });
-      if (pts.length) m.fitBounds(pts, { padding: [30, 30] });
-      setTimeout(() => { if (map === m) try { m.invalidateSize(); } catch (e) {} }, 400);   // the map may have been redrawn since
-    } catch (e) { console.error("[AM market map]", e); mapFallback($("mrPortMap"), null); }
     const cols = ["pop", "popGr5", "hh", "hhSize", "medInc", "avgInc", "medAge", "bach", "blue", "medVal", "medRent", "renter", "retail"];
     const rows = P.list.map(d => ({ d, v: d.rings[r] || {}, cap: capacity(d.rings[r], askOf(d.k)) })).sort((a, c) => (c.v.popGr5 || 0) - (a.v.popGr5 || 0));
+    const approx = P.list.filter(d => !exact(d.site));
     X.fillFrozen("mrScoreCard", `<div class="x3-toolbar"><p class="am-lede" style="margin:0">Each property's ${r}-mile ring, fastest-growing first. Rent-to-income is our average asking rent over the ring's median household income; renter households at 3x are those earning at least three times our rent a year.</p><span class="x3-spacer">${ringChips("data-mr-ring")}</span></div>`,
-      `<thead><tr><th>Property</th><th>Market</th><th>Site</th>${cols.map(c => `<th>${esc(label(c))}</th>`).join("")}<th>Our Asking Rent</th><th>Rent-to-Income</th><th>Renter Households at 3x Our Rent</th></tr></thead>
-       <tbody>${rows.map(({ d, v, cap }) => `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(d.k)}">${esc(projects[d.k].name)}</a></td><td>${esc(projects[d.k].market || projects[d.k].state || "—")}</td>
-         <td>${exact(d.site) ? "Placed" : d.site.src === "osm" ? "OSM Match" : "City Center"}</td>
+      `<thead><tr><th>Property</th><th>Market</th>${cols.map(c => `<th>${esc(label(c))}</th>`).join("")}<th>Our Asking Rent</th><th>Rent-to-Income</th><th>Renter Households at 3x Our Rent</th></tr></thead>
+       <tbody>${rows.map(({ d, v, cap }) => `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-xp-pick="${esc(d.k)}">${esc(projects[d.k].name)}</a>${exact(d.site) ? "" : " <span class=\"mr-approx\" title=\"Rings at the city center until the address lookup finishes\">≈</span>"}</td><td>${esc(shortMkt(marketOf(d.k)))}</td>
          ${cols.map(c => { const f = VARS.find(x => x[1] === c)[3], hi = A && fin(A[c]) && fin(v[c]) && ["popGr5", "medInc", "bach"].includes(c) ? (v[c] > A[c] * 1.05 ? " is-positive" : v[c] < A[c] * 0.95 ? " is-negative" : "") : ""; return `<td class="excel-number${hi}" data-sort="${fin(v[c]) ? v[c] : ""}">${fmt(f, v[c])}</td>`; }).join("")}
          <td class="excel-number">${cap ? X.money0(cap.ask) : "—"}</td><td class="excel-number${cap && cap.rti > 0.3 ? " is-negative" : ""}" data-sort="${cap ? cap.rti : ""}">${cap ? pct1(cap.rti) : "—"}</td><td class="excel-number" data-sort="${cap ? cap.qualRent : ""}">${cap ? int0(cap.qualRent) : "—"}</td></tr>`).join("")}
-         <tr class="excel-total"><td>Portfolio Average</td><td></td><td></td>${cols.map(c => `<td class="excel-number">${fmt(VARS.find(x => x[1] === c)[3], A[c])}</td>`).join("")}<td></td><td></td><td></td></tr></tbody>`,
-      `Green and red mark growth, income and education 5% above or below the portfolio average. ${P.live ? `Demographics: SitesUSA REGIS Online (Applied Geographic Solutions)${(P.list.find(d => d.asOf) || {}).asOf ? `, ${esc(P.list.find(d => d.asOf).asOf)}` : ""}.${waitNote(P.pending, P.failed)}` : "Demographics are sample data until the SitesUSA API is connected through the AM Worker; asking rents are the Weekly Tracker's."}`);
+         <tr class="excel-total"><td>Portfolio Average</td><td></td>${cols.map(c => `<td class="excel-number">${fmt(VARS.find(x => x[1] === c)[3], A[c])}</td>`).join("")}<td></td><td></td><td></td></tr></tbody>`,
+      `Green and red mark growth, income and education 5% above or below the portfolio average.${approx.length ? ` ≈ marks a site still at its city center while its address is looked up.` : ""} ${P.live ? `Demographics: SitesUSA REGIS Online (Applied Geographic Solutions)${(P.list.find(d => d.asOf) || {}).asOf ? `, ${esc(P.list.find(d => d.asOf).asOf)}` : ""}.${waitNote(P.pending, P.failed)}` : "Demographics are sample data until the SitesUSA API is connected through the AM Worker; asking rents are the Weekly Tracker's."}`);
     X.badge("mrScoreCardBadge", srcBadge(P.live), !P.live);
     const top = rows.slice(0, 3), rtiHi = rows.filter(x => x.cap && x.cap.rti > 0.3);
-    U.story(api.root(), "Market Research", `${U.b(U.plural(P.list.length, "property", "properties"))} across ${U.b(int0(new Set(P.list.map(d => projects[d.k].market || projects[d.k].state)).size))} markets; inside ${r} mile${r > 1 ? "s" : ""}, the average site has ${U.b(int0(A.pop))} people growing ${U.b(pct1(A.popGr5))} over five years, with a median household income of ${U.b(X.money0(A.medInc))}.`,
+    U.story(api.root(), "Market Research", `${U.b(U.plural(P.list.length, "property", "properties"))} across ${U.b(int0(gl.length))} markets; inside ${r} mile${r > 1 ? "s" : ""}, the average site has ${U.b(int0(A.pop))} people growing ${U.b(pct1(A.popGr5))} over five years, with a median household income of ${U.b(X.money0(A.medInc))}.`,
       [`Fastest growing: ${top.map(x => `${esc(projects[x.d.k].name)} (${pct1(x.v.popGr5)})`).join(", ")}.`,
        rtiHi.length ? `Our asking rent is above 30% of the median household income around ${rtiHi.slice(0, 4).map(x => `${esc(projects[x.d.k].name)} (${pct1(x.cap.rti)})`).join(", ")}${rtiHi.length > 4 ? ` and ${rtiHi.length - 4} more` : ""}.` : "Our asking rent is under 30% of the median household income around every property.",
-       `${P.list.filter(d => !exact(d.site)).length} sites still sit at a map match or their city center; open a property and place its pin for exact rings.`], !P.live);
+       approx.length ? `${approx.map(d => esc(projects[d.k].name)).join(", ")} ${approx.length > 1 ? "sit" : "sits"} at the city center until the address lookup finishes.` : ""], !P.live);
+  }
+  const STATE_NAME = { AZ: "Arizona", CO: "Colorado", FL: "Florida", IN: "Indiana", IA: "Iowa", MN: "Minnesota", TN: "Tennessee", AR: "Arkansas" };
+  /* Pins that would overlap on screen become one bubble (a count and a
+     name: the market, the state, or the properties), redrawn at each zoom;
+     zoomed out, whole metros gather. A bubble's click zooms to its pins. */
+  async function drawPortMap(my, sites) {
+    const host = $("mrPortMap"); if (!host) return;
+    port = null;
+    try {
+      const L = await loadLeaflet(); if (my !== token) return;
+      const m = newMap(L, host), layer = L.layerGroup().addTo(m);
+      const spots = new Map(); sites.forEach(x => { const id = `${x.s.lat.toFixed(4)},${x.s.lng.toFixed(4)}`; (spots.get(id) || spots.set(id, []).get(id)).push(x); });
+      const spotList = [...spots.values()].map(g => ({ g, ll: [g[0].s.lat, g[0].s.lng], lab: joinNames(g.map(x => projects[x.k].name)), units: g.reduce((a, x) => a + (+projects[x.k].units || 0), 0) }));
+      let items = [];
+      const nameFor = grp => {
+        const ks = grp.flatMap(sp => sp.g.map(x => x.k)), mk = [...new Set(ks.map(marketOf))], st = [...new Set(ks.map(k => projects[k].state))];
+        if (mk.length === 1) return shortMkt(mk[0]);
+        if (st.length === 1) return STATE_NAME[st[0]] || st[0];
+        return mk.map(shortMkt).join(" + ");
+      };
+      const build = () => {
+        if (map !== m) return;
+        layer.clearLayers(); items = []; port && (port.byKey = new Map());
+        const z = m.getZoom(), R = z < 7 ? 70 : z < 11 ? 44 : 26;        // px: metros gather when zoomed out, nearly touching pins when zoomed in
+        const pts = spotList.map(sp => ({ sp, p: m.project(sp.ll, z) })).sort((a, b) => b.sp.units - a.sp.units), used = new Set(), groups = [];
+        pts.forEach((a, i) => { if (used.has(i)) return; used.add(i); const grp = [a]; pts.forEach((b, j) => { if (!used.has(j) && a.p.distanceTo(b.p) < R) { used.add(j); grp.push(b); } }); groups.push(grp); });
+        groups.forEach(grp => {
+          const sps = grp.map(x => x.sp);
+          if (sps.length === 1) {
+            const sp = sps[0], ex = sp.g.every(x => exact(x.s));
+            const mk = L.marker(sp.ll, { icon: mark(L, `is-prop${ex ? "" : " is-approx"}`, "", sp.lab), riseOnHover: true }).bindPopup(popupHtml(sp.g), { maxWidth: 280 }).addTo(layer);
+            sp.g.forEach(x => port && port.byKey.set(x.k, mk)); items.push({ mk, ll: sp.ll, lab: sp.lab, r: 6 });
+            return;
+          }
+          const n = sps.reduce((a, sp) => a + sp.g.length, 0), ll = [sps.reduce((a, sp) => a + sp.ll[0], 0) / sps.length, sps.reduce((a, sp) => a + sp.ll[1], 0) / sps.length];
+          const lab = n === 2 && z >= 7 ? joinNames(sps.flatMap(sp => sp.g.map(x => projects[x.k].name))) : nameFor(sps);
+          const mk = L.marker(ll, { icon: L.divIcon({ className: "mr-mk", iconSize: [0, 0], html: `<span class="mr-mkt"><b>${n}</b>${esc(lab)}</span>` }), riseOnHover: true, title: sps.flatMap(sp => sp.g.map(x => projects[x.k].name)).join(", ") }).addTo(layer);
+          mk.on("click", () => m.flyToBounds(L.latLngBounds(sps.map(sp => sp.ll)).pad(0.35), { maxZoom: 15, duration: 0.7 }));
+          sps.forEach(sp => sp.g.forEach(x => port && port.byKey.set(x.k, mk)));
+          items.push({ mk, ll, lab: "", w: 44 + lab.length * 7 });
+        });
+        declutter(m, items); dimPort();
+      };
+      const all = sites.map(x => [x.s.lat, x.s.lng]);
+      const home = first => all.length && m.fitBounds(all, { padding: [40, 40], maxZoom: 12, animate: !first });
+      port = { m, L, byKey: new Map(), temp: null };
+      home(true); build();
+      m.on("zoomend", build); m.on("moveend", () => { if (map === m) declutter(m, items); });
+      const Home = L.Control.extend({ options: { position: "topleft" }, onAdd: () => { const b = L.DomUtil.create("button", "mr-home"); b.type = "button"; b.title = "Show every property"; b.setAttribute("aria-label", "Show every property"); b.innerHTML = "⤢"; L.DomEvent.on(b, "click", e => { L.DomEvent.stop(e); home(false); }); return b; } });
+      new Home().addTo(m);
+      sizeLater(m, () => declutter(m, items));
+    } catch (e) { console.error("[AM market map]", e); mapFallback(host, null); }
+  }
+  /* the list filter also fades the pins that don't match */
+  function dimPort() {
+    if (!port) return;
+    const q = (($("mrPortSearch") || {}).value || "").trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+    const hit = new Map();                                               // a bubble stays lit when any of its properties matches
+    port.byKey.forEach((mk, k) => hit.set(mk, hit.get(mk) || !words.length || words.every(w => hay(k).includes(w))));
+    hit.forEach((on, mk) => { const el = mk.getElement && mk.getElement(); if (el) el.classList.toggle("is-dim", !on); });
+  }
+  function filterList() {
+    const q = (($("mrPortSearch") || {}).value || "").trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), list = $("mrPortList"); if (!list) return;
+    let shown = 0;
+    list.querySelectorAll(".mr-pgroup").forEach(g => { let n = 0; g.querySelectorAll(".mr-prow").forEach(r => { const ok = words.every(w => r.dataset.mrHay.includes(w)); r.hidden = !ok; if (ok) n++; }); g.hidden = !n; shown += n; });
+    const none = list.querySelector(".mr-pnone"); if (none) none.hidden = !!shown;
+    showResults("mrPortSearch", "");
+    dimPort();
+  }
+  function flyTo(k) {
+    if (!port) return;
+    const s = siteOf(k); if (!s) return;
+    const open = () => { const mk = port && port.byKey.get(k); if (mk && mk.getPopup()) try { mk.openPopup(); } catch (e) {} };
+    const h = $("mrPortMap"); if (h && h.getBoundingClientRect().top < 0) h.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const mk0 = port.byKey.get(k);
+    if (port.m.getZoom() >= 13 && port.m.getBounds().contains([s.lat, s.lng]) && mk0 && mk0.getPopup()) { open(); return; }
+    port.m.once("moveend", () => setTimeout(open, 60));
+    port.m.flyTo([s.lat, s.lng], 15, { duration: 0.8 });
   }
 
   /* ---------- one property ---------- */
-  async function renderProperty(k, my) {
-    const site = siteOf(k);
-    const [d, P] = await Promise.all([demoFor(k), portfolio()]); if (my !== token) return;
-    if (!d) { $("mrSiteCardBody").innerHTML = `<p class="am-empty">No location on file for this property.</p>`; return; }
-    const r = ring(), v = d.rings[r] || {}, A = P.avg[r], ask = askOf(k), cap = capacity(v, ask), T = FU.tile;
-    const delta = (key, good) => { if (!A || !fin(A[key]) || !fin(v[key])) return ""; const dd = v[key] - A[key], rel = A[key] ? dd / Math.abs(A[key]) : 0; if (Math.abs(rel) < 0.02) return "in line with the portfolio"; return `${dd > 0 ? "above" : "below"} the portfolio's ${fmt(VARS.find(x => x[1] === key)[3], A[key])}`; };
-    const pts = S().points;
-    $("mrSiteCardBody").innerHTML = `
-      <div class="x3-toolbar">
-        <span class="am-filter"><span class="am-filter-label">Ring</span>${ringChips("data-mr-ring")}</span>
-        <span class="am-filter"><span class="am-filter-label">Click the Map To</span><span class="am-btn-seg-row"><button type="button" class="am-btn-seg${mode === "research" ? " on" : ""}" data-mr-mode="research">Research a Point</button><button type="button" class="am-btn-seg${mode === "site" ? " on" : ""}" data-mr-mode="site">Place the Site Pin</button></span></span>
-        <span class="x3-spacer mr-search"><input type="search" id="mrSearch" placeholder="Search an address or place" aria-label="Search an address or place"><button type="button" class="am-btn am-btn-ghost" data-mr-search>Go</button></span>
-      </div>
-      <div class="mr-top">
-        <div><div class="mr-map" id="mrSiteMap"></div><div class="xp-readout" id="mrMapRead">${esc(site.note)}${exact(site) ? "" : " · switch to Place the Site Pin and click the property to set it exactly"}${S().sites[k] ? ` · <button type="button" class="mr-link" data-mr-unsite>Undo the placed pin</button>` : ""}</div></div>
-        <div class="mr-side">
-          <div class="am-tiles">
+  const sideHtml = (v, A, cap, r) => {
+    const T = FU.tile;
+    const delta = key => { if (!A || !fin(A[key]) || !fin(v[key])) return ""; const dd = v[key] - A[key], rel = A[key] ? dd / Math.abs(A[key]) : 0; if (Math.abs(rel) < 0.02) return "in line with the portfolio"; return `${dd > 0 ? "above" : "below"} the portfolio's ${fmt(VARS.find(x => x[1] === key)[3], A[key])}`; };
+    return `<div class="am-tiles">
             ${T(`Population, ${r} Mi`, int0(v.pop), `${fmt("pct", v.popGr5)} growth in 5 years`)}
             ${T("Median Household Income", fmt("usd", v.medInc), delta("medInc"))}
             ${T("Median Age", fmt("dec1", v.medAge), `${fmt("pct", v.age2034)} aged 20 to 34`)}
@@ -18004,12 +18200,28 @@ const AM_MR = (() => {
             ${T("Median Home Value", fmt("usd", v.medVal), `median rent ${fmt("usd", v.medRent)}`)}
             ${T("Rent-to-Income", cap ? pct1(cap.rti) : "—", cap ? `our ${X.money0(cap.ask)} asking rent` : "no asking rent on file")}
           </div>
-          <p class="am-lede" style="margin-top:0.9rem">${cap ? `${int0(cap.qualRent)} renter households within ${r} mile${r > 1 ? "s" : ""} earn three times our rent (${X.money0(cap.need)} a year or more), out of ${int0(v.hh * v.renter)} renter households.` : ""}</p>
-        </div>
+          <p class="am-lede" style="margin-top:0.9rem">${cap && fin(cap.qualRent) ? `${int0(cap.qualRent)} renter households within ${r} mile${r > 1 ? "s" : ""} earn three times our rent (${X.money0(cap.need)} a year or more), out of ${int0(v.hh * v.renter)} renter households.` : ""}</p>`;
+  };
+  async function renderProperty(k, my) {
+    const site = siteOf(k);
+    if (!site) { $("mrSiteCardBody").innerHTML = `<p class="am-empty">No location on file for this property.</p>`; return; }
+    const r = ring();
+    $("mrSiteCardBody").innerHTML = `
+      <div class="x3-toolbar">
+        <span class="am-filter"><span class="am-filter-label">Ring</span>${ringChips("data-mr-ring")}</span>
+        <span class="x3-spacer">${searchBox("mrSearch", "Search a comp, a property, an address or a place")}</span>
       </div>
-      <div class="am-legend">${X.legendDot("This property", "#333e4e")}${X.legendDot("Other Garrett properties", "#9fb6cc")}${X.legendDot("Research points", "#c98a14")}${X.legendLine("1-, 3- and 5-mile rings", "#0070b9", true)}</div>`;
+      <div class="mr-top">
+        <div><div class="mr-map" id="mrSiteMap"></div><div class="xp-readout" id="mrMapRead">${esc(site.note)}. Click the map to research any point; it joins Compare Sites below.</div></div>
+        <div class="mr-side" id="mrSide">${sideHtml({}, null, null, r)}</div>
+      </div>
+      <div class="am-legend">${X.legendDot(projects[k].name, "#333e4e")}${X.legendDot("Comparable communities (numbered)", COMP_C)}${X.legendDot("Other Garrett properties", "#0070b9")}${X.legendDot("Research points (lettered)", "#c98a14")}${X.legendLine("1-, 3- and 5-mile rings", "#0070b9", true)}</div>`;
+    drawSiteMap(k, site, my);                                            // the map and comps don't wait for the figures
+    loadComps(k, site, my);
+    const [d, P] = await Promise.all([demoFor(k), portfolio()]); if (my !== token) return;
+    const v = d.rings[r] || {}, A = P.avg[r], ask = askOf(k), cap = capacity(v, ask);
+    $("mrSide").innerHTML = sideHtml(v, A, cap, r);
     X.badge("mrSiteCardBadge", srcBadge(d.live), !d.live);
-    drawSiteMap(k, d, my);
     /* ring by ring */
     let body = "", g0 = null;
     VARS.forEach(([g, key, lab, f]) => {
@@ -18036,25 +18248,36 @@ const AM_MR = (() => {
     lastGrowth = { d, A }; drawGrowth($("mrGrowthChart"), d, A);
     /* compare sites */
     renderCompare(k, d, my);
-    U.story(api.root(), "Market Research", `Within ${r} mile${r > 1 ? "s" : ""} of ${esc(projects[k].name)}: ${U.b(int0(v.pop))} people, growing ${U.b(pct1(v.popGr5))} over five years; median household income ${U.b(X.money0(v.medInc))}${A ? ` (${esc(delta("medInc"))})` : ""}.`,
+    const medDelta = A && fin(A.medInc) && fin(v.medInc) ? (Math.abs(v.medInc / A.medInc - 1) < 0.02 ? "in line with the portfolio" : `${v.medInc > A.medInc ? "above" : "below"} the portfolio's ${X.money0(A.medInc)}`) : "";
+    U.story(api.root(), "Market Research", `Within ${r} mile${r > 1 ? "s" : ""} of ${esc(projects[k].name)}: ${U.b(int0(v.pop))} people, growing ${U.b(pct1(v.popGr5))} over five years; median household income ${U.b(X.money0(v.medInc))}${medDelta ? ` (${esc(medDelta)})` : ""}.`,
       [cap ? `Our ${X.money0(cap.ask)} asking rent is ${U.b(pct1(cap.rti))} of the median household income; ${int0(cap.qualRent)} renter households earn three times it.` : "",
        `Median age ${fmt("dec1", v.medAge)}; ${fmt("pct", v.bach)} hold a bachelor's degree; ${fmt("pct", v.blue)} work blue-collar jobs; homes average ${fmt("dec2", v.hhSize)} people.`,
-       exact(site) ? "" : `The rings sit at ${esc(site.src === "osm" ? "an OpenStreetMap match" : "the city center")}: place the site pin for exact figures.`], !d.live);
+       exact(site) ? "" : "The rings sit at the city center until the property's address lookup finishes."], !d.live);
   }
-  async function drawSiteMap(k, d, my) {
+  let siteMap = null;
+  async function drawSiteMap(k, site, my) {
     const host = $("mrSiteMap"); if (!host) return;
+    siteMap = null;
     try {
       const L = await loadLeaflet(); if (my !== token) return;
-      const m = newMap(L, host), ll = [d.site.lat, d.site.lng], r = ring();
-      m.setView(ll, r === 1 ? 13 : 11);                                    // a circle measures its bounds against the map's view
-      const circles = RINGS.map(rr => L.circle(ll, { radius: rr * MI, color: "#0070b9", weight: rr === r ? 2 : 1.2, opacity: rr === r ? 0.9 : 0.55, dashArray: "5 5", fill: rr === r, fillOpacity: 0.05, interactive: false }).addTo(m));
-      X.keys().filter(x => x !== k).forEach(x => { const s = siteOf(x); if (s && miles([s.lat, s.lng], ll) < 25) L.marker([s.lat, s.lng], { icon: pin(L, "is-sister", "", 14) }).addTo(m).bindTooltip(projects[x].name); });
-      S().points.forEach((p, i) => L.marker([p.lat, p.lng], { icon: pin(L, "is-point", String(i + 1), 24) }).addTo(m).bindTooltip(`${i + 1}. ${p.label}`));
-      L.marker(ll, { icon: pin(L, "is-site", "★", 28), zIndexOffset: 1000 }).addTo(m).bindTooltip(projects[k].name);
-      m.fitBounds(circles[Math.min(RINGS.length - 1, RINGS.indexOf(r) + (r === 5 ? 0 : 1))].getBounds(), { padding: [10, 10] });
-      m.on("click", e => onMapClick(k, e.latlng.lat, e.latlng.lng));
-      setTimeout(() => { if (map === m) try { m.invalidateSize(); } catch (e) {} }, 400);   // the map may have been redrawn since
-      host.classList.toggle("is-placing", mode === "site");
+      const m = newMap(L, host), ll = [site.lat, site.lng], r = ring(), items = [];
+      m.setView(ll, r === 1 ? 13 : 11, { animate: false });               // a circle measures its bounds against the map's view
+      const circles = RINGS.map(rr => L.circle(ll, { radius: rr * MI, color: "#0070b9", weight: rr === r ? 2 : 1.2, opacity: rr === r ? 0.9 : 0.5, dashArray: "5 5", fill: rr === r, fillOpacity: 0.04, interactive: false }).addTo(m));
+      const sis = new Map();
+      X.keys().filter(x => x !== k).forEach(x => { const s = siteOf(x); if (!s) return; const d0 = miles([s.lat, s.lng], ll); if (d0 > 25 || d0 < 0.02) return; const id = `${s.lat.toFixed(4)},${s.lng.toFixed(4)}`; (sis.get(id) || sis.set(id, []).get(id)).push({ k: x, s }); });
+      sis.forEach(g => { const s = g[0].s, lab = joinNames(g.map(x => projects[x.k].name)); items.push({ mk: L.marker([s.lat, s.lng], { icon: mark(L, "is-prop", "", lab), riseOnHover: true }).addTo(m).bindPopup(popupHtml(g), { maxWidth: 280 }), ll: [s.lat, s.lng], lab, r: 6, pri: 2 }); });
+      S().points.forEach((p, i) => items.push({ mk: L.marker([p.lat, p.lng], { icon: mark(L, "is-point", LETTER(i), p.label), riseOnHover: true }).addTo(m)
+        .bindPopup(`<div class="mr-pop"><div><strong>${LETTER(i)}. ${esc(p.label)}</strong><br><span>${miles([p.lat, p.lng], ll).toFixed(1)} mi from ${esc(projects[k].name)} · in Compare Sites</span><br><button type="button" class="mr-link" data-mr-drop="${esc(p.id)}">Remove this point</button></div></div>`), ll: [p.lat, p.lng], lab: p.label, r: 10, pri: 1 }));
+      items.unshift({ mk: L.marker(ll, { icon: mark(L, "is-site", "★", projects[k].name), zIndexOffset: 1000 }).addTo(m), ll, lab: projects[k].name, r: 12, pri: 0 });
+      m.fitBounds(circles[Math.min(RINGS.length - 1, RINGS.indexOf(r) + (r === 5 ? 0 : 1))].getBounds(), { padding: [10, 10], animate: false });   // no animation: a redraw mid-zoom would trip Leaflet
+      let closedAt = 0;
+      m.on("popupclose", () => { closedAt = Date.now(); });
+      m.on("click", e => { if (Date.now() - closedAt < 400) return; addPoint(e.latlng.lat, e.latlng.lng, `Point at ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`); });   // a click that only closed a popup adds nothing
+      siteMap = { m, L, k, my, items, comp: [], layer: L.layerGroup().addTo(m) };
+      siteMap.dc = () => { if (map === m) declutter(m, siteMap.items.slice().sort((a, b) => a.pri - b.pri)); };
+      m.on("zoomend moveend", siteMap.dc);
+      siteMap.dc(); drawComps();
+      sizeLater(m, siteMap.dc);
     } catch (e) { console.error("[AM market map]", e); mapFallback(host, k); }
   }
   function drawGrowth(host, d, A) {
@@ -18088,19 +18311,15 @@ const AM_MR = (() => {
     const s = S(), r = ring(), ask = askOf(k);
     const pts = await Promise.all(s.points.map(p => getDemo(p.lat, p.lng, null).then(x => Object.assign({ p }, x)))); if (my !== token) return;
     const keys = ["pop", "popGr5", "hh", "hhSize", "medInc", "avgInc", "medAge", "bach", "blue", "medVal", "medRent", "renter", "retail"];
-    const colsH = [`<th>${esc(projects[k].name)}</th>`].concat(pts.map((x, i) => `<th>${i + 1}. ${esc(x.p.label.length > 28 ? x.p.label.slice(0, 27) + "…" : x.p.label)} <button type="button" class="mr-x" data-mr-drop="${esc(x.p.id)}" aria-label="Remove this point">✕</button></th>`));
+    const colsH = [`<th>${esc(projects[k].name)}</th>`].concat(pts.map((x, i) => `<th>${LETTER(i)}. ${esc(x.p.label.length > 28 ? x.p.label.slice(0, 27) + "…" : x.p.label)} <button type="button" class="mr-x" data-mr-drop="${esc(x.p.id)}" aria-label="Remove this point">✕</button></th>`));
     const rowsHtml = keys.map(key => { const f = VARS.find(x => x[1] === key)[3]; return `<tr><td class="excel-row-label">${esc(label(key))}</td><td class="excel-number">${fmt(f, d.rings[r] && d.rings[r][key])}</td>${pts.map(x => `<td class="excel-number">${fmt(f, x.rings[r] && x.rings[r][key])}</td>`).join("")}</tr>`; }).join("")
       + (ask ? [["Rent-to-Income at Our Asking Rent", c => pct1(c.rti)], ["Renter Households Earning 3x Our Rent", c => int0(c.qualRent)]].map(([lab, fn]) => `<tr><td class="excel-row-label">${esc(lab)}</td><td class="excel-number">${(() => { const c = capacity(d.rings[r], ask); return c ? fn(c) : "—"; })()}</td>${pts.map(x => { const c = capacity(x.rings[r], ask); return `<td class="excel-number">${c ? fn(c) : "—"}</td>`; }).join("")}</tr>`).join("") : "")
       + `<tr><td class="excel-row-label">Miles From ${esc(projects[k].name)}</td><td class="excel-number">—</td>${pts.map(x => `<td class="excel-number">${miles([x.p.lat, x.p.lng], [d.site.lat, d.site.lng]).toFixed(1)}</td>`).join("")}</tr>`;
-    $("mrCompareCardBody").innerHTML = `<div class="x3-toolbar"><p class="am-lede" style="margin:0">${pts.length ? `This property's ${r}-mile ring beside ${U.plural(pts.length, "researched point")}. ` : ""}With Research a Point on, click the map (or search an address) to add up to four points: a land site, a comp, a submarket. They stay in this browser and follow you to every property.</p>${pts.length ? `<span class="x3-spacer"><button type="button" class="am-btn am-btn-ghost" data-mr-clear>Clear the Points</button></span>` : ""}</div>
-      <div class="excel-table-wrap"><table class="excel-table xp-grid" aria-label="Compare sites"><thead><tr><th>${r}-Mile Ring</th>${colsH.join("")}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+    const wait = pts.filter(x => x.pending).length;
+    $("mrCompareCardBody").innerHTML = `<div class="x3-toolbar"><p class="am-lede" style="margin:0">${pts.length ? `This property's ${r}-mile ring beside ${U.plural(pts.length, "researched point")}. ` : ""}Add up to four points: click the map, search an address, or use Add to Compare on a comp. They stay in this browser and follow you to every property.</p>${pts.length ? `<span class="x3-spacer"><button type="button" class="am-btn am-btn-ghost" data-mr-clear>Clear the Points</button></span>` : ""}</div>
+      <div class="excel-table-wrap"><table class="excel-table xp-grid" aria-label="Compare sites"><thead><tr><th>${r}-Mile Ring</th>${colsH.join("")}</tr></thead><tbody>${rowsHtml}</tbody></table></div>${wait ? `<p class="am-footnote">${waitNote(wait, 0).trim()}</p>` : ""}`;
     X.badge("mrCompareCardBadge", srcBadge(d.live), !d.live);
     U.fitDetails(api.root());
-  }
-  function onMapClick(k, lat, lng) {
-    const s = S();
-    if (mode === "site") { s.sites[k] = [Math.round(lat * 1e6) / 1e6, Math.round(lng * 1e6) / 1e6]; ST.save(); dcache.clear(); rerender(); return; }
-    addPoint(lat, lng, `Point at ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
   }
   function addPoint(lat, lng, lab) {
     const s = S();
@@ -18109,21 +18328,156 @@ const AM_MR = (() => {
     ST.save(); rerender();
   }
 
+  /* ---------- comps: apartment communities near the site (Google Places through the AM Worker) ---------- */
+  const COMP_C = "#d9622b";
+  const LSC = "am_market_comps_v1", compMemo = new Map();
+  let compsNow = null;
+  const lsComps = () => { try { return JSON.parse(localStorage.getItem(LSC) || "{}") || {}; } catch (e) { return {}; } };
+  function getComps(site) {
+    const key = dkey(site.lat, site.lng);
+    if (compMemo.has(key)) return compMemo.get(key);
+    let p;
+    if (!workerOn()) p = Promise.resolve({ off: true, comps: [] });
+    else {
+      const c = lsComps()[key];
+      if (c && c.d && Date.now() - c.t < FRESH) p = Promise.resolve(c.d);
+      else p = amLoad(`/am-comps?lat=${site.lat.toFixed(5)}&lng=${site.lng.toFixed(5)}`).then(j => {
+        if (j && Array.isArray(j.comps) && !j.needsKey && !j.error) { try { const a = lsComps(), now = Date.now(); Object.keys(a).forEach(x => { if (!a[x] || now - a[x].t > KEEP) delete a[x]; }); a[key] = { t: now, d: j }; localStorage.setItem(LSC, JSON.stringify(a)); } catch (e) {} return j; }
+        compMemo.delete(key);                                            // ask again next time
+        return j || { error: "Google Places didn't answer through the AM Worker.", comps: [] };
+      });
+    }
+    compMemo.set(key, p);
+    return p;
+  }
+  const norm = s => String(s || "").toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9]/g, "");
+  /* leave out our own properties (same spot or same name) and the comps hidden on this property */
+  function compsFor(k, j) {
+    const ours = X.keys().map(x => ({ s: siteOf(x), names: [projects[x].name, ...(projects[x].aliases || [])].map(norm) }));
+    const hidden = new Set(S().hidden[k] || []);
+    const list = (j.comps || []).filter(c => fin(c.lat) && fin(c.lng) && !ours.some(o => (o.s && exact(o.s) && miles([c.lat, c.lng], [o.s.lat, o.s.lng]) < 0.12) || o.names.includes(norm(c.name))));
+    return { shown: list.filter(c => !hidden.has(c.id)), hidden: list.filter(c => hidden.has(c.id)) };
+  }
+  async function loadComps(k, site, my) {
+    compsNow = null;
+    renderComps(k, site, null, null);
+    const j = await getComps(site); if (my !== token) return;
+    const c = j && !j.off && !j.needsKey && !j.error ? compsFor(k, j) : null;
+    compsNow = { k, site, j, c };
+    renderComps(k, site, j, c);
+    drawComps();
+  }
+  const compPopup = (c, i, site) => `<div class="mr-pop"><div><strong>${i + 1}. ${esc(c.name)}</strong><br><span>${esc(c.address)}</span><br><span>${miles([c.lat, c.lng], [site.lat, site.lng]).toFixed(1)} mi away${fin(c.rating) ? ` · ${c.rating.toFixed(1)} ★ (${int0(c.reviews)} reviews)` : ""}</span><br>
+      ${c.website ? `<a class="mr-link" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a> · ` : ""}${c.maps ? `<a class="mr-link" href="${esc(c.maps)}" target="_blank" rel="noopener">Google Maps</a> · ` : ""}<button type="button" class="mr-link" data-mr-cmp="${i}">Add to Compare</button></div></div>`;
+  function renderComps(k, site, j, c) {
+    const P = projects[k], head = `<thead><tr><th>#</th><th>Community</th><th>Address</th><th>Miles</th><th>Google Rating</th><th>Reviews</th><th>Links</th><th></th></tr></thead>`;
+    const msg = t => X.fillFrozen("mrCompsCard", `<p class="am-lede">${t}</p>`, "", "");
+    X.badge("mrCompsCardBadge", "Google Places", !c);
+    if (!j) return msg(`Finding apartment communities near ${esc(P.name)}…`);
+    if (j.off) return msg("Comps come from Google Places through the AM Worker, which isn't connected on this page.");
+    if (j.needsKey) return msg("Comps need a Google Places key on the AM Worker: add the GOOGLE_PLACES_API_KEY secret (setup steps are with this release). Until then this card stays empty.");
+    if (!c) return msg(`Google Places didn't answer just now${j.error ? ` (${esc(j.error)})` : ""}. The page asks again next time it opens.`);
+    if (!c.shown.length) X.fillFrozen("mrCompsCard", `<p class="am-lede">Google Places lists no other apartment communities within ${j.miles || 3} miles of ${esc(P.name)}${c.hidden.length ? " that aren't hidden" : ""}.</p>`, "", c.hidden.length ? `<button type="button" class="mr-link" data-mr-unhide>Show the ${U.plural(c.hidden.length, "hidden comp")}</button>` : "");
+    else X.fillFrozen("mrCompsCard", `<p class="am-lede">Apartment communities within ${j.miles || 3} miles of ${esc(P.name)}, picked automatically: the strongest Google listings (whole communities ahead of single buildings, then the most reviews), nearest first, with Garrett properties left out. Numbers match the pins on the map; hover a row to find it. Hide any that aren't a fit, or add one to Compare Sites for its demographics.</p>`,
+      `${head}<tbody>${c.shown.map((x, i) => `<tr data-mr-comp="${i}"><td class="excel-number"><span class="mr-num">${i + 1}</span></td><td class="excel-row-label"><a href="#" class="excel-link" data-mr-focus="${i}">${esc(x.name)}</a></td><td>${esc(x.address)}</td>
+        <td class="excel-number" data-sort="${miles([x.lat, x.lng], [site.lat, site.lng])}">${miles([x.lat, x.lng], [site.lat, site.lng]).toFixed(1)}</td><td class="excel-number" data-sort="${fin(x.rating) ? x.rating : ""}">${fin(x.rating) ? `${x.rating.toFixed(1)} ★` : "—"}</td><td class="excel-number" data-sort="${x.reviews || 0}">${x.reviews ? int0(x.reviews) : "—"}</td>
+        <td class="mr-links">${x.website ? `<a class="mr-link" href="${esc(x.website)}" target="_blank" rel="noopener">Website</a>` : ""}${x.maps ? `<a class="mr-link" href="${esc(x.maps)}" target="_blank" rel="noopener">Map</a>` : ""}</td>
+        <td class="mr-links"><button type="button" class="mr-link" data-mr-cmp="${i}">Add to Compare</button><button type="button" class="mr-x" data-mr-hide="${esc(x.id)}" aria-label="Hide ${esc(x.name)}" title="Hide this comp">✕</button></td></tr>`).join("")}</tbody>`,
+      `Source: Google Places${j.updatedAt ? `, ${esc(new Date(j.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }))}` : ""}; the Worker keeps each property's list for 30 days.${j.more ? ` ${U.plural(j.more, "more apartment listing")} nearby ${j.more > 1 ? "weren't" : "wasn't"} picked.` : ""}${c.hidden.length ? ` ${U.plural(c.hidden.length, "comp")} hidden in this browser · <button type="button" class="mr-link" data-mr-unhide>Show ${c.hidden.length > 1 ? "them" : "it"} again</button>` : ""}`);
+    after();
+  }
+  function drawComps() {
+    const sm = siteMap, cn = compsNow;
+    if (!sm || !cn || !cn.c || sm.k !== cn.k || sm.my !== token || map !== sm.m) return;
+    const L = sm.L;
+    sm.layer.clearLayers(); sm.items = sm.items.filter(x => !x.comp);
+    sm.comp = cn.c.shown.map((c, i) => {
+      const mk = L.marker([c.lat, c.lng], { icon: mark(L, "is-comp", String(i + 1), c.name), riseOnHover: true }).addTo(sm.layer).bindPopup(compPopup(c, i, cn.site), { maxWidth: 280 });
+      mk.on("mouseover", () => hotRow(i, true)); mk.on("mouseout", () => hotRow(i, false));
+      sm.items.push({ mk, ll: [c.lat, c.lng], lab: c.name, r: 10, pri: 3, comp: true });
+      return mk;
+    });
+    sm.dc();
+  }
+  function hotRow(i, on) { const tr = document.querySelector(`#mrCompsCardTable tr[data-mr-comp="${i}"]`); if (tr) tr.classList.toggle("is-hot", on); }
+  function hotPin(mk, on) { const el = mk && mk.getElement && mk.getElement(); if (el) el.classList.toggle("is-hot", on); }
+  function focusComp(i) {
+    const sm = siteMap, mk = sm && sm.comp[i]; if (!mk) return;
+    const h = $("mrSiteMap"); if (h) h.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const ll = mk.getLatLng();
+    if (sm.m.getBounds().pad(-0.1).contains(ll)) { mk.openPopup(); return; }
+    sm.m.once("moveend", () => setTimeout(() => mk.openPopup(), 50));
+    sm.m.flyTo(ll, Math.max(sm.m.getZoom(), 14), { duration: 0.7 });
+  }
+
+  /* ---------- search ---------- */
+  const found = {};                                                      // search box id → the results listed
+  function showResults(id, html) { const r = $(id + "Res"); if (!r) return; r.innerHTML = html; r.hidden = !html; }
+  const resRow = (id, i, kind, title, sub) => `<button type="button" class="mr-res" data-mr-res="${id}:${i}"><span class="mr-res-kind">${esc(kind)}</span><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
+  /* what's on the page already: our properties and this property's comps */
+  function localHits(q) {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return [];
+    const out = [];
+    if (compsNow && compsNow.c && compsNow.k === comm) compsNow.c.shown.forEach((c, i) => { if (words.every(w => `${c.name} ${c.address}`.toLowerCase().includes(w))) out.push({ kind: "Comp", title: `${i + 1}. ${c.name}`, sub: c.address, comp: i }); });
+    X.keys().forEach(k => { if (words.every(w => hay(k).includes(w))) out.push({ kind: k === comm ? "This property" : "Garrett", title: projects[k].name, sub: projects[k].address || projects[k].location || "", k }); });
+    return out.slice(0, 8);
+  }
+  function listResults(id, hits, tail) { found[id] = hits; showResults(id, hits.map((h, i) => resRow(id, i, h.kind, h.title, h.sub)).join("") + (tail || "")); }
+  async function runSearch(id) {
+    const q = (($(id) || {}).value || "").trim(); if (!q) return;
+    if (id === "mrPortSearch") {                                          // landing: a property in the list first, else a place
+      const first = ($("mrPortList") || document).querySelector(".mr-prow:not([hidden])");
+      if (first) { flyTo(first.dataset.mrFly); return; }
+    }
+    const loc = id === "mrSearch" ? localHits(q) : [];
+    listResults(id, loc, `<div class="mr-res-note">Searching addresses and places…</div>`);
+    const s = comm !== "all" ? siteOf(comm) : null;
+    const places = await placeSearch(q, s ? [s.lat, s.lng] : null).catch(() => []);
+    if (($(id) || {}).value.trim() !== q) return;                       // typed on since
+    const hits = loc.concat(places.map(p => ({ kind: "Place", title: p.name || p.address, sub: p.name ? p.address : "", place: p })));
+    listResults(id, hits, hits.length ? "" : `<div class="mr-res-note">No match for “${esc(q)}”.</div>`);
+  }
+  function pickResult(id, i) {
+    const h = (found[id] || [])[i]; showResults(id, ""); if (!h) return;
+    if (h.comp != null) { focusComp(h.comp); return; }
+    if (h.k) {
+      if (id === "mrPortSearch") { flyTo(h.k); return; }
+      const s = siteOf(h.k), me = siteOf(comm);
+      if (h.k !== comm && s && me && miles([s.lat, s.lng], [me.lat, me.lng]) > 25) { U.openPage(VALUE, h.k); return; }
+      if (siteMap && s) { siteMap.m.flyTo([s.lat, s.lng], Math.max(siteMap.m.getZoom(), 13), { duration: 0.7 }); }
+      return;
+    }
+    const p = h.place; if (!p) return;
+    if (id === "mrPortSearch" && port) {                                 // landing: show the place and the nearest properties
+      const L = port.L, ll = [p.lat, p.lng];
+      const near = X.keys().map(k => ({ k, s: siteOf(k) })).filter(x => x.s).map(x => ({ k: x.k, d: miles(ll, [x.s.lat, x.s.lng]) })).sort((a, b) => a.d - b.d).slice(0, 3);
+      if (port.temp) port.m.removeLayer(port.temp);
+      port.temp = L.marker(ll, { icon: mark(L, "is-search", "", p.name || "Search result"), zIndexOffset: 900 }).addTo(port.m)
+        .bindPopup(`<div class="mr-pop"><div><strong>${esc(p.name || p.address)}</strong><br><span>${esc(p.name ? p.address : "")}</span></div><div><span>Nearest Garrett properties</span><br>${near.map(x => `<a href="#" class="mr-link" data-xp-pick="${esc(x.k)}">${esc(projects[x.k].name)}</a> · ${x.d.toFixed(1)} mi`).join("<br>")}</div></div>`, { maxWidth: 300 });
+      port.m.once("moveend", () => setTimeout(() => port && port.temp && port.temp.openPopup(), 50));
+      port.m.flyTo(ll, 12, { duration: 0.8 });
+      return;
+    }
+    addPoint(p.lat, p.lng, p.name || p.address);                          // property page: research the place
+  }
+
   /* ---------- render ---------- */
   function render(k) {
     comm = k; const my = ++token;
     $("mrLanding").style.display = k === "all" ? "" : "none";
     $("mrProperty").style.display = k === "all" ? "none" : "";
     if (map) { try { map.remove(); } catch (e) {} map = null; }
+    port = null; siteMap = null;
     if (k === "all") {
       $("mrSubtitle").textContent = "Demographics, Growth & Rent Capacity Around Every Site";
       X.subnav("Market Research", [["Map", "mrMapCard"], ["Scorecard", "mrScoreCard"]]);
-      renderLanding(my).then(after).then(() => findAllOnMap()).catch(e => console.error("[AM market]", e));
+      renderLanding(my).then(after).catch(e => console.error("[AM market]", e));
+      locateMissing().catch(() => {});
     } else {
       $("mrSubtitle").textContent = `${projects[k].name}${projects[k].location ? ` · ${projects[k].location}` : ""}`;
-      X.subnav("Market Research", [["Site & Trade Area", "mrSiteCard"], ["Ring by Ring", "mrRingsCard"], ["Growth", "mrGrowthCard"], ["Compare Sites", "mrCompareCard"]]);
+      X.subnav("Market Research", [["Site & Trade Area", "mrSiteCard"], ["Comps", "mrCompsCard"], ["Ring by Ring", "mrRingsCard"], ["Growth", "mrGrowthCard"], ["Compare Sites", "mrCompareCard"]]);
       renderProperty(k, my).then(after).catch(e => console.error("[AM market]", e));
-      findOnMap(k).then(found => { if (found && comm === k && api.isOpen()) { dcache.clear(); rerender(); } });
+      locateMissing(k).catch(() => {});
     }
   }
   function after() {
@@ -18132,28 +18486,44 @@ const AM_MR = (() => {
     if (typeof updateExcelScrollbarPadding === "function") try { updateExcelScrollbarPadding(api.root()); } catch (e) {}
   }
   function rerender() { const y = window.scrollY; api.render(); setTimeout(() => window.scrollTo(0, y), 0); renderSnapIfShown(); }
-  async function search() {
-    const q = ($("mrSearch") || {}).value; if (!q || !q.trim()) return;
-    const rd = $("mrMapRead"); if (rd) rd.textContent = "Searching…";
-    try {
-      const g = await geocode(q.trim());
-      if (!g) { if (rd) rd.textContent = "No match for that search."; return; }
-      if (mode === "site" && comm !== "all") { S().sites[comm] = [g.lat, g.lng]; ST.save(); dcache.clear(); rerender(); }
-      else addPoint(g.lat, g.lng, g.name.split(",").slice(0, 2).join(",").trim());
-    } catch (e) { if (rd) rd.textContent = "The address search is unavailable right now."; }
-  }
   function wire(root) {
     root.addEventListener("click", e => {
-      if (e.target.closest("[data-xp-pick]")) return;
       const t = e.target;
+      if (!t.closest(".mr-sbox")) root.querySelectorAll(".mr-results").forEach(r => { r.hidden = true; });
+      if (t.closest("[data-xp-pick]")) return;
       const rg = t.closest("[data-mr-ring]"); if (rg) { S().ring = +rg.dataset.mrRing; ST.save(); rerender(); return; }
-      const md = t.closest("[data-mr-mode]"); if (md) { mode = md.dataset.mrMode; root.querySelectorAll("[data-mr-mode]").forEach(b => b.classList.toggle("on", b === md)); const h = $("mrSiteMap"); if (h) h.classList.toggle("is-placing", mode === "site"); return; }
-      if (t.closest("[data-mr-search]")) { search(); return; }
+      const go = t.closest("[data-mr-go]"); if (go) { runSearch(go.dataset.mrGo); return; }
+      const rs = t.closest("[data-mr-res]"); if (rs) { const [id, i] = rs.dataset.mrRes.split(":"); pickResult(id, +i); return; }
+      const fly = t.closest("[data-mr-fly]"); if (fly) { flyTo(fly.dataset.mrFly); return; }
+      const fc = t.closest("[data-mr-focus]"); if (fc) { e.preventDefault(); focusComp(+fc.dataset.mrFocus); return; }
+      const cp = t.closest("[data-mr-cmp]"); if (cp) { const c = compsNow && compsNow.c && compsNow.c.shown[+cp.dataset.mrCmp]; if (c) addPoint(c.lat, c.lng, c.name); return; }
+      const hd = t.closest("[data-mr-hide]"); if (hd) { const s = S(); s.hidden[comm] = [...new Set([...(s.hidden[comm] || []), hd.dataset.mrHide])]; ST.save(); if (compsNow) { compsNow.c = compsFor(comm, compsNow.j); renderComps(comm, compsNow.site, compsNow.j, compsNow.c); drawComps(); } return; }
+      if (t.closest("[data-mr-unhide]")) { delete S().hidden[comm]; ST.save(); if (compsNow) { compsNow.c = compsFor(comm, compsNow.j); renderComps(comm, compsNow.site, compsNow.j, compsNow.c); drawComps(); } return; }
       const dp = t.closest("[data-mr-drop]"); if (dp) { const s = S(); s.points = s.points.filter(p => p.id !== dp.dataset.mrDrop); ST.save(); rerender(); return; }
       if (t.closest("[data-mr-clear]")) { S().points = []; ST.save(); rerender(); return; }
-      if (t.closest("[data-mr-unsite]")) { delete S().sites[comm]; ST.save(); dcache.clear(); rerender(); return; }
     });
-    root.addEventListener("keydown", e => { if (e.target.id === "mrSearch" && e.key === "Enter") { e.preventDefault(); search(); } });
+    root.addEventListener("input", e => {
+      if (e.target.id === "mrPortSearch") filterList();
+      else if (e.target.id === "mrSearch") { const q = e.target.value.trim(); if (!q) showResults("mrSearch", ""); else listResults("mrSearch", localHits(q), `<div class="mr-res-note">Press Enter to search addresses and places too.</div>`); }
+    });
+    root.addEventListener("keydown", e => {
+      const id = e.target.id;
+      if (id === "mrSearch" || id === "mrPortSearch") {
+        if (e.key === "Enter") { e.preventDefault(); runSearch(id); }
+        else if (e.key === "Escape") { showResults(id, ""); }
+        else if (e.key === "ArrowDown") { const b = ($(id + "Res") || document.createElement("i")).querySelector(".mr-res"); if (b) { e.preventDefault(); b.focus(); } }
+        return;
+      }
+      const rs = e.target.closest && e.target.closest(".mr-res");
+      if (rs && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); const n = e.key === "ArrowDown" ? rs.nextElementSibling : rs.previousElementSibling; if (n && n.classList.contains("mr-res")) n.focus(); else if (e.key === "ArrowUp") { const inp = rs.closest(".mr-sbox").querySelector("input"); if (inp) inp.focus(); } return; }
+      const fly = e.target.closest && e.target.closest("[data-mr-fly]");
+      if (fly && e.target === fly && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flyTo(fly.dataset.mrFly); }
+    });
+    const hover = on => e => {
+      const f = e.target.closest && e.target.closest("[data-mr-fly]"); if (f && port) hotPin(port.byKey.get(f.dataset.mrFly), on);
+      const c = e.target.closest && e.target.closest("tr[data-mr-comp]"); if (c && siteMap) { hotPin(siteMap.comp[+c.dataset.mrComp], on); c.classList.toggle("is-hot", on); }
+    };
+    root.addEventListener("mouseover", hover(true)); root.addEventListener("mouseout", hover(false));
   }
   const api = U.shell({
     id: "marketResearchContent", value: VALUE, label: "Market Research", after: ["compAnalysisContent", "leadSummaryContent", "assetDirectoryContent"], optionAfter: ["companalysis", "leadsummary", "cashforecast", "amdashboard"],
@@ -18168,13 +18538,15 @@ const AM_MR = (() => {
       <div class="main-grid is-portfolio" id="mrProperty" style="display:none;">
         ${X.card("mrSiteCard", "Site &amp; Trade Area")}
         <hr class="home-divider">
+        ${X.card("mrCompsCard", "Comparable Communities", null, true)}
+        <hr class="home-divider">
         ${X.card("mrRingsCard", "Ring by Ring", null, true)}
         <hr class="home-divider">
         ${X.card("mrGrowthCard", "Growth Over the Next 5 Years")}
         <hr class="home-divider">
         ${X.card("mrCompareCard", "Compare Sites")}
       </div>`,
-    wire, render, onResize: () => { if (map) try { map.invalidateSize(); } catch (e) {} const h = $("mrGrowthChart"); if (comm !== "all" && lastGrowth && h) drawGrowth(h, lastGrowth.d, lastGrowth.A); }, onClose: () => { if (map) { try { map.remove(); } catch (e) {} map = null; } }
+    wire, render, onResize: () => { if (map) try { map.invalidateSize(); } catch (e) {} const h = $("mrGrowthChart"); if (comm !== "all" && lastGrowth && h) drawGrowth(h, lastGrowth.d, lastGrowth.A); }, onClose: () => { if (map) { try { map.remove(); } catch (e) {} map = null; } port = null; siteMap = null; }
   });
 
   /* ---------- the property page card (Overview) ---------- */

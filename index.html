@@ -16511,15 +16511,18 @@ tr.x3-click { cursor: pointer; }
        openCash, draws:[{ no, submitted, expected, funded, status,
        lines:{ hard, soft, ret, ir, od, reimb }, notes }] } } }
      AM_MARKET_ENDPOINT → GET ?lat=&lng=&rings=1,3,5 → { updatedAt,
-       source, rings:{ "1":{ pop, pop5, popGr5, ... }, "3":{...},
-       "5":{...} } }  (variable keys: AM_MR.VARS). The Worker holds
-       the SitesUSA REGIS Online API key; it never goes in this page.
+       vintage, source, rings:{ "1":{ pop, pop5, popGr5, ..., incBands:
+       [[low, high|null, households]] }, "3":{...}, "5":{...} } }
+       (variable keys: AM_MR.VARS), or { pending:true, retryAfter }
+       while SitesUSA's rate limit holds a site back (the page asks
+       again by itself). The Worker holds the SitesUSA REGIS Online API
+       key; it never goes in this page.
    Everything typed on these pages (a logged contract, a charge, a
    draw, a status, opening cash, a site pin) is kept in this browser.
    ============================================================ */
 const AM_CONTRACTS_ENDPOINT = null;   // e.g. "/am-contracts"
 const AM_DRAWS_ENDPOINT     = null;   // e.g. "/am-draws"
-const AM_MARKET_ENDPOINT    = null;   // e.g. "/am-sitesusa-trade-area"
+const AM_MARKET_ENDPOINT    = "/am-market";   // SitesUSA REGIS Online through the AM Worker; null = sample data
 
 /* ---------- shared helpers for the three pages ---------- */
 const AM_X3 = (() => {
@@ -16715,8 +16718,8 @@ const AM_CL = (() => {
       extras: [["Additional properties", "Per property, per month"], ["Custom surveys", "By quote"]], billed: [], notes: "" },
     { id: "corp-sitesusa", vendor: "SitesUSA · REGIS Online", service: "Market Mapping & Demographics", basis: "flat", rate: 850, start: "2026-02-01", termMo: 12, auto: true, renewMo: 12, notice: 60, esc: 0.03, owner: "Corporate · Asset Management",
       sow: ["REGIS Online seats", "Demographic reports and map shading (Applied Geographic Solutions data, refreshed every six months)", "Trade areas: rings, drive times and custom polygons", "Traffic counts, merchants, shopping centers and mobile visitation layers"],
-      extras: [["API access for automated research", "Confirm at the 12/15/26 meeting"], ["Additional seats", "Per seat, per year"], ["Custom data loads", "By quote"]], billed: [],
-      notes: "API meeting 12/15/2026: confirm whether API access is in the current subscription or an add-on, the call limits, and the variable list. Feeds Market Research once the AM Worker holds the API key." },
+      extras: [["API access for automated research (sold only with a Starter, Standard or Plus package)", "$3,400 a year"], ["Additional seats", "Per seat, per year"], ["Custom data loads", "By quote"]], billed: [],
+      notes: "API meeting 12/15/2026: the API is a $3,400-a-year add-on to a subscription package (Starter $2,600, Standard $4,700, Plus $6,600 a year). One-week API trial from 12/15/2026; it feeds Market Research through the AM Worker. SitesUSA says the subscription expires 1/13/2027: check this log's start date and rate against invoice #265903." },
     { id: "corp-m365", vendor: "Microsoft 365", service: "Email, Teams & Office", basis: "flat", rate: 6200, start: "2026-07-01", termMo: 12, auto: true, renewMo: 12, notice: 30, esc: 0, owner: "Corporate · IT",
       sow: ["Exchange email", "Teams", "SharePoint and OneDrive", "Office apps"], extras: [["Additional seats", "Per seat, per month"], ["Add-on licenses", "Per seat, per month"]], billed: [], notes: "" },
     { id: "corp-cloudflare", vendor: "Cloudflare", service: "AM Worker Hosting", basis: "flat", rate: 25, start: "2026-01-01", termMo: 1, auto: true, renewMo: 1, notice: 0, esc: 0, owner: "Corporate · Asset Management",
@@ -17814,13 +17817,26 @@ const AM_MR = (() => {
     return { rings: out, live: false, src: "Sample Data", asOf: "" };
   }
   const dcache = new Map();
+  /* SitesUSA answers one site every few seconds; a site still waiting
+     shows dashes and the page asks again on its own */
+  let retryT = null;
+  function retrySoon(sec) {
+    if (retryT) return;
+    retryT = setTimeout(() => { retryT = null; if (api.isOpen()) rerender(); else renderSnapIfShown(); }, Math.min(60, Math.max(8, sec || 15)) * 1000);
+  }
   function getDemo(lat, lng, k) {
     const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
     if (dcache.has(key)) return dcache.get(key);
     let p;
     if (AM_MARKET_ENDPOINT && typeof amWorkerReady === "function" && amWorkerReady() && typeof amLoad === "function") {
       p = amLoad(`${AM_MARKET_ENDPOINT}?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&rings=${RINGS.join(",")}`)
-        .then(j => j && j.rings ? { rings: j.rings, live: true, src: j.source || "SitesUSA REGIS Online", asOf: j.updatedAt || j.vintage || "" } : sampleDemo(lat, lng, k));
+        .then(j => {
+          if (j && j.rings) return { rings: j.rings, live: true, src: j.source || "SitesUSA REGIS Online", asOf: j.vintage || j.updatedAt || "" };
+          /* connected: a site without an answer shows dashes, never sample figures */
+          const pending = !!(j && j.pending);
+          if (pending) { dcache.delete(key); retrySoon(j.retryAfter); }
+          return { rings: {}, live: true, pending, failed: !pending, src: "SitesUSA REGIS Online", asOf: "" };
+        });
     } else p = Promise.resolve(sampleDemo(lat, lng, k));
     dcache.set(key, p);
     return p;
@@ -17833,11 +17849,19 @@ const AM_MR = (() => {
     try { const B = AM_FC.base(k), n = B.types.reduce((a, t) => a + t.N, 0); if (n) return B.types.reduce((a, t) => a + t.ask * t.N, 0) / n; } catch (e) {}
     return null;
   }
+  /* share of households earning at least t from SitesUSA's household income
+     bands: households spread evenly inside a band; the open top band thins out above its floor */
+  function bandsAbove(bands, t) {
+    if (!Array.isArray(bands) || !bands.length) return null;
+    let tot = 0, up = 0;
+    bands.forEach(([lo, hi, n]) => { if (!fin(n)) return; tot += n; if (hi == null) up += t <= lo ? n : n * (lo / t) ** 2; else if (t <= lo) up += n; else if (t < hi) up += n * (hi - t) / (hi - lo); });
+    return tot > 0 ? up / tot : null;
+  }
   function capacity(d, ask) {
     if (!d || !fin(ask)) return null;
-    const need = ask * 36;
-    return { ask, need, rti: d.medInc ? ask * 12 / d.medInc : null, vsRent: d.medRent ? ask / d.medRent - 1 : null,
-             qualAll: fin(d.hh) ? d.hh * above(need, d.medInc) : null, qualRent: fin(d.hh) && fin(d.renter) ? d.hh * d.renter * above(need, d.medInc * 0.65) : null };
+    const need = ask * 36, all = bandsAbove(d.incBands, need), rent = bandsAbove(d.incBands, need / 0.65);
+    return { ask, need, rti: d.medInc ? ask * 12 / d.medInc : null, vsRent: d.medRent ? ask / d.medRent - 1 : null, bands: fin(all),
+             qualAll: fin(d.hh) ? d.hh * (fin(all) ? all : above(need, d.medInc)) : null, qualRent: fin(d.hh) && fin(d.renter) ? d.hh * d.renter * (fin(rent) ? rent : above(need, d.medInc * 0.65)) : null };
   }
 
   /* ---------- Leaflet, loaded the first time a map is drawn ---------- */
@@ -17880,8 +17904,10 @@ const AM_MR = (() => {
     const list = (await Promise.all(X.keys().map(k => demoFor(k)))).filter(Boolean);
     const avg = {};
     RINGS.forEach(r => { const o = {}; VARS.forEach(([, key]) => { const v = list.map(d => d.rings[r] && d.rings[r][key]).filter(fin); o[key] = v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; }); avg[r] = o; });
-    return { list, avg, live: list.some(d => d.live) };
+    return { list, avg, live: list.some(d => d.live), pending: list.filter(d => d.pending).length, failed: list.filter(d => d.failed).length };
   }
+  /* a line for a footnote when some SitesUSA figures haven't arrived */
+  const waitNote = (pending, failed) => `${pending ? ` ${U.plural(pending, "site")} still loading from SitesUSA (it answers one site every few seconds); the page fills ${pending > 1 ? "them" : "it"} in by itself.` : ""}${failed ? ` SitesUSA didn't return figures for ${U.plural(failed, "site")}; they show dashes.` : ""}`;
   const ringChips = attr => `<span class="am-btn-seg-row">${RINGS.map(r => `<button type="button" class="am-btn-seg${ring() === r ? " on" : ""}" ${attr}="${r}">${r} Mile${r > 1 ? "s" : ""}</button>`).join("")}</span>`;
   const srcBadge = live => live ? "SitesUSA · REGIS Online" : X.SAMPLE;
 
@@ -17914,7 +17940,7 @@ const AM_MR = (() => {
          ${cols.map(c => { const f = VARS.find(x => x[1] === c)[3], hi = A && fin(A[c]) && fin(v[c]) && ["popGr5", "medInc", "bach"].includes(c) ? (v[c] > A[c] * 1.05 ? " is-positive" : v[c] < A[c] * 0.95 ? " is-negative" : "") : ""; return `<td class="excel-number${hi}" data-sort="${fin(v[c]) ? v[c] : ""}">${fmt(f, v[c])}</td>`; }).join("")}
          <td class="excel-number">${cap ? X.money0(cap.ask) : "—"}</td><td class="excel-number${cap && cap.rti > 0.3 ? " is-negative" : ""}" data-sort="${cap ? cap.rti : ""}">${cap ? pct1(cap.rti) : "—"}</td><td class="excel-number" data-sort="${cap ? cap.qualRent : ""}">${cap ? int0(cap.qualRent) : "—"}</td></tr>`).join("")}
          <tr class="excel-total"><td>Portfolio Average</td><td></td><td></td>${cols.map(c => `<td class="excel-number">${fmt(VARS.find(x => x[1] === c)[3], A[c])}</td>`).join("")}<td></td><td></td><td></td></tr></tbody>`,
-      `Green and red mark growth, income and education 5% above or below the portfolio average. ${P.live ? "Demographics: SitesUSA REGIS Online (Applied Geographic Solutions)." : "Demographics are sample data until the SitesUSA API is connected through the AM Worker; asking rents are the Weekly Tracker's."}`);
+      `Green and red mark growth, income and education 5% above or below the portfolio average. ${P.live ? `Demographics: SitesUSA REGIS Online (Applied Geographic Solutions)${(P.list.find(d => d.asOf) || {}).asOf ? `, ${esc(P.list.find(d => d.asOf).asOf)}` : ""}.${waitNote(P.pending, P.failed)}` : "Demographics are sample data until the SitesUSA API is connected through the AM Worker; asking rents are the Weekly Tracker's."}`);
     X.badge("mrScoreCardBadge", srcBadge(P.live), !P.live);
     const top = rows.slice(0, 3), rtiHi = rows.filter(x => x.cap && x.cap.rti > 0.3);
     U.story(api.root(), "Market Research", `${U.b(U.plural(P.list.length, "property", "properties"))} across ${U.b(int0(new Set(P.list.map(d => projects[d.k].market || projects[d.k].state)).size))} markets; inside ${r} mile${r > 1 ? "s" : ""}, the average site has ${U.b(int0(A.pop))} people growing ${U.b(pct1(A.popGr5))} over five years, with a median household income of ${U.b(X.money0(A.medInc))}.`,
@@ -17971,7 +17997,7 @@ const AM_MR = (() => {
     }
     X.fillFrozen("mrRingsCard", `<p class="am-lede">Every variable inside 1, 3 and 5 miles of the site, against the portfolio's average ${r}-mile ring. Change the ring above to change the comparison.</p>`,
       `<thead><tr><th>Variable</th><th>1 Mile</th><th>3 Miles</th><th>5 Miles</th><th>Portfolio, ${r} Mi</th><th>vs Portfolio</th></tr></thead><tbody>${body}</tbody>`,
-      `${d.live ? `Source: ${esc(d.src)}${d.asOf ? `, ${esc(d.asOf)}` : ""}.` : "Sample data until the SitesUSA API is connected through the AM Worker."} Households earning 3x our rent assume incomes spread like a typical U.S. area around the median (renters at about two-thirds of the overall median); SitesUSA's income bands replace the estimate once connected.`);
+      `${d.live ? `Source: ${esc(d.src)}${d.asOf ? `, ${esc(d.asOf)}` : ""}.${waitNote(d.pending ? 1 : 0, d.failed ? 1 : 0)}` : "Sample data until the SitesUSA API is connected through the AM Worker."} ${cap && cap.bands ? "Households earning 3x our rent come from SitesUSA's household income bands (renters assumed to earn about two-thirds of what all households do)." : "Households earning 3x our rent assume incomes spread like a typical U.S. area around the median (renters at about two-thirds of the overall median); SitesUSA's income bands replace the estimate once connected."}`);
     X.badge("mrRingsCardBadge", srcBadge(d.live), !d.live);
     /* growth and rent capacity */
     $("mrGrowthCardBody").innerHTML = `<p class="am-lede">Five-year growth inside each ring against the portfolio's average ${r}-mile ring (the dark tick). Growth in households is the renter pool's growth; income growth is what supports rent growth.</p><div id="mrGrowthChart"></div><div class="xp-readout" id="mrGrowthRead">Hover a bar to read it.</div>

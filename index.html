@@ -12280,7 +12280,7 @@ const AM_REFI = (() => {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const CARD_SEL = ".excel-card, .property-details, .rendering-section, .map-section, .project-header, .ps-project-header";
-  const PAGES = ["projectContent", "assetDirectoryContent", "leadSummaryContent", "compAnalysisContent", "refiContent", "cashForecastContent", "contractLogsContent", "loanDrawsContent", "marketResearchContent"];
+  const PAGES = ["projectContent", "assetDirectoryContent", "leadSummaryContent", "compAnalysisContent", "refiContent", "cashForecastContent", "contractLogsContent", "loanDrawsContent", "marketResearchContent", "capitalContent", "propertyTaxContent"];
   const BLOCKERS = ["egLoadingOverlay", "egAuthSpinnerOverlay", "egAuthOverlay", "projectLoadingOverlay"];
   const EASE = "cubic-bezier(.16,.84,.3,1)";
   const state = new WeakMap();          // card -> { wait, seen, rows, chart, tiles }
@@ -12308,7 +12308,7 @@ const AM_REFI = (() => {
     const ls = $("leadSummaryContent"), dir = $("assetDirectoryContent"), pc = $("projectContent");
     const cp = $("compAnalysisContent"), rf = $("refiContent");
     const fc = $("cashForecastContent"); if (shown(fc)) return "fc:" + (fc.dataset.view || "");
-    for (const id of ["contractLogsContent", "loanDrawsContent", "marketResearchContent"]) { const x = $(id); if (shown(x)) return id + ":" + (x.dataset.view || ""); }
+    for (const id of ["contractLogsContent", "loanDrawsContent", "marketResearchContent", "capitalContent", "propertyTaxContent"]) { const x = $(id); if (shown(x)) return id + ":" + (x.dataset.view || ""); }
     if (shown(cp)) return "cp:" + (cp.dataset.view || "");
     if (shown(rf)) return "rf:" + (rf.dataset.view || "");
     if (shown(ls)) return "ls";
@@ -16517,7 +16517,7 @@ const AM_PAGESTORY = (() => {
    property page. Cards, tables, tiles, chips, fields and charts are the
    dashboard's own; this adds the page padding, open detail rows, the forms
    and the map. */
-#contractLogsContent, #loanDrawsContent, #marketResearchContent { padding: 2rem 5%; animation: fadeIn 0.6s ease-in-out; }
+#contractLogsContent, #loanDrawsContent, #marketResearchContent, #capitalContent, #propertyTaxContent { padding: 2rem 5%; animation: fadeIn 0.6s ease-in-out; }
 #contractLogsContent .am-chart, #loanDrawsContent .am-chart, #marketResearchContent .am-chart, #drawsCashCard .am-chart { overflow: visible; }
 #clMain, #ldLanding, #ldProperty, #mrLanding, #mrProperty { margin-bottom: 4rem; }
 .x3-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin-bottom: 0.9rem; }
@@ -16670,7 +16670,7 @@ tr.x3-click { cursor: pointer; }
 @media (max-width: 1279px) { .mr-top { grid-template-columns: minmax(0, 1fr); } .mr-side .am-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mr-port { grid-template-columns: minmax(0, 1fr); } .mr-plist { height: 360px; } }
 @media (max-width: 1100px) { .x3-detail { grid-template-columns: minmax(0, 1fr); } .ld-top { grid-template-columns: minmax(0, 1fr); } .x3-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
-  #contractLogsContent, #loanDrawsContent, #marketResearchContent { font-size: 0.85rem; }
+  #contractLogsContent, #loanDrawsContent, #marketResearchContent, #capitalContent, #propertyTaxContent { font-size: 0.85rem; }
   .x3-form { grid-template-columns: minmax(0, 1fr); }
   .x3-form .x3-wide { grid-column: auto; }
   .ld-tiles, .mr-side .am-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -16678,7 +16678,7 @@ tr.x3-click { cursor: pointer; }
   .mr-sbox input { width: 100%; }
   .mr-map-port { height: 380px; }
 }
-@media (prefers-reduced-motion: reduce) { #contractLogsContent, #loanDrawsContent, #marketResearchContent { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #contractLogsContent, #loanDrawsContent, #marketResearchContent, #capitalContent, #propertyTaxContent { animation: none; } }
 </style>
 <script>
 /* ============================================================
@@ -18585,7 +18585,8 @@ const AM_MR = (() => {
   }
   const stars = n => { const r = Math.round(n || 0); return `<span class="mr-stars" aria-label="${fin(n) ? n.toFixed(1) : "no"} stars">${"★".repeat(r)}<span>${"★".repeat(Math.max(0, 5 - r))}</span></span>`; };
   function revHtml(c, i, j) {
-    const kp = items => `<div class="ap-lb-kpis ap-k4">${items.map(([l, v, sub, cls]) => `<div><span>${esc(l)}</span><strong class="${cls || ""}">${v}</strong>${sub ? `<em>${sub}</em>` : ""}</div>`).join("")}</div>`;
+    const tc = t => (typeof window.AM_TITLE_CASE === "function" ? window.AM_TITLE_CASE(String(t), true) : String(t));   // labels, not sentences
+    const kp = items => `<div class="ap-lb-kpis ap-k4">${items.map(([l, v, sub, cls]) => `<div><span>${esc(l)}</span><strong class="${cls || ""}">${tc(v)}</strong>${sub ? `<em>${tc(sub)}</em>` : ""}</div>`).join("")}</div>`;
     const sec = (title, html) => html ? `<section class="ap-lb-sec"><h4>${esc(title)}</h4>${html}</section>` : "";
     if (!j) return `<p class="ap-lb-lede">Reading ${esc(c.name)}'s Google reviews…</p>`;
     if (j.off) return `<p class="ap-lb-lede">Reviews come from Google through the AM Worker, which isn't connected on this page.</p>`;
@@ -18599,7 +18600,7 @@ const AM_MR = (() => {
     const recentVsAll = fin(avg) && fin(j.rating) ? avg - j.rating : null;
     const themes = (j.themes || []).filter(t => t.mentions);
     const good = themes.filter(t => t.pos > t.neg), bad = themes.filter(t => t.neg >= t.pos && t.neg > 0);
-    const chip = (t, cls) => `<span class="mr-rv-chip ${cls}" title="${esc(t.quotes.map(q => `“${q.text}”`).join("  "))}">${esc(t.theme)}<b>${t.mentions}</b></span>`;
+    const chip = (t, cls) => `<span class="mr-rv-chip ${cls}" title="${esc(t.quotes.map(q => `“${q.text}”`).join("  "))}">${esc(tc(t.theme))}<b>${t.mentions}</b></span>`;
     const lede = (() => {
       const bits = [];
       if (fin(j.rating)) bits.push(`${esc(c.name)} holds ${j.rating.toFixed(1)} stars across ${int0(j.count)} Google reviews.`);
@@ -18611,14 +18612,14 @@ const AM_MR = (() => {
     const ai = j.summary ? `<div class="mr-rv-ai"><p>${esc(j.summary.text)}</p><p class="mr-rv-disc">${esc(j.summary.disclosure)}${j.summary.reviewsUri ? ` · <a href="${esc(j.summary.reviewsUri)}" target="_blank" rel="noopener">Reviews on Google Maps</a>` : ""}${j.summary.flagUri ? ` · <a href="${esc(j.summary.flagUri)}" target="_blank" rel="noopener">Report this summary</a>` : ""}</p></div>` : "";
     const list = R.map(r => `<article class="mr-rv-item">
         <div class="mr-rv-who">${r.photo ? `<img src="${esc(r.photo)}" alt="" width="32" height="32" loading="lazy" referrerpolicy="no-referrer">` : `<span class="mr-rv-ph">${esc((r.author || "?").slice(0, 1))}</span>`}
-          <div>${r.authorUri ? `<a href="${esc(r.authorUri)}" target="_blank" rel="noopener">${esc(r.author)}</a>` : esc(r.author)}<small>${stars(r.rating)} · ${esc(r.when || (r.time ? U.mdy(U.parse(r.time.slice(0, 10))) : ""))}</small></div></div>
+          <div>${r.authorUri ? `<a href="${esc(r.authorUri)}" target="_blank" rel="noopener">${esc(r.author)}</a>` : esc(r.author)}<small>${stars(r.rating)} · ${esc(tc(r.when || (r.time ? U.mdy(U.parse(r.time.slice(0, 10))) : "")))}</small></div></div>
         ${r.text ? `<p class="mr-rv-text${r.text.length > 420 ? " is-long" : ""}">${esc(r.text)}</p>${r.text.length > 420 ? `<button type="button" class="mr-link" data-mr-more>Read the whole review</button>` : ""}` : `<p class="mr-rv-text mr-rv-none">A rating with no written review.</p>`}
       </article>`).join("");
     return `<p class="ap-lb-lede">${lede || "Google has no written reviews for this community yet."}</p>
       ${kp([["Google Rating", fin(j.rating) ? `${j.rating.toFixed(1)} ★` : "—", `${int0(j.count)} reviews in all`],
             ["Reviews Shown", fin(avg) ? `${avg.toFixed(1)} ★` : "—", `average of the ${int0(rated.length)} Google shares`],
             ["Overall Sentiment", mood, said ? `${int0(T.pos)} positive, ${int0(T.neg)} negative comments` : "", moodCls],
-            ["Latest Review", esc((R[0] && R[0].when) || "—"), R[0] && fin(R[0].rating) ? `${R[0].rating} stars` : ""]])}
+            ["Latest Review", esc((R[0] && R[0].when) || "—"), R[0] && fin(R[0].rating) ? `${R[0].rating} star${R[0].rating === 1 ? "" : "s"}` : ""]])}
       ${sec("Google's Summary", ai)}
       ${sec("What Comes Up", themes.length ? `<div class="mr-rv-themes">${good.length ? `<div><span class="mr-rv-lab">Praised</span>${good.map(t => chip(t, "is-good")).join("")}</div>` : ""}${bad.length ? `<div><span class="mr-rv-lab">Criticized</span>${bad.map(t => chip(t, "is-bad")).join("")}</div>` : ""}</div><p class="ap-lb-note">Each topic counts the sentences that mention it in these reviews; hover one for what was said.</p>` : "")}
       ${sec("Recent Reviews, Newest First", list || `<p class="ap-lb-note">No reviews yet.</p>`)}

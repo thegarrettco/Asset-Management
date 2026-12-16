@@ -2927,40 +2927,46 @@ const PROPERTY_REGISTRY = [
    entrataGroupId: Entrata property group ID (Box Score, Weekly Leasing,
    and the live columns of the cover leasing table). Aliases hold the
    Entrata property name where it differs from the directory name, so
-   rows from Entrata-fed Worker routes match the right property. */
+   rows from Entrata-fed Worker routes match the right property.
+   mapUrl holds the property's exact location (lat,lng) for its map and
+   the Market Research rings: the property website's Map & Directions
+   pin, the U.S. Census geocoder or the listing's map pin, checked
+   against the street address (12/16/2026). address: the street address
+   of a property without a verified pin yet; Market Research looks it up
+   on OpenStreetMap. A site pin placed on Market Research wins over both. */
 const PROPERTY_OVERRIDES = {
-  agaveranch: { entrataGroupId: 100034994 },
-  ara: { aliases: ["Ara Townhomes & Flats"], entrataGroupId: 100062661 },
-  citizenonconstitution: { aliases: ["The Citizen on Constitution"], entrataGroupId: 100082015 },
-  ebbtidevillasandflats: { aliases: ["Ebbtide Villas & Flats"], entrataGroupId: 100051003 },
-  garrettbaseline: { entrataGroupId: 100164762 },
-  garrettfillmore: { entrataGroupId: 100159641 },
-  garrettforum: { entrataGroupId: 100107078 },
-  garrettgateway: { entrataGroupId: 100139602 },
-  garrettharvestjunctionwest: { entrataGroupId: 100139603 },
-  garrettmesa: { entrataGroupId: 100107077 },
-  garrettnorthpowers: { entrataGroupId: 100164763 },
-  garrettparker: { entrataGroupId: 100159642 },
-  garrettpleasantgrove: { entrataGroupId: 100187525, location: "Rogers, Arkansas", city: "Rogers", state: "AR" },
+  agaveranch: { entrataGroupId: 100034994, mapUrl: "https://www.google.com/maps?q=33.542636,-112.278422&output=embed" },
+  ara: { aliases: ["Ara Townhomes & Flats"], entrataGroupId: 100062661, mapUrl: "https://www.google.com/maps?q=39.402199,-104.887094&output=embed" },
+  citizenonconstitution: { aliases: ["The Citizen on Constitution"], entrataGroupId: 100082015, mapUrl: "https://www.google.com/maps?q=38.867343,-104.685280&output=embed" },
+  ebbtidevillasandflats: { aliases: ["Ebbtide Villas & Flats"], entrataGroupId: 100051003, address: "2775 Drift Ln, Kissimmee, FL 34741" },
+  garrettbaseline: { entrataGroupId: 100164762, mapUrl: "https://www.google.com/maps?q=40.001415,-105.006490&output=embed" },
+  garrettfillmore: { entrataGroupId: 100159641, mapUrl: "https://www.google.com/maps?q=38.876249,-104.844971&output=embed" },
+  garrettforum: { entrataGroupId: 100107078, mapUrl: "https://www.google.com/maps?q=26.631419,-81.796338&output=embed" },
+  garrettgateway: { entrataGroupId: 100139602, address: "12300 Professional Park Dr, Fort Myers, FL 33913" },
+  garrettharvestjunctionwest: { entrataGroupId: 100139603, address: "245 Bountiful Ave, Longmont, CO 80501" },
+  garrettmesa: { entrataGroupId: 100107077, address: "1340 S 48th St, Mesa, AZ 85206" },
+  garrettnorthpowers: { entrataGroupId: 100164763, mapUrl: "https://www.google.com/maps?q=38.893988,-104.724517&output=embed" },
+  garrettparker: { entrataGroupId: 100159642, address: "15511 Belford Ave, Parker, CO 80134" },
+  garrettpleasantgrove: { entrataGroupId: 100187525, location: "Rogers, Arkansas", city: "Rogers", state: "AR", address: "1845 Midsummer St, Rogers, AR 72758" },
   knoxville: {
     aliases: ["Garrett Turkey Creek", "Knoxville", "Echelon Knoxville", "23-009"],
     entrataGroupId: 100139604,
     mapUrl: "https://www.google.com/maps?q=35.898323,-84.137452&output=embed"
   },
-  garrettuptown: { entrataGroupId: 100107079 },
-  jasperi: { entrataGroupId: 100089244 },
-  jasperii: { entrataGroupId: 100089245 },
-  lennoxatcopperleaf: { entrataGroupId: 100057149 },
-  liftatjordancreek: { entrataGroupId: 100063510 },
-  maevamodernapartments: { aliases: ["Maeva"], entrataGroupId: 100082016 },
-  maverick: { entrataGroupId: 100034995 },
-  rewindatcrest: { entrataGroupId: 100051005 },
-  stonemesa: { aliases: ["Stone Mesa Luxury Flats"], entrataGroupId: 100034997 },
-  theartifact: { aliases: ["The Artifact Townhomes"], entrataGroupId: 100089289 },
-  thebaldwin: { entrataGroupId: 100082014 },
-  thegallery: { entrataGroupId: 100098678 },
-  thenash: { aliases: ["The Nash Rosemount"], entrataGroupId: 100034996 },
-  thependant: { aliases: ["The Pendant Southlands"], entrataGroupId: 100089246 }
+  garrettuptown: { entrataGroupId: 100107079, mapUrl: "https://www.google.com/maps?q=33.350013,-111.841707&output=embed" },
+  jasperi: { entrataGroupId: 100089244, mapUrl: "https://www.google.com/maps?q=38.985770,-104.793100&output=embed" },
+  jasperii: { entrataGroupId: 100089245, mapUrl: "https://www.google.com/maps?q=38.985770,-104.793100&output=embed" },
+  lennoxatcopperleaf: { entrataGroupId: 100057149, mapUrl: "https://www.google.com/maps?q=39.637383,-104.729230&output=embed" },
+  liftatjordancreek: { entrataGroupId: 100063510, mapUrl: "https://www.google.com/maps?q=41.554163,-93.830255&output=embed" },
+  maevamodernapartments: { aliases: ["Maeva"], entrataGroupId: 100082016, mapUrl: "https://www.google.com/maps?q=28.198755,-82.397176&output=embed" },
+  maverick: { entrataGroupId: 100034995, mapUrl: "https://www.google.com/maps?q=39.624117,-86.083389&output=embed" },
+  rewindatcrest: { entrataGroupId: 100051005, mapUrl: "https://www.google.com/maps?q=38.928735,-104.804962&output=embed" },
+  stonemesa: { aliases: ["Stone Mesa Luxury Flats"], entrataGroupId: 100034997, address: "7190 Adelo Point, Colorado Springs, CO 80923" },
+  theartifact: { aliases: ["The Artifact Townhomes"], entrataGroupId: 100089289, address: "24400 E Patterson Pl, Aurora, CO 80016" },
+  thebaldwin: { entrataGroupId: 100082014, mapUrl: "https://www.google.com/maps?q=38.964207,-104.735115&output=embed" },
+  thegallery: { entrataGroupId: 100098678, mapUrl: "https://www.google.com/maps?q=39.575461,-104.732440&output=embed" },
+  thenash: { aliases: ["The Nash Rosemount"], entrataGroupId: 100034996, mapUrl: "https://www.google.com/maps?q=44.735824,-93.087473&output=embed" },
+  thependant: { aliases: ["The Pendant Southlands"], entrataGroupId: 100089246, mapUrl: "https://www.google.com/maps?q=39.610891,-104.708408&output=embed" }
 };
 
 /* Build the project map the page reads (same shape EG uses) */
@@ -17756,7 +17762,7 @@ const AM_MR = (() => {
     if (s.sites[k]) return { lat: s.sites[k][0], lng: s.sites[k][1], src: "set", note: "Pin placed here" };
     const m = String(P.mapUrl || "").match(/q=(-?\d+\.\d+),(-?\d+\.\d+)/);
     if (m) return { lat: +m[1], lng: +m[2], src: "map", note: "Property map pin" };
-    const o = s.osm[k]; if (o && fin(o.lat)) return { lat: o.lat, lng: o.lng, src: "osm", note: "OpenStreetMap match on the name · confirm" };
+    const o = s.osm[k]; if (o && fin(o.lat)) return { lat: o.lat, lng: o.lng, src: "osm", note: o.by === "address" ? `OpenStreetMap match on ${P.address} · confirm` : "OpenStreetMap match on the name · confirm" };
     const c = cityOf(k); if (c) return { lat: c[0], lng: c[1], src: "city", note: `${P.city} city center · approximate` };
     return null;
   }
@@ -17765,17 +17771,40 @@ const AM_MR = (() => {
   async function findOnMap(k) {
     const s = S(), P = projects[k] || {}, o = s.osm[k], c = cityOf(k);
     if (!c || s.sites[k] || /q=-?\d/.test(P.mapUrl || "") || finding.has(k)) return false;
-    if (o && (fin(o.lat) || (o.miss && Date.now() - o.miss < 7 * 864e5))) return false;
+    const addr = P.address || "";                                       // a street address on file: look that up first (once, even if a name match is cached)
+    if (o && (o.addr || "") === addr && (fin(o.lat) || (o.miss && Date.now() - o.miss < 7 * 864e5))) return false;
     finding.add(k);
     try {
-      const q = `${P.name}, ${P.city}, ${P.state}`;
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=us&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
-      const j = r.ok ? await r.json() : [];
-      const hit = (j || []).map(x => ({ lat: +x.lat, lng: +x.lon, name: x.display_name })).find(x => fin(x.lat) && miles([x.lat, x.lng], c) < 20);
-      s.osm[k] = hit ? { lat: hit.lat, lng: hit.lng, name: hit.name } : { miss: Date.now() };
+      let hit = null, by = null;
+      for (const [q, kind] of [[addr, "address"], [`${P.name}, ${P.city}, ${P.state}`, "name"]]) {
+        if (!q) continue;
+        if (by) await new Promise(r => setTimeout(r, 1100));             // OpenStreetMap asks for one lookup a second
+        by = kind;
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=us&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
+        const j = r.ok ? await r.json() : [];
+        hit = (j || []).map(x => ({ lat: +x.lat, lng: +x.lon, name: x.display_name })).find(x => fin(x.lat) && miles([x.lat, x.lng], c) < 20);
+        if (hit) break;
+      }
+      s.osm[k] = hit ? { lat: hit.lat, lng: hit.lng, name: hit.name, by, addr } : { miss: Date.now(), addr };
       ST.save();
       return !!hit;
     } catch (e) { return false; } finally { finding.delete(k); }
+  }
+  /* Properties with only a street address on file: look each up once
+     (one a second), then redraw the portfolio map with them in place */
+  let findingAll = false;
+  async function findAllOnMap() {
+    if (findingAll) return; findingAll = true;
+    let found = false;
+    try {
+      for (const k of X.keys()) {
+        const P = projects[k] || {}, o = S().osm[k];
+        if (!P.address || S().sites[k] || /q=-?\d/.test(P.mapUrl || "") || (o && (o.addr || "") === P.address)) continue;
+        if (await findOnMap(k)) found = true;
+        await new Promise(r => setTimeout(r, 1100));
+      }
+    } finally { findingAll = false; }
+    if (found && comm === "all" && api.isOpen()) rerender();
   }
   async function geocode(q) {
     const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/json" } });
@@ -17879,7 +17908,8 @@ const AM_MR = (() => {
     }).catch(e => { leafletP = null; throw e; });
     return leafletP;
   }
-  const TILES = ["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }];
+  /* Street map from OpenStreetMap (free, no key). CARTO's tiles began requiring an API key. */
+  const TILES = ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }];
   const pin = (L, cls, txt, size = 26) => L.divIcon({ className: "mr-pin-wrap", html: `<div class="mr-pin ${cls}">${esc(txt)}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
   let map = null, mapHost = null;
   function newMap(L, host) {
@@ -17915,7 +17945,7 @@ const AM_MR = (() => {
   async function renderLanding(my) {
     const P = await portfolio(); if (my !== token) return;
     const r = ring(), A = P.avg[r];
-    X.badge("mrMapCardBadge", "OpenStreetMap · CARTO", false);
+    X.badge("mrMapCardBadge", "OpenStreetMap", false);
     $("mrMapCardBody").innerHTML = `<p class="am-lede">Every property on the map. Click a pin to open its trade area; properties in the same city share a pin until their exact site is placed. ${P.list.filter(d => exact(d.site)).length} of ${P.list.length} sites are placed exactly; the rest sit at an OpenStreetMap match or their city center.</p>
       <div class="mr-map" id="mrPortMap"></div>`;
     try {
@@ -17929,7 +17959,7 @@ const AM_MR = (() => {
           .bindPopup(`<div class="mr-pop">${g.map(d => `<div><strong>${esc(projects[d.k].name)}</strong><br><span>${esc(projects[d.k].location || "")} · ${int0(projects[d.k].units)} homes</span><br><button type="button" class="am-btn" data-xp-pick="${esc(d.k)}">Open Trade Area</button></div>`).join("")}</div>`);
       });
       if (pts.length) m.fitBounds(pts, { padding: [30, 30] });
-      setTimeout(() => m.invalidateSize(), 400);
+      setTimeout(() => { if (map === m) try { m.invalidateSize(); } catch (e) {} }, 400);   // the map may have been redrawn since
     } catch (e) { console.error("[AM market map]", e); mapFallback($("mrPortMap"), null); }
     const cols = ["pop", "popGr5", "hh", "hhSize", "medInc", "avgInc", "medAge", "bach", "blue", "medVal", "medRent", "renter", "retail"];
     const rows = P.list.map(d => ({ d, v: d.rings[r] || {}, cap: capacity(d.rings[r], askOf(d.k)) })).sort((a, c) => (c.v.popGr5 || 0) - (a.v.popGr5 || 0));
@@ -18023,7 +18053,7 @@ const AM_MR = (() => {
       L.marker(ll, { icon: pin(L, "is-site", "★", 28), zIndexOffset: 1000 }).addTo(m).bindTooltip(projects[k].name);
       m.fitBounds(circles[Math.min(RINGS.length - 1, RINGS.indexOf(r) + (r === 5 ? 0 : 1))].getBounds(), { padding: [10, 10] });
       m.on("click", e => onMapClick(k, e.latlng.lat, e.latlng.lng));
-      setTimeout(() => m.invalidateSize(), 400);
+      setTimeout(() => { if (map === m) try { m.invalidateSize(); } catch (e) {} }, 400);   // the map may have been redrawn since
       host.classList.toggle("is-placing", mode === "site");
     } catch (e) { console.error("[AM market map]", e); mapFallback(host, k); }
   }
@@ -18088,7 +18118,7 @@ const AM_MR = (() => {
     if (k === "all") {
       $("mrSubtitle").textContent = "Demographics, Growth & Rent Capacity Around Every Site";
       X.subnav("Market Research", [["Map", "mrMapCard"], ["Scorecard", "mrScoreCard"]]);
-      renderLanding(my).then(after).catch(e => console.error("[AM market]", e));
+      renderLanding(my).then(after).then(() => findAllOnMap()).catch(e => console.error("[AM market]", e));
     } else {
       $("mrSubtitle").textContent = `${projects[k].name}${projects[k].location ? ` · ${projects[k].location}` : ""}`;
       X.subnav("Market Research", [["Site & Trade Area", "mrSiteCard"], ["Ring by Ring", "mrRingsCard"], ["Growth", "mrGrowthCard"], ["Compare Sites", "mrCompareCard"]]);

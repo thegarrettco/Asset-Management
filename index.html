@@ -18009,7 +18009,7 @@ const AM_MR = (() => {
   function newMap(L, host) {
     if (map) { try { map.remove(); } catch (e) {} map = null; }
     host.innerHTML = ""; mapHost = host;
-    const m = L.map(host, { scrollWheelZoom: false, zoomControl: true, attributionControl: true, zoomSnap: 0.5 });
+    const m = L.map(host, { scrollWheelZoom: false, zoomControl: true, attributionControl: true, zoomSnap: 0.25 });
     L.tileLayer(TILES[0], TILES[1]).addTo(m);
     const wheel = () => { try { m.scrollWheelZoom.enable(); } catch (e) {} };   // the wheel zooms once the map is clicked, not while scrolling the page
     m.once("mousedown", wheel); m.once("focus", wheel);
@@ -18269,7 +18269,7 @@ const AM_MR = (() => {
       S().points.forEach((p, i) => items.push({ mk: L.marker([p.lat, p.lng], { icon: mark(L, "is-point", LETTER(i), p.label), riseOnHover: true }).addTo(m)
         .bindPopup(`<div class="mr-pop"><div><strong>${LETTER(i)}. ${esc(p.label)}</strong><br><span>${miles([p.lat, p.lng], ll).toFixed(1)} mi from ${esc(projects[k].name)} · in Compare Sites</span><br><button type="button" class="mr-link" data-mr-drop="${esc(p.id)}">Remove this point</button></div></div>`), ll: [p.lat, p.lng], lab: p.label, r: 10, pri: 1 }));
       items.unshift({ mk: L.marker(ll, { icon: mark(L, "is-site", "★", projects[k].name), zIndexOffset: 1000 }).addTo(m), ll, lab: projects[k].name, r: 12, pri: 0 });
-      m.fitBounds(circles[Math.min(RINGS.length - 1, RINGS.indexOf(r) + (r === 5 ? 0 : 1))].getBounds(), { padding: [10, 10], animate: false });   // no animation: a redraw mid-zoom would trip Leaflet
+      m.fitBounds(circles[RINGS.indexOf(r)].getBounds().pad(0.04), { padding: [8, 8], animate: false });   // frame the ring picked; no animation: a redraw mid-zoom would trip Leaflet
       let closedAt = 0;
       m.on("popupclose", () => { closedAt = Date.now(); });
       m.on("click", e => { if (Date.now() - closedAt < 400) return; addPoint(e.latlng.lat, e.latlng.lng, `Point at ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`); });   // a click that only closed a popup adds nothing

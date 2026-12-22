@@ -16200,7 +16200,7 @@ const AM_STORY = (() => {
     return card("Operations", lede, pts);
   }
 
-  const PROP = { overview: propOverview, leasing: propLeasing, pricing: propPricing, renewals: propRenewals, finance: propFinance, ops: propOps };
+  const PROP = { overview: propOverview, leasing: propLeasing, pricing: propPricing, renewals: propRenewals, finance: propFinance, ops: propOps, plan: k => AM_PLAN.storyProp(k) };
 
   /* ---------------- the portfolio (home page, filtered) ---------------- */
   function port(keys) {
@@ -16278,7 +16278,7 @@ const AM_STORY = (() => {
     if (ut.length) { const e = ut.reduce((a, u) => a + u.ws + u.trash, 0), bl = ut.reduce((a, u) => a + u.ws_billed + u.trash_billed, 0); pts.push(`Utilities at properties 80%+ occupied: ${b(pct(bl / e, 0))} billed back Jan–Oct, ${kmoney(e - bl)} not recovered.`); }
     return card("Operations", lede, pts);
   }
-  const HOME = { overview: homeOverview, leasing: homeLeasing, finance: homeFinance, ops: homeOps };
+  const HOME = { overview: homeOverview, leasing: homeLeasing, finance: homeFinance, ops: homeOps, plan: keys => AM_PLAN.storyHome(keys) };
 
   /* ---------------- placing it ---------------- */
   function renderAM() {
@@ -19721,14 +19721,14 @@ const AM_PLAN = (() => {
     else if (occ.length) { ip = occ.reduce((a, u) => a + u[5], 0) / occ.length; ipSrc = `Rent roll, ${mdy(pd(AMT.META.rrPull))}`; }
     if (P && P.inask && P.inask.review) ipNote = P.inask.review;
     else if (!peg && rrN && t.occ * N > 5 && rrN < 0.85 * t.occ * N) ipNote = `The rent roll carries rent on ${occ.length} of ${Math.round(t.occ * N)} occupied homes`;
-    const W = P && P.weekly, mi = W && W.metrics.find(m => m.l === "Move-ins"), mo = W && W.metrics.find(m => m.l === "Move-outs"), bmr = W && W.metrics[0];
+    const W = P && P.weekly, mi = W && W.metrics.find(m => m.l === "Move-ins"), mo = W && W.metrics.find(m => m.l === "Move-outs"), gained = peg && W && W.metrics.find(m => m.l === "Total Leases Gained"), bmr = W && W.metrics[0];
     const wi = d => W ? W.weeks.indexOf(d) : -1;
     const lastB = bmr ? [...bmr.tot].reverse().find(fin) : null, ratio = lastB && avgMkt ? avgMkt / lastB : 1;
     D.forEach((d, i) => {
       const e = pd(d), from = new Date(e - 6 * DAY), sg = t.sign.filter(s => { const x = pd(s[2]); return x >= from && x <= e; });
       const nl = sg.filter(s => s[7] === 1), wf = nl.filter(s => s[3] > 0 && fin(s[4])).map(s => (s[3] - s[4]) / s[3] * (s[6] || 12) * 4.333);
       const j = wi(d), v = a => fin(a[i]) ? a[i] * N : null, hasSig = t.sign.length && e >= new Date(pd(t.sign[t.sign.length - 1][2]).getTime() - DAY);
-      out.push({ d: e, iso: d, occ: v(t.trend.occ), leased: v(t.trend.leased), net: v(t.trend.trend), nl: hasSig ? nl.length : null, ren: hasSig ? sg.length - nl.length : null,
+      out.push({ d: e, iso: d, occ: v(t.trend.occ), leased: v(t.trend.leased), net: v(t.trend.trend), nl: gained ? (j >= 0 && fin(gained.tot[j]) ? gained.tot[j] : null) : hasSig ? nl.length : null, ren: hasSig ? sg.length - nl.length : null,
         wfN: wf.length, wfS: wf.reduce((a, b) => a + b, 0), mi: j >= 0 && mi ? mi.tot[j] : null, mo: j >= 0 && mo ? mo.tot[j] : null, bmr: j >= 0 && bmr ? bmr.tot[j] : null, mkt: j >= 0 && bmr && fin(bmr.tot[j]) ? bmr.tot[j] * ratio : null });
     });
     if (live) { const L = out[out.length - 1]; if (pd(live.asOf) > L.d) out.push(Object.assign({}, L, { d: pd(live.asOf), iso: live.asOf, occ: live.occ, leased: live.leased, net: live.net, nl: null, ren: null, wfN: 0, wfS: 0, mi: null, mo: null })); }
@@ -19749,13 +19749,15 @@ const AM_PLAN = (() => {
     const p = plan(k), W = weeks(k); if (!p || !W) return null;
     const L = W.last, i = monthOf(L.d), u = uVal(L), pre = L.d <= START;
     const path = c => unitsAt(p, c, L.d), l4 = W.rows.slice(-4);
-    const nl4 = l4.every(w => fin(w.nl)) ? l4.reduce((a, w) => a + w.nl, 0) * 52 / 12 / 4 : null;
+    /* new leases can't be fewer than the net gain in leased homes, so a log that is short of it gives way to it */
+    const w5 = W.rows[W.rows.length - 5], logged = l4.every(w => fin(w.nl)) ? l4.reduce((a, w) => a + w.nl, 0) : null, grew = w5 && fin(L.leased) && fin(w5.leased) ? Math.round(L.leased - w5.leased) : null;
+    const nlUp = logged != null && grew != null && grew > logged, nl4 = logged == null ? null : (nlUp ? grew : logged) * 52 / 12 / 4;
     const wfN = l4.reduce((a, w) => a + w.wfN, 0), wf4 = wfN ? l4.reduce((a, w) => a + w.wfS, 0) / wfN : null;
     const occP = fin(L.occ) ? L.occ / W.N : null, allow = occP != null && occP >= p.thr ? p.wkAt : p.wkBelow;
     const inc = fin(W.ip) && fin(L.net) ? W.ip * L.net : null;
     const closed = DATA.months.map((_, j) => j).filter(j => { const a = actual(k, j); return ["nri", "exp", "noi", "eq"].some(f => fin(a[f])); });
     const lastC = closed.length ? closed[closed.length - 1] : null;
-    return { k, p, W, L, i, u, pre, path, g: gradeU(u, path("base"), path("worst")), nl4, pace: p.base.nl[i], wf4, wfN, allow, occP, inc, closed, lastC,
+    return { k, p, W, L, i, u, pre, path, g: gradeU(u, path("base"), path("worst")), nl4, nlUp, logged, grew, pace: p.base.nl[i], wf4, wfN, allow, occP, inc, closed, lastC,
       rent: W.avgMkt, rentG: gradeP(W.avgMkt, rentAt(p, "base", L.d), TOL_RENT), incG: W.ipNote ? "na" : gradeP(inc, schedAt(p, "base", L.d), TOL_MONEY) };
   }
   const M$ = { nri: "Net Rental Income", exp: "Operating Expenses", noi: "NOI", eq: "Equity Called" };
@@ -19846,6 +19848,7 @@ const AM_PLAN = (() => {
     X.badge("scenBoardCardBadge", tag(k), false);
     X.fillFrozen("scenBoard", "", scoreboard(k, r), ps(`${view.units === "net" ? "<strong>Homes</strong> are occupied plus pre-leased, less notices (the tracker’s % Trend), because that is how the models set their starting point." : "<strong>Homes</strong> are occupied, as in the Jasper I tracker. The models start from occupied plus pre-leased, less notices, so a lease-up reads low here and a stabilized property a few homes high."} Status: Ahead at +${TOL} homes or more, On Base within ${TOL}, Behind otherwise, and Below Worst when also under the worst path (possible once the paths separate in January). Rents within 1% and dollars within 2% read On Base.`,
         `<strong>Rents</strong>: average market rent across all homes on the rent roll. <strong>Income</strong>: average contract rent (${esc(W.ipSrc || "not on file")}) times the homes above, before concessions, against the same line in the model.${W.ipNote ? ` ${esc(W.ipNote)}.` : ""}`,
+        r.nlUp ? `New leases a month uses the ${r.grew}-home rise in leased homes over four weeks, because the lease log shows only ${r.logged}.` : "",
         `Paths: ${esc(DATA.source)}, ${["best", "base", "worst"].map(c => `${c} ${p.ver[c]}`).join(", ")}.${p.warn ? ` <strong>Check:</strong> ${esc(p.warn)}` : " 24-month equity ties to the master deal schedule."}`));
   }
   function scoreboard(k, r) {
@@ -19879,7 +19882,7 @@ const AM_PLAN = (() => {
     X.fillFrozen("scenWeekly", "", `<thead><tr>${["Week Ending", "Occupied", "Leased", "Net of Notices", "New Leases", "Move-Outs", "Renewals", "Weeks Free", "Market Rent", "Best", "Base", "Worst", "vs Base", "Status", "Allowed Weeks"].map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
       rows.map(w => { const b = unitsAt(p, "base", w.d), v = uVal(w), g = gradeU(v, b, unitsAt(p, "worst", w.d)), o = fin(w.occ) ? w.occ / W.N : null;
         return `<tr><td class="excel-row-label">${mdy(w.d)}</td>${num(int0(w.occ))}${num(int0(w.leased))}${num(int0(w.net))}${num(fin(w.nl) ? w.nl : "—")}${num(fin(w.mo) ? w.mo : "—")}${num(fin(w.ren) ? w.ren : "—")}${num(w.wfN ? (w.wfS / w.wfN).toFixed(1) : "—")}${num(fin(w.bmr) ? money0(w.bmr) : "—")}${["best", "base", "worst"].map(c => num(unitsAt(p, c, w.d).toFixed(0))).join("")}${num(sU(v - b), cls(g))}<td class="excel-number">${chip(g)}</td>${num(o == null ? "—" : o >= p.thr ? p.wkAt : p.wkBelow)}</tr>`; }).join("") +
-      `</tbody>`, ps("Fills itself from the weekly tracker, Box Score and rent roll; nothing to type. A dash means that week’s source has no figure. Market rent is the tracker’s base rent, before unit premiums. Weeks through 12/31/26 are measured against the models’ starting point."));
+      `</tbody>`, ps("Fills itself from the weekly tracker, Box Score and rent roll; nothing to type. A dash means that week’s source has no figure. Pegasus new leases are the tracker’s weekly count, because their lease log posts weeks late. Market rent is the tracker’s base rent, before unit premiums. Weeks through 12/31/26 are measured against the models’ starting point."));
   }
   function monthlyCard(k, r) {
     const { p } = r, F = ["nri", "exp", "noi", "eq"];
@@ -19919,13 +19922,47 @@ const AM_PLAN = (() => {
       `<thead><tr>${COLS.map(([q, l]) => `<th data-pl="sort" data-v="${q}" style="cursor:pointer;user-select:none;" aria-sort="${q === col ? (dir === "asc" ? "ascending" : "descending") : "none"}">${l}${q === col ? (dir === "asc" ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>` +
       L.map(x => { const r = x.r, pg = fin(x.pace) ? (x.pace >= x.pp * 0.9 ? "am-pos" : "am-neg") : ""; return `<tr><td class="excel-row-label"><a class="excel-link" href="#" data-project="${r.k}" data-pl-open="1">${esc(x.name)}</a></td><td class="excel-number">${chip(r.g)}</td>${num(int0(x.u), "ap-now")}${num(int0(x.b))}${num(sU(x.gap), cls(r.g))}${num(int0(x.best))}${num(int0(x.worst))}${num(fin(x.pace) ? x.pace.toFixed(1) : "—", pg)}${num(x.pp.toFixed(1))}${num(sP(x.rent), cls(r.rentG))}${num(sP(x.inc), cls(r.incG))}${num(money0(x.exp))}${num(fin(x.wf) ? x.wf.toFixed(1) : "—", fin(x.wf) ? (x.wf <= x.wa + 0.05 ? "am-pos" : "am-neg") : "")}${num(x.wa)}${num(money0(x.e1))}${num(money0(x.e2))}${num(money0(x.e3))}</tr>`; }).join("") +
       `<tr class="excel-total"><td class="excel-row-label">In view (${L.length})</td><td></td>${num(int0(sum("u")))}${num(int0(sum("b")))}${num(sU(gap))}${num(int0(sum("best")))}${num(int0(sum("worst")))}${num(sum("pace").toFixed(1))}${num(sum("pp").toFixed(1))}<td></td><td></td>${num(money0(sum("exp")))}<td></td><td></td>${num(money0(sum("e1")))}${num(money0(sum("e2")))}${num(money0(sum("e3")))}</tr></tbody>`,
-      ps(`${view.units === "net" ? "Homes are occupied plus pre-leased, less notices, the way the models count their starting point." : "Homes are occupied, as in the Jasper I tracker; lease-ups read low because the models count pre-leased homes."} Best, Base and Worst are the same until January, when the paths begin. Expenses are the base plan for ${mon(R[0].i)} until that month closes. Click a property for its detail.`));
+      ps(`${view.units === "net" ? "Homes are occupied plus pre-leased, less notices, the way the models count their starting point." : "Homes are occupied, as in the Jasper I tracker; lease-ups read low because the models count pre-leased homes."} Best, Base and Worst are the same until January, when the paths begin. Expenses are the base plan for ${mon(R[0].i)} until that month closes. Leases a month uses the lease log, or the rise in leased homes where the log is short of it. Click a property for its detail.`));
     X.badge("scenCoverChartCardBadge", tag(R[0].k), false);
     $("scenCoverChartCardBody").innerHTML = `<div class="ap-controls">${seg("cm", view.cm, METRICS)}</div><div class="ap-controls">${seg("cspan", view.cspan, SPANS)}</div><div class="pl-chart" id="scenCoverHost"></div>${legend}` + foot(`Sum of the ${R.length} properties in view; market rent is weighted by homes. Financial actuals show for a month once every property in view has closed it.`);
     drawChart($("scenCoverHost"), ckeys, view.cm, view.cspan);
   }
   const curKey = () => { const s = $("projectSelector"); return s && s.value !== "tgcportfolio" ? s.value : null; };
-  const refresh = () => { const k = curKey(); if (k) renderProperty(k); else if (ckeys.length) renderCover(ckeys); };
+  const refresh = () => { const k = curKey(); if (k) renderProperty(k); else if (ckeys.length) renderCover(ckeys); if (typeof AM_STORY !== "undefined") AM_STORY.renderAM(); };
+
+  /* ---------- the overview at the top of the tab, written with AM_STORY's own card and wording ---------- */
+  const GW = { ahead: "ahead of base", on: "on base", behind: "behind base", worst: "below the worst case", na: "not reporting yet" };
+  const ahead = i => Math.min(23, i + 2), endTxt = i => mdy(ENDS[i]), usd = v => AM_VIZ.kmoney(v), side = (v, b, tol) => { const x = v / b - 1; return Math.abs(x) < tol ? "in line with" : `${Math.abs(x * 100).toFixed(1)}% ${x > 0 ? "above" : "below"}`; };
+  const eqOf = (p, c) => p[c].eq.reduce((a, v) => a + v, 0), eqTxt = (b0, b1, b2) => `Equity over 24 months: ${usd(b0)} in the best case, <strong>${usd(b1)}</strong> in the base and ${usd(b2)} in the worst.`;
+  function storyProp(k) {
+    const r = plan(k) && read(k), S = AM_STORY, b = S.b; if (!r) return S.card("Plan vs Actual", `No scenario models are on file for ${esc(NAME(k))} yet.`, []);
+    const { p, L, W, u } = r, bs = r.path("base"), hm = view.units === "occ" ? "homes occupied" : "homes leased, net of notices", pts = [];
+    const lede = `${b(esc(NAME(k)))} is ${b(GW[r.g])}${r.pre ? " heading into January" : ""}: ${b(int0(u))} ${hm}, against ${int0(bs)} ${r.pre ? "where the models start" : "in the base case"}.${fin(r.nl4) ? ` It is signing ${b(r.nl4.toFixed(1))} new leases a month; the base case needs ${r.pace.toFixed(1)}.` : ""}`;
+    const j = ahead(r.i), t = p.base.occ[j], d = Math.round(t - u);
+    pts.push(`By ${endTxt(j)} the base case has ${b(`${int0(t)} homes`)}, ${d > 0 ? `${d} more than today` : d < 0 ? `${-d} fewer than today` : "the same as today"}; best is ${int0(p.best.occ[j])} and worst is ${int0(p.worst.occ[j])}.`);
+    const rb = rentAt(p, "base", L.d); if (fin(r.rent) && rb) pts.push(`Average market rent is ${b(money0(r.rent))}, ${side(r.rent, rb, TOL_RENT)} the base case’s ${money0(rb)}.`);
+    const ib = schedAt(p, "base", L.d); if (W.ipNote) pts.push(`Income is not graded this week: ${esc(S.end(W.ipNote.charAt(0).toLowerCase() + W.ipNote.slice(1)))}`); else if (fin(r.inc) && ib) pts.push(`Contract rent runs ${b(`${money0(r.inc)} a month`)} before concessions, ${side(r.inc, ib, TOL_MONEY)} base.`);
+    if (fin(r.wf4)) pts.push(`New leases averaged ${b(`${r.wf4.toFixed(1)} weeks free`)} over four weeks; the model allows ${r.allow} at this occupancy.`);
+    const lc = r.lastC, ea = lc != null ? actual(k, lc).exp : null;
+    pts.push(fin(ea) ? `${mon(lc)} expenses closed at ${b(money0(ea))}, ${s$(ea - p.base.exp[lc])} against base.` : `Base expenses for ${mon(r.i)} are ${b(money0(p.base.exp[r.i]))}; the first actual arrives when that month closes.`);
+    pts.push(eqTxt(eqOf(p, "best"), eqOf(p, "base"), eqOf(p, "worst")));
+    return S.card("Plan vs Actual", lede, pts);
+  }
+  function storyHome(keys) {
+    const S = AM_STORY, b = S.b, R = keys.filter(plan).map(read).filter(Boolean); if (!R.length) return S.card("Plan vs Actual", "No properties match these filters.", []);
+    const c = g => R.filter(r => r.g === g), gap = r => r.u - r.path("base"), sum = f => R.reduce((a, r) => a + (f(r) || 0), 0), tot = Math.round(sum(gap)), pre = R[0].pre, i = R[0].i, pts = [];
+    const nm = (l, f) => S.listAnd(l.slice(0, 3).map(r => `${esc(NAME(r.k))} (${f(r)})`)), low = c("behind").concat(c("worst"));
+    const lede = `${b(S.n_(R.length, "property", "properties"))} ${pre ? "heading into January" : "against the base case"}: ${b(c("ahead").length)} ahead, ${c("on").length} on base and ${b(low.length)} behind${c("worst").length ? `, ${c("worst").length} of them below the worst case` : ""}. Together they are ${tot === 0 ? "level with base" : `${b(S.n_(Math.abs(tot), "home"))} ${tot > 0 ? "ahead of" : "behind"} ${pre ? "where the models start" : "base"}`}.`;
+    if (low.length) pts.push(`Furthest behind: ${nm(low.sort((x, y) => gap(x) - gap(y)), r => sU(gap(r)))}.`);
+    const up = c("ahead").sort((x, y) => gap(y) - gap(x)); if (up.length) pts.push(`Furthest ahead: ${nm(up, r => sU(gap(r)))}.`);
+    const pc = R.filter(r => fin(r.nl4)), slow = pc.filter(r => r.nl4 < r.pace * 0.9).sort((x, y) => (x.nl4 - x.pace) - (y.nl4 - y.pace));
+    if (pc.length) pts.push(slow.length ? `${b(`${slow.length} of ${pc.length}`)} are signing leases slower than the base case needs; widest gaps at ${nm(slow, r => `${r.nl4.toFixed(1)} a month vs ${r.pace.toFixed(1)}`)}.` : "Every property reporting is signing leases at or above base pace.");
+    const j = ahead(i), t = sum(r => r.p.base.occ[j]), now = sum(r => r.u), d = Math.round(t - now);
+    pts.push(`By ${endTxt(j)} the base case has ${b(`${int0(t)} homes`)}, ${d >= 0 ? `${int0(d)} more` : `${int0(-d)} fewer`} than today’s ${int0(now)}.`);
+    const rl = R.filter(r => r.rentG === "behind").length, rh = R.filter(r => r.rentG === "ahead").length; pts.push(`Market rents are above base at ${rh}, below at ${rl} and in line at ${R.length - rl - rh}.`);
+    pts.push(eqTxt(sum(r => eqOf(r.p, "best")), sum(r => eqOf(r.p, "base")), sum(r => eqOf(r.p, "worst"))));
+    return S.card("Plan vs Actual", lede, pts);
+  }
 
   async function publish(k) {
     const token = window.prompt("Admin token (the Worker’s ADMIN_TOKEN) to publish these month-end actuals to everyone:"); if (!token) return;
@@ -19951,7 +19988,7 @@ const AM_PLAN = (() => {
   let rt = null; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if ($("scenChartHost")?.offsetParent) drawChart($("scenChartHost"), [curKey()], view.metric, view.span); if ($("scenCoverHost")?.offsetParent) drawChart($("scenCoverHost"), ckeys, view.cm, view.cspan); }, 120); });
   document.addEventListener("ap:tab", e => { if (e.detail.tab === "plan") refresh(); });
   if (typeof amLoad === "function" && amWorkerReady()) amLoad("/am-plan/actuals").then(j => { if (j && j.actuals) { shared = j.actuals; refresh(); } });
-  return { renderProperty, renderCover, read, plan, weeks, unitsAt, setLive: (k, v) => { LIVE[k] = v; cache.delete(k); refresh(); } };
+  return { storyProp, storyHome, renderProperty, renderCover, read, plan, weeks, unitsAt, setLive: (k, v) => { LIVE[k] = v; cache.delete(k); refresh(); } };
 })();
 
 /* ============================================================

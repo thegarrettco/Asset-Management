@@ -4502,6 +4502,11 @@ const AMT = (() => {
   const BADGE = `Tracker · ${mdyOf(META.asOf)}`;
   const RR_BADGE = `Rent Roll · ${mdyOf(META.rrPull)}`;
   const get = key => AM_TRACKER[key] || null;
+  /* RealPage's version of a property's tracker data, where there is one (see AM_LIVE) */
+  const VT = {}, VP = {};
+  const view = key => VT[key] || get(key), plus = key => VP[key] || null, setView = (key, T, P) => { VT[key] = T; VP[key] = P; };
+  const badgeOf = (T, other) => T && T.live ? `RealPage · ${mdyOf(T.asOf)}` : other || BADGE;
+  const agoOf = T => { const d = T && T.live ? new Date(T.asOf + "T00:00:00") : asOfDate; return iso => Math.round((d - new Date(iso + "T00:00:00")) / 864e5); };
 
   /* ---------- formatting ---------- */
   const money0 = n => (n === null || n === undefined || !isFinite(n)) ? "—"
@@ -4568,7 +4573,7 @@ const AMT = (() => {
 
   /* ---------- this week: signings and applications ---------- */
   function week(T) {
-    const s = T.sign.filter(x => { const d = daysAgo(x[2]); return d >= 0 && d < 7; });   // the tracker week: asOf−6 … asOf
+    const daysAgo = agoOf(T), s = T.sign.filter(x => { const d = daysAgo(x[2]); return d >= 0 && d < 7; });   // the tracker week: asOf−6 … asOf
     const s30 = T.sign.filter(x => daysAgo(x[2]) <= 30);
     const ap = T.apps || {};
     const i = (ap.weeks || []).length - 1;
@@ -4607,7 +4612,7 @@ const AMT = (() => {
     }).filter(m => m.units !== 0).sort((a, b) => b.units - a.units || b.pp - a.pp);
   }
 
-  return { META, BADGE, RR_BADGE, get, daysBeforePull, tierLabel, money0, signedMoney, pct1, pts, int0, signedInt, esc, daysAgo, mdyOf,
+  return { META, BADGE, RR_BADGE, get, view, plus, setView, badgeOf, agoOf, daysBeforePull, tierLabel, money0, signedMoney, pct1, pts, int0, signedInt, esc, daysAgo, mdyOf,
            STATUS, BOOK, last, deltas, boxScore, week, bookTotals, movers };
 })();
 
@@ -4615,7 +4620,7 @@ const AMT = (() => {
    TRACKER → existing sections (same payload shapes as the Worker)
    ============================================================ */
 const AM_TRACKER_PROVIDER = (() => {
-  const { get, money0, signedMoney, pct1, pts, int0, signedInt, week, daysAgo } = AMT;
+  const { view: get, money0, signedMoney, pct1, pts, int0, signedInt, week, daysAgo } = AMT;
 
   function liquid(section, key) {
     const T = get(key); if (!T) return null;
@@ -4626,7 +4631,7 @@ const AM_TRACKER_PROVIDER = (() => {
       return [
         { type: "section", label: "Occupancy" },
         { type: "regular", label: "Actual Occupancy", value: pct1(b.actualOcc ?? T.occ) },
-        { type: "regular", label: "Budgeted Occupancy", value: pct1(b.budgetOcc) },
+        { type: "regular", label: b.month ? `Budgeted Occupancy (${b.month.slice(0, 3)}${b.late ? ", Latest on File" : ""})` : "Budgeted Occupancy", value: pct1(b.budgetOcc) },
         { type: "subtotal", label: "Variance (pts)", value: pts(diff) },
         { type: "divider" },
         { type: "section", label: "Units" },
@@ -4678,7 +4683,7 @@ const AM_TRACKER_PROVIDER = (() => {
     }
     if (section === "notices") {
       const m = T.ntv || {};
-      const months = AMT.META.ntvMonths;
+      const months = T.ntvMonths || AMT.META.ntvMonths;
       const mm = i => m[months[i]] || { ntv: 0, open: 0 };
       const name = i => new Date(months[i] + "-01T00:00:00").toLocaleDateString("en-US", { month: "long" });
       const pipe = T.rows.reduce((a, r) => a + ((r.fwd || {}).pipeline || 0), 0);
@@ -4721,7 +4726,7 @@ const AM_TRACKER_PROVIDER = (() => {
      month's billing cycle (within 2 days), as the tracker does. */
   function dqComparison(T) {
     const dates = Object.keys(T.dq.hist || {}).sort();
-    const cur = AMT.META.rrPull, [cy, cm, cd] = cur.split("-").map(Number);
+    const cur = T.live ? T.dq.asOf : AMT.META.rrPull, [cy, cm, cd] = cur.split("-").map(Number);
     const prevM = cm === 1 ? 12 : cm - 1, prevY = cm === 1 ? cy - 1 : cy;
     const cand = dates.filter(d => { const [y, m, dd] = d.split("-").map(Number); return y === prevY && m === prevM && Math.abs(dd - cd) <= 2; });
     return cand.length ? { date: cand[0], amt: T.dq.hist[cand[0]] } : null;
@@ -4742,7 +4747,7 @@ const AM_TRACKER_PROVIDER = (() => {
     if (section === "leaseExpirations") {
       const labels = AMT.META.expMonths, e = T.exp || {};
       if (!e.target) return null;
-      const now = new Date(AMT.META.asOf + "T00:00:00");
+      const now = new Date((T.asOf || AMT.META.asOf) + "T00:00:00");
       const curLabel = now.toLocaleDateString("en-US", { month: "short", year: "numeric" });
       let start = labels.indexOf(curLabel); if (start < 0) start = 0;
       const rows = []; const tot = [0, 0, 0];
@@ -4762,7 +4767,7 @@ const AM_TRACKER_PROVIDER = (() => {
           columns: ["Unit", "Unit Type", "Sqft", "Status", "Market Rent", "In-Place Rent", "Concession / Mo", "Effective Rent", "Lease End", "Days to End"],
           rows: units.sort((a, b) => a.u[0].localeCompare(b.u[0], "en", { numeric: true })).map(({ fp, u }) => ({ label: u[0], values: [
             fp, int0(u[3]), (u[2] || "").trim(), money0(u[4]), u[5] ? money0(u[5]) : "—",
-            u[9] ? money0(u[9]) : (u[5] ? "$0" : "—"), u[6] ? money0(u[6]) : "—", u[7] || "—", u[8] === null || u[8] === undefined ? "—" : int0(u[8])
+            u[9] ? money0(u[9]) : (u[5] && !(T.live && u[6] == null) ? "$0" : "—"), u[6] ? money0(u[6]) : "—", u[7] || "—", u[8] === null || u[8] === undefined ? "—" : int0(u[8])
           ] }))
         };
       }
@@ -4772,7 +4777,7 @@ const AM_TRACKER_PROVIDER = (() => {
         const occ = d.filter(u => u[1] === "occ" || u[1] === "notice");
         const inp = occ.filter(u => u[5]), eff = occ.filter(u => u[6]);
         const avg = (l, i) => l.length ? l.reduce((a, u) => a + u[i], 0) / l.length : null;
-        const mkt = avg(d.filter(u => u[4]), 4), aIn = avg(inp, 5), aEff = avg(eff, 6);
+        const mkt = avg(d.filter(u => u[4]), 4), aIn = avg(inp, 5), aEff = T.live && eff.length < 0.9 * inp.length ? null : avg(eff, 6);
         rows.push({ label: r.fp, values: [int0(d.length), int0(occ.length), int0(d.length - occ.length), int0(avg(d, 3)), money0(mkt), money0(aIn), money0(aEff),
                                            mkt !== null && aIn !== null ? money0(mkt - aIn) : "—", pct1(occ.length / d.length)] });
         t.n += d.length; t.occ += occ.length; t.vac += d.length - occ.length; t.sq += d.reduce((a, u) => a + (u[3] || 0), 0);
@@ -4780,7 +4785,7 @@ const AM_TRACKER_PROVIDER = (() => {
         t.eff += eff.reduce((a, u) => a + u[6], 0); t.effN += eff.length;
       });
       rows.push({ total: true, label: "Total", values: [int0(t.n), int0(t.occ), int0(t.vac), int0(t.sq / t.n), money0(t.mkt / t.n),
-        money0(t.inN ? t.inp / t.inN : null), money0(t.effN ? t.eff / t.effN : null), money0(t.inN ? t.mkt / t.n - t.inp / t.inN : null), pct1(t.occ / t.n)] });
+        money0(t.inN ? t.inp / t.inN : null), money0(t.effN && !(T.live && t.effN < 0.9 * t.inN) ? t.eff / t.effN : null), money0(t.inN ? t.mkt / t.n - t.inp / t.inN : null), pct1(t.occ / t.n)] });
       return { rows };
     }
     return null;
@@ -4788,7 +4793,9 @@ const AM_TRACKER_PROVIDER = (() => {
 
   function notes(key) {
     const T = get(key); if (!T) return null;
-    const out = [`${AMT.STATUS[T.status].label} (${AMT.BOOK[T.book]}): ${T.why.join(" · ")}.`];
+    const out = [];
+    if (T.live) { const m = AMT.boxScore(T), w = week(T); out.push(`RealPage, ${AMT.mdyOf(T.asOf)}: ${int0(m.occupied_units)} of ${int0(m.total_rentable_units)} homes occupied (${pct1(m.percent_occupied)}), ${pct1(m.percent_leased)} leased, ${int0(m.available_units)} available. In the week ending ${AMT.mdyOf(T.week)}: ${int0(w.leads)} leads, ${int0(w.tours)} tours and ${signedInt(w.net)} net applications.`); }
+    out.push(`${AMT.STATUS[T.status].label} (${AMT.BOOK[T.book]}): ${T.why.join(" · ")}.`);
     if (T.budPlain) out.push(T.budPlain.charAt(0).toUpperCase() + T.budPlain.slice(1));
     if (T.concText) out.push(`Concession on file: ${T.concText}`);
     T.rows.filter(r => r.action && r.action !== "HOLD" && r.notes).slice(0, 2).forEach(r => out.push(`${r.fp}: ${r.notes}`));
@@ -4869,14 +4876,14 @@ const AM_WHATIF = (() => {
              tested: rentTested || wkTested, rentTested, wkTested, cur, model: modelOf(row) };
   }
   function set(key, fp, patch) {
-    const T = AMT.get(key), row = T && T.rows.find(r => r.fp === fp); if (!row) return;
+    const T = AMT.view(key), row = T && T.rows.find(r => r.fp === fp); if (!row) return;
     AM_SCENARIO.edit(key, p => {
       if ("rent" in patch) { if (patch.rent === null || Math.round(patch.rent) === Math.round(row.rent || 0)) delete p.rents[fp]; else p.rents[fp] = Math.round(patch.rent); }
       if ("wk" in patch) { if (patch.wk === null || patch.wk === (row.concWk || 0)) delete p.wk[fp]; else p.wk[fp] = patch.wk; }
     });
   }
   function tryModel(key) {
-    const T = AMT.get(key); if (!T) return;
+    const T = AMT.view(key); if (!T) return;
     AM_SCENARIO.edit(key, p => T.rows.forEach(r => {
       const m = modelOf(r);
       if (r.rent && Math.round(m.rent) !== Math.round(r.rent)) p.rents[r.fp] = Math.round(m.rent); else delete p.rents[r.fp];
@@ -4886,8 +4893,8 @@ const AM_WHATIF = (() => {
   function reset(key) { AM_SCENARIO.edit(key, p => { p.rents = {}; p.wk = {}; }); }
   /* the ladder's hollow dot: your test rent where there is one, else the model's proposal */
   function rentOf(key, row) { const g = get(key, row); return g.rentTested ? g.rent : g.model.rent; }
-  function summary(key) {
-    const T = AMT.get(key); if (!T) return null;
+  function summary(key, live) {
+    const T = live || AMT.get(key); if (!T) return null;
     let tested = 0, up = 0, down = 0, impact = 0, modelUp = 0, modelDown = 0, modelImpact = 0;
     T.rows.forEach(r => {
       const d = get(key, r), m = d.model;
@@ -5126,9 +5133,9 @@ const AM_CHARTS = (() => {
    PROPERTY PAGE CARDS
    ============================================================ */
 const AM_TRACKER_UI = (() => {
-  const { get, money0, signedMoney, pct1, pts, int0, signedInt, esc, daysAgo, STATUS, BOOK } = AMT;
+  const { view: get, money0, signedMoney, pct1, pts, int0, signedInt, esc, daysAgo, STATUS, BOOK } = AMT;
   const $ = id => document.getElementById(id);
-  const badge = (id, text) => { const el = $(id); if (el) { setBadge(el, text); el.classList.toggle("is-tracker", /^Tracker|^Rent Roll/.test(text)); } };
+  const badge = (id, text) => { const el = $(id); if (el) { setBadge(el, text); el.classList.toggle("is-tracker", /^Tracker|^Rent Roll|^RealPage/.test(text)); } };
 
   /* Cards keep a permanent table container (<prefix>TableWrap) so the frozen
      header, the scroll router and the horizontal bar stay attached across
@@ -5166,7 +5173,7 @@ const AM_TRACKER_UI = (() => {
     const d = (k, back) => { const a = at(k, idx), b = at(k, idx - back); return a !== null && b !== null ? a - b : null; };
     const end = t.dates[idx], endDate = new Date(end + "T00:00:00"), start = new Date(endDate.getTime() - 6 * 864e5);
     const inWeek = x => { const dt = new Date(x[2] + "T00:00:00"); return dt >= start && dt <= endDate; };
-    const covered = AMT.daysAgo(end) <= 84;                      // signings are kept for 90 days
+    const covered = AMT.agoOf(T)(end) <= 84;                      // signings are kept for 90 days
     const sg = covered ? T.sign.filter(inWeek) : null;
     const netWindow = t.net.slice(Math.max(0, idx - 3), idx + 1);
     return {
@@ -5326,7 +5333,7 @@ const AM_TRACKER_UI = (() => {
       });
     }
     drawChart(key);
-    badge("amStatusBadge", AMT.BADGE);
+    badge("amStatusBadge", AMT.badgeOf(T));
   }
 
   /* ---------- pricing guidance (what-ifs, no decisions) ---------- */
@@ -5346,7 +5353,7 @@ const AM_TRACKER_UI = (() => {
   function pricing(key) {
     const T = get(key), host = $("pricingWorkstation"); if (!host) return;
     if (!T || !T.rows.length) { fillCard("pricing", `<div class="excel-table-wrap"><table class="excel-table"><tbody><tr><td class="am-empty">No pricing data for this property.</td></tr></tbody></table></div>`); return; }
-    const S = AM_WHATIF.summary(key);
+    const S = AM_WHATIF.summary(key, T);
     const MI = typeof AM_FC !== "undefined" ? AM_FC.modelImpact(key) : null;
     const rowsHtml = [];
     const tiers = [...new Set(T.rows.map(r => r.tier))];
@@ -5409,10 +5416,10 @@ const AM_TRACKER_UI = (() => {
           <th class="am-pw-key">What-If Rent</th><th class="am-pw-key">Δ Rent</th><th>Wks Free Now</th><th class="am-pw-key">What-If Wks</th><th class="am-pw-key">Revenue Δ /Mo</th>
           <th>Sqft</th><th>$/SF</th><th>vs Curve</th><th>Exposed</th><th>Net Leases Wk</th><th>Net Apps Wk</th><th>Net Apps 4 Wk</th><th>Rate Δ 4 Wk</th><th>Why</th></tr></thead>
         <tbody>${rowsHtml.join("")}</tbody></table></div>
-      <div class="am-footnote"><p>Click a unit type to see the model's reasoning and its units. What-if rents start at today's asking rent; yellow cells are your tests. Model Net is NOI over the next 12 months if only that unit type took the model's rate, run through the forecast so slower or faster leasing (vacancy) counts; hover it for the occupancy and vacancy change. Revenue Δ is the test change times every unit of that type at full occupancy; the forecast figure above runs every what-if on this property through the cash flow model, where a lower rent also leases faster and only reaches residents as their leases turn over. Current rent is the average base market rent of each plan's available units; vs Curve compares it with the fitted rent-per-size curve for its tier.</p></div>`);
+      <div class="am-footnote">${T.live ? `<p><strong>From RealPage, ${AMT.mdyOf(T.asOf)}:</strong> current rent, exposure, net leases and applications. <strong>Still from the ${AMT.mdyOf(AMT.META.asOf)} tracker:</strong> the model's call and rate, why, and weeks free.</p>` : ""}<p>Click a unit type to see the model's reasoning and its units. What-if rents start at today's asking rent; yellow cells are your tests. Model Net is NOI over the next 12 months if only that unit type took the model's rate, run through the forecast so slower or faster leasing (vacancy) counts; hover it for the occupancy and vacancy change. Revenue Δ is the test change times every unit of that type at full occupancy; the forecast figure above runs every what-if on this property through the cash flow model, where a lower rent also leases faster and only reaches residents as their leases turn over. Current rent is the average base market rent of each plan's available units; vs Curve compares it with the fitted rent-per-size curve for its tier.</p></div>`);
     const wrap = host.querySelector(".am-pw-wrap");
     if (wrap) host.style.setProperty("--am-pw-w", `${Math.max(320, wrap.clientWidth - 2)}px`);
-    badge("pricingBadge", AMT.BADGE);
+    badge("pricingBadge", AMT.badgeOf(T));
     renderLadder(key);
   }
   function wirePricing() {
@@ -5485,7 +5492,7 @@ const AM_TRACKER_UI = (() => {
       if (spare > 8) draw(Math.round(300 + spare));               // 1 unit = 1 px now
     }
     if (hadFocus) { const n = el.querySelector("svg.am-ladder-svg"); if (n) n.focus({ preventScroll: true }); }   // keyboard zooming carries on
-    badge("priceLadderBadge", AMT.BADGE);
+    badge("priceLadderBadge", AMT.badgeOf(T));
   }
   let __ladderKey = null, __ladderTimer = null, __ladderTween = 0;
   const ladderFocus = new Map();                       // property key → Set of tiers in focus
@@ -5647,14 +5654,14 @@ const AM_TRACKER_UI = (() => {
     }).join("");
     fillCard("askingHistory", `<div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Unit Type</th><th>Δ vs 1 Wk</th><th>26 Weeks</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
       <div class="am-footnote"><p>Base market rent by unit type, week by week, newest first.</p></div>`);
-    badge("askingHistoryBadge", AMT.BADGE);
+    badge("askingHistoryBadge", AMT.badgeOf(T));
   }
 
   /* ---------- asked vs signed ---------- */
   function askedVsSigned(key, windowDays) {
     const T = get(key), el = $("askedSignedBody"); if (!el || !T) return;
     const days = windowDays || Number(el.dataset.days) || 30; el.dataset.days = days;
-    const ago = AMT.daysBeforePull;                                   // counted from the rent-roll pull
+    const ago = T.live ? AMT.agoOf(T) : AMT.daysBeforePull;                                   // counted from the rent-roll pull
     const list = T.sign.filter(x => ago(x[2]) < days).sort((a, b) => b[2].localeCompare(a[2]));
     const avg = (l, f) => l.length ? l.reduce((a, x) => a + f(x), 0) / l.length : null;
     const nw = list.filter(x => x[7] === 1 && x[3] && x[5]), rn = list.filter(x => x[7] === 0 && x[3] && x[5]);
@@ -5670,16 +5677,16 @@ const AM_TRACKER_UI = (() => {
       <div class="am-kpis">
         <div><span>New leases</span><strong>${int0(nw.length)}</strong><em>${nw.length ? `${signedMoney(avg(nw, x => x[3] - x[5]))} vs asking` : "none in window"}</em></div>
         <div><span>Renewals</span><strong>${int0(rn.length)}</strong><em>${rn.length ? `${signedMoney(avg(rn, x => x[3] - x[5]))} vs asking` : "none in window"}</em></div>
-        <div><span>New-lease concession</span><strong>${nw.length ? pct1(avg(nw, x => x[4] && x[3] ? 1 - x[4] / x[3] : 0)) : "—"}</strong><em>of rent, average</em></div>
+        <div><span>New-lease concession</span><strong>${nw.length ? pct1(avg(nw.filter(x => !T.live || x[4]), x => x[4] && x[3] ? 1 - x[4] / x[3] : 0)) : "—"}</strong><em>${T.live && nw.some(x => !x[4]) ? `of rent, on ${int0(nw.filter(x => x[4]).length)} of ${int0(nw.length)} with it on file` : "of rent, average"}</em></div>
         <div><span>Days since last new lease</span><strong>${lastNew ? int0(ago(lastNew[2])) : "—"}</strong><em>${lastNew ? AMT.mdyOf(lastNew[2]) : "none in 90 days"}</em></div>
       </div>
       <div class="am-seg-row">${[7, 30, 90].map(d => `<button class="am-btn-seg ${d === days ? "on" : ""}" data-days="${d}">${d} days</button>`).join("")}</div>
       <div class="excel-table-wrap am-scroll-y"><table class="excel-table"><thead><tr><th>Unit</th><th>Type</th><th>Plan</th><th>Signed</th><th>Days Before Pull</th><th>Signed Rent</th><th>Asking</th><th>vs Ask</th><th>Effective</th><th>Concession</th><th>Term</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="11" class="am-empty">No leases signed in the last ${days} days.</td></tr>`}</tbody></table></div>
-      <div class="am-footnote"><p>Every signed lease at the rent it signed for, against the asking rent that week. Days are counted back from the ${AMT.mdyOf(AMT.META.rrPull)} rent roll; Effective nets out the concession.</p></div>`);
+      <div class="am-footnote"><p>Every signed lease at the rent it signed for, against the asking rent that week. Days are counted back from the ${T.live ? `${AMT.mdyOf(T.asOf)} RealPage pull` : `${AMT.mdyOf(AMT.META.rrPull)} rent roll`}; Effective nets out the concession.${T.live ? ` Leases signed since ${AMT.mdyOf(AMT.META.asOf)} come from RealPage, which doesn’t send the concession, so their effective rent is a dash until the next tracker.` : ""}</p></div>`);
     if (!el.__wired) { el.__wired = true; el.addEventListener("click", e => { const b = e.target.closest("[data-days]"); if (b) askedVsSigned(el.dataset.key, Number(b.dataset.days)); }); }
     el.dataset.key = key;
-    badge("askedSignedBadge", AMT.BADGE);
+    badge("askedSignedBadge", AMT.badgeOf(T));
   }
 
   /* ---------- concession truth-check ---------- */
@@ -5689,7 +5696,7 @@ const AM_TRACKER_UI = (() => {
     const byFp = {};
     nw.forEach(x => { (byFp[x[1]] = byFp[x[1]] || []).push(x); });
     const rows = T.rows.filter(r => byFp[r.fp] || r.concLabel || r.concWk).map(r => {
-      const l = byFp[r.fp] || [];
+      const l = (byFp[r.fp] || []).filter(x => !T.live || x[4]);
       const withC = l.filter(x => x[4] && x[4] < x[3] - 1);
       const wk = withC.length ? withC.reduce((a, x) => a + (1 - x[4] / x[3]) * (x[6] || r.concTerm || 12) * 4.333, 0) / withC.length : 0;
       const adv = r.concWk || 0;
@@ -5704,9 +5711,9 @@ const AM_TRACKER_UI = (() => {
       <tbody>${rows || `<tr><td colspan="8" class="am-empty">No new leases or concessions in the last 90 days.</td></tr>`}</tbody></table></div>
       <div class="am-footnote">
         <p><strong>Advertised:</strong> ${T.concText ? esc(T.concText) : "no concession on file"}${risk ? ` · ${money0(risk)}/mo at risk on exposed units` : ""}.</p>
-        <p>Avg Given converts each lease's concession into weeks free over its term, showing how big the concession actually was, not just whether one was given.</p>
+        ${T.live ? `<p>RealPage doesn’t send concessions in the feed we have, so this checks the leases the ${AMT.mdyOf(AMT.META.asOf)} tracker had. $ Risk uses today’s RealPage rents and open homes.${(n => n ? ` ${int0(n)} lease${n === 1 ? "" : "s"} signed since then ${n === 1 ? "is" : "are"} not counted yet.` : "")(nw.filter(x => !x[4]).length)}</p>` : ""}<p>Avg Given converts each lease's concession into weeks free over its term, showing how big the concession actually was, not just whether one was given.</p>
       </div>`);
-    badge("concTruthBadge", AMT.BADGE);
+    badge("concTruthBadge", T.live ? `Tracker · ${AMT.mdyOf(AMT.META.asOf)} + RealPage` : AMT.BADGE);
   }
 
   /* ---------- future exposure and renewal room ---------- */
@@ -5727,7 +5734,7 @@ const AM_TRACKER_UI = (() => {
     fillCard("futureExposure", `<div class="excel-table-wrap"><table class="excel-table"><thead><tr><th>Unit Type</th><th>Units</th><th>Exposed Now</th><th>MTM</th><th>≤30 Days</th><th>31–60</th><th>61–90</th><th>90-Day Pipeline</th><th>Under Market ≤90d</th><th>Inverted ≤90d</th></tr></thead>
       <tbody>${rows}<tr class="excel-total"><td class="excel-row-label">Total</td><td class="excel-number">${int0(t.u)}</td><td class="excel-number">${int0(t.e)}</td><td class="excel-number">${int0(t.m)}</td><td class="excel-number">${int0(t.a)}</td><td class="excel-number">${int0(t.b)}</td><td class="excel-number">${int0(t.c)}</td><td class="excel-number">${int0(t.p)} (${pct1(t.u ? t.p / t.u : null)})</td><td class="excel-number">${t.un} · ${signedMoney(t.ua)}</td><td class="excel-number">${t.iv} · ${money0(t.ia)}</td></tr></tbody></table></div>
       <div class="am-footnote"><p>Expirations count occupied units not yet on notice; notice units are already in Exposed Now. Under market is renewal room: residents whose in-place rent sits below market. Inverted residents pay above market and are at risk at renewal.</p></div>`);
-    badge("futureExposureBadge", AMT.BADGE);
+    badge("futureExposureBadge", AMT.badgeOf(T));
   }
 
   /* ---------- delinquent units ---------- */
@@ -5763,7 +5770,7 @@ const AM_TRACKER_UI = (() => {
       <div class="excel-table-wrap am-scroll-y"><table class="excel-table"><thead><tr><th>Unit</th><th>Type</th><th>Balance</th><th>Months of Rent</th><th>Months Late, 2026</th><th>Status</th><th>Lease Ends In</th><th>What It Needs</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="8" class="am-empty">No balances on this rent roll.</td></tr>`}</tbody></table></div>
       <div class="am-footnote"><p>Compared with the pull at the same point in last month's billing cycle, because balances fall every week within a month as residents pay.</p></div>`);
-    badge("delqUnitsBadge", T.dq.src === "onesite" ? `OneSite · ${AMT.mdyOf(T.dq.asOf)}` : AMT.RR_BADGE);
+    badge("delqUnitsBadge", T.dq.src === "onesite" ? `OneSite · ${AMT.mdyOf(T.dq.asOf)}` : T.dq.src === "realpage" ? AMT.badgeOf(T) : AMT.RR_BADGE);
   }
 
   function render(key) {
@@ -6830,7 +6837,7 @@ async function renderExcelSection(sectionKey, key, tableId, badgeId) {
   const tr = (!amWorkerReady() || !amEndpoint(sectionKey, key)) && typeof AM_TRACKER_PROVIDER !== "undefined" ? AM_TRACKER_PROVIDER.excel(sectionKey, key) : null;
   if (tr) {
     renderExcelTable(tableEl, Object.assign({}, skel, tr));
-    setBadge(badgeEl, /^rentRoll/.test(sectionKey) ? AMT.RR_BADGE : AMT.BADGE); badgeEl?.classList.add("is-tracker");
+    setBadge(badgeEl, AMT.badgeOf(AMT.view(key), /^rentRoll/.test(sectionKey) ? AMT.RR_BADGE : AMT.BADGE)); badgeEl?.classList.add("is-tracker");
     return tr;
   }
   badgeEl?.classList.remove("is-tracker");
@@ -6866,7 +6873,7 @@ async function renderLiquidSection(sectionKey, key, tableId, badgeId) {
   card?.querySelectorAll(".entrata-pending-overlay").forEach(o => o.remove());
   if (tr) {
     renderLiquidTable(tableEl, tr);
-    setBadge(badgeEl, AMT.BADGE); badgeEl?.classList.add("is-tracker");
+    setBadge(badgeEl, sectionKey === "delinquency" && AMT.view(key).live && AMT.view(key).dq.src !== "realpage" ? `OneSite · ${AMT.mdyOf(AMT.view(key).dq.asOf)}` : AMT.badgeOf(AMT.view(key))); badgeEl?.classList.add("is-tracker");
     return;
   }
   badgeEl?.classList.remove("is-tracker");
@@ -7356,7 +7363,7 @@ async function renderNotes(key) {
     li.textContent = n;
     list.appendChild(li);
   });
-  setBadge(badge, trNotes ? AMT.BADGE : sample ? AM_SAMPLE_BADGE : (live && live.updatedAt ? `As of ${formatISOToMDY(live.updatedAt)}` : ""));
+  setBadge(badge, trNotes ? AMT.badgeOf(AMT.view(key)) : sample ? AM_SAMPLE_BADGE : (live && live.updatedAt ? `As of ${formatISOToMDY(live.updatedAt)}` : ""));
   badge?.classList.toggle("is-tracker", !!trNotes);
 }
 
@@ -14870,7 +14877,7 @@ const AM_FC_PAGE = (() => {
 const AM_PLUS = (() => {
   const X = AM_XP, { $, esc, fin, int0, pct1, money0, moneyM } = X;
   const D = typeof AM_PLUS_DATA !== "undefined" ? AM_PLUS_DATA : { props: {}, cap: { watch: [], checks: [] }, ops: { rules: {}, months: [], src: {} }, srcList: [] };
-  const P = k => D.props[k] || null;
+  const P0 = k => D.props[k] || null, P = k => (typeof AMT !== "undefined" && AMT.plus(k)) || P0(k);   // P0: the tracker's own week, for the home page
   const NAME = k => (projects[k] && projects[k].name) || (P(k) && P(k).name) || k;
   const mdy = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ""); return m ? `${+m[2]}/${+m[3]}/${m[1].slice(2)}` : (iso || "—"); };
   const mdyL = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ""); return m ? `${+m[2]}/${+m[3]}/${m[1]}` : (iso || "—"); };
@@ -14878,6 +14885,7 @@ const AM_PLUS = (() => {
   const monLbl = ym => { const m = /^(\d{4})-(\d\d)/.exec(ym || ""); return m ? `${MON[+m[2] - 1]} ${m[1]}` : (ym || ""); };
   const TRK = `Tracker · ${mdyL(D.asOf)}`;
   const DOCS = `Tracker · Loan & JV Documents ${mdyL(D.cap && D.cap.asOf)}`;
+  const trk = k => { const p = P(k); return p && p.live ? `RealPage · ${mdyL(p.asOf)}` : TRK; };
   const GL = "Tracker · GL Jan–Oct 2026";
   const C = { blue: "#0070b9", amber: "#d9891a", ink: "#333e4e", muted: "#6b7685", grid: "rgba(51,62,78,0.10)", red: "#b03a2e", gray: "#9aa5b1", green: "#1e7b4a" };
   const S = {};                                    // per-card UI state, keyed by card and property
@@ -15004,7 +15012,7 @@ const AM_PLUS = (() => {
          <button type="button" class="am-btn am-btn-ghost" data-ap-card="weekly" data-ap-key="${k}" data-ap-v="all">${s.all ? "Show bedrooms only" : "Show every unit type"}</button></div>`
       + table(th(["Total / Bedroom / Unit Type", "Units", ...wk.map(mdy), "Chg Wk"]), fb)
       + foot("Total Leases Gained = applications less cancels and denials. Net Leases Gained (Lost) = gained less notices to vacate. Base Market Rent is the unit-weighted asking rent; adjustments are its week-over-week change. The current week is shaded. Chg Wk is the current week less the prior week: green is better, red worse; for notices and move-outs an increase is red.",
-        "Unit-type rows come from the Entrata Box Score by unit type (Pegasus: OneSite Box Score), so a blank cell is a week with no unit-type figure on file; bedroom rows add or weight the unit types and can differ from the property total."), TRK);
+        p.live && p.weeklyNew ? `${p.weeklyNew === 1 ? `The week ending ${mdy(wk[n - 1])} is` : `The last ${p.weeklyNew} weeks are`} from RealPage: leases gained counts applications completed that week and still standing. Earlier weeks are the tracker’s.` : "", "Unit-type rows come from the Entrata Box Score by unit type (Pegasus: OneSite Box Score), so a blank cell is a week with no unit-type figure on file; bedroom rows add or weight the unit types and can differ from the property total."), trk(k));
   }
 
   /* 11 + 12. Bedroom and unit-type scorecard */
@@ -15028,7 +15036,7 @@ const AM_PLUS = (() => {
     });
     const d1 = mdy(S0.prev), d0 = mdy(S0.cur);
     fill("plusScore", table(th(["Bedroom / Unit Type", "Units", `Leased ${d0}`, "Chg Wk", `Occupied ${d0}`, "Chg Wk", `Trend ${d0}`, "Chg Wk", `Exposed ${d0}`, "Chg Wk", "Net Leases Wk", "Net Leases 4 Wk", "Apps Wk", "Canc / Den Wk", "Net Apps Wk", "Net Apps 4 Wk"]), body)
-      + foot(`Change in points against the week ending ${d1}. Green is better, red worse; exposure is lower-is-better, so a rise shows red. Bedroom rows weight their unit types by units, so they can differ from the property row by 0.1 pts. Unit types sort by exposure, worst first. Click a bedroom to collapse it.`), TRK);
+      + foot(`Change in points against the week ending ${d1}. Green is better, red worse; exposure is lower-is-better, so a rise shows red. Bedroom rows weight their unit types by units, so they can differ from the property row by 0.1 pts. Unit types sort by exposure, worst first. Click a bedroom to collapse it.`, p.live ? `Leased, occupied, trend and exposed are RealPage’s as of ${d0}; leases and applications are for the week ending ${mdy(p.apps.last)}. A cancelled application counts in the week it was made. Net leases are applications still standing less notices given.` : ""), trk(k));
   }
 
   /* 13. History by unit type */
@@ -15053,7 +15061,7 @@ const AM_PLUS = (() => {
     const head = th(["Unit Type", "Units", `Δ ${N} Wks`, "Trend", ...h.dates.slice(0, N).map(mdy)]);
     fill("plusHist", `<div class="ap-controls">${segs("hist", k, s.m, Object.entries(HM).map(([v, x]) => [v, x[0]]))}${segs("histw", k, s.w, [[13, "13 wks"], [26, "26 wks"], [52, "52 wks"], ["all", `All ${h.dates.length}`]])}</div>`
       + table(head, body, "ap-hist")
-      + foot(`Newest week on the left. A green underline marks a week that moved the good way from the week before, red the bad way (rent, leased, trend and occupied up are good; exposure up is bad). Δ compares the newest week with the oldest week in the window. The trend line runs oldest to newest. "Weighted avg" weights each unit type by its unit count. Source: Management Weekly Tracker, ${h.dates.length} weeks through ${mdyL(h.dates[0])}.`), TRK);
+      + foot(`Newest week on the left. A green underline marks a week that moved the good way from the week before, red the bad way (rent, leased, trend and occupied up are good; exposure up is bad). Δ compares the newest week with the oldest week in the window. The trend line runs oldest to newest. "Weighted avg" weights each unit type by its unit count. Source: Management Weekly Tracker, ${h.dates.length} weeks through ${mdyL(h.dates[0])}.${p.live ? " The newest column is RealPage’s." : ""}`), trk(k));
   }
 
   /* 14 + 15. Applications, last 8 weeks; weeks to clear */
@@ -15063,7 +15071,7 @@ const AM_PLUS = (() => {
     const nr = i => a.gross[i] == null && a.cd[i] == null;
     const cell = (v, i, sg) => num(nr(i) ? `<span class="am-tag" title="Not reported this week">n/r</span>` : (v == null ? "—" : sg ? sgnN(v) : int0(v)), i === a.weeks.length - 1 ? "ap-now" : "");
     const last = a.weeks.length - 1, short = a.notices != null && a.n4 != null && a.n4 < a.notices;
-    const days = p.lastLease ? Math.round((new Date(D.rrPull + "T12:00:00") - new Date(p.lastLease + "T12:00:00")) / 864e5) : null;
+    const days = p.lastLease ? Math.round((new Date((p.live ? p.asOf : D.rrPull) + "T12:00:00") - new Date(p.lastLease + "T12:00:00")) / 864e5) : null;
     const tiles = [
       ["This week", `${sgnN(a.net[last])} net`, `${int0(a.gross[last])} gross · ${int0(a.cd[last])} cancelled or denied`],
       ["Net, last 4 weeks", sgnN(a.n4), `${sgnN(a.p4)} the 4 weeks before${a.w4 === a.wp4 ? ` · ${sgnN((a.n4 || 0) - (a.p4 || 0))}` : ""}`, a.n4 < a.p4 ? "am-neg" : ""],
@@ -15072,12 +15080,12 @@ const AM_PLUS = (() => {
       ["Days since last lease", days == null ? "—" : int0(days), p.lastLease ? `signed ${mdy(p.lastLease)}` : "no signed lease on the rent roll"]];
     const body = [["Gross", a.gross, false], ["Cancelled + denied", a.cd, false], ["Net", a.net, true]].map(([l, v, sg]) => `<tr class="${l === "Net" ? "excel-subtotal" : ""}"><td class="excel-row-label">${l}</td>${v.map((x, i) => cell(x, i, sg)).join("")}${l === "Net" ? num(sgnN(a.n4)) + num(sgnN(a.p4)) : "<td></td><td></td>"}</tr>`).join("");
     fill("plusApps", strip(tiles, 5) + table(th(["Week Ending", ...a.weeks.map(mdy), "4 Wks", "Prior 4"]), body)
-      + foot("Net applications are completed applications less cancels and denials; a cancel recorded after its week closed is counted in the week it was recorded, so the row adds to the net. n/r = not reported. Pegasus properties read from the OneSite Box Score.",
-        "Weeks to clear divides the units open today (vacant or on notice, not yet rented) by the new leases signed a week over the last 8 weeks. It is the current pace carried forward, not a forecast."), TRK);
+      + foot(p.live ? "From RealPage: applications by the day they were completed. A cancelled or denied application counts in the week it was made, not the week it was cancelled, so past weeks can change." : "Net applications are completed applications less cancels and denials; a cancel recorded after its week closed is counted in the week it was recorded, so the row adds to the net. n/r = not reported. Pegasus properties read from the OneSite Box Score.",
+        "Weeks to clear divides the units open today (vacant or on notice, not yet rented) by the new leases signed a week over the last 8 weeks. It is the current pace carried forward, not a forecast."), trk(k));
   }
 
   /* 16 + 17. Rent on the books, trade-outs, in-place vs market */
-  function toTxt(m, frac) { if (!m || !m.n) return "none signed"; const pc = frac ? m.pct * 100 : m.pct; return `${pc > 0 ? "+" : pc < 0 ? "−" : ""}${Math.abs(pc).toFixed(1)}%`; }
+  function toTxt(m, frac) { if (!m || !m.n) return m && m.all ? "no prior rent" : "none signed"; const pc = frac ? m.pct * 100 : m.pct; return `${pc > 0 ? "+" : pc < 0 ? "−" : ""}${Math.abs(pc).toFixed(1)}%`; }
   function booksCard(k) {
     const p = P(k), b = p && p.books, ia = p && p.inask;
     let top = "";
@@ -15086,10 +15094,10 @@ const AM_PLUS = (() => {
       const nN = b.toNew && b.toNew[m1], nR = b.toRen && b.toRen[m1], oN = b.toNew && b.toNew[m0], oR = b.toRen && b.toRen[m0];
       const tc = m => m && m.n ? ((frac ? m.pct : m.pct / 100) < -0.03 ? "am-neg" : (m.pct > 0 ? "am-pos" : "")) : "";
       top = strip(b.src === "entrata" ? [
-        ["In-place rent", money0(b.inplace), `effective ${money0(b.eff)} after concessions`],
+        ["In-place rent", money0(b.inplace), b.eff == null ? "effective needs each lease’s concession" : `effective ${money0(b.eff)} after concessions`],
         ["Asking, same units", b.ask ? money0(b.ask) : "n/a", b.ask ? `effective ${money0(b.askEff)} · gap ${sgn$(b.inplace - b.ask)}` : "no asking rent on the occupied units"],
-        [`New trade-out · ${ml(m1)}`, toTxt(nN), nN && nN.n ? `${nN.n} leases · ${money0(nN.new)} vs prior ${money0(nN.prior)}` : "", tc(nN)],
-        [`Renewal trade-out · ${ml(m1)}`, toTxt(nR), nR && nR.n ? `${nR.n} leases · ${money0(nR.new)} vs prior ${money0(nR.prior)}` : "", tc(nR)],
+        [`New trade-out · ${ml(m1)}`, toTxt(nN), nN && nN.n ? `${nN.n}${nN.all > nN.n ? ` of ${nN.all}` : ""} leases · ${money0(nN.new)} vs prior ${money0(nN.prior)}` : nN && nN.all ? `${nN.all} started, on homes with no earlier lease` : "", tc(nN)],
+        [`Renewal trade-out · ${ml(m1)}`, toTxt(nR), nR && nR.n ? `${nR.n}${nR.all > nR.n ? ` of ${nR.all}` : ""} leases · ${money0(nR.new)} vs prior ${money0(nR.prior)}` : nR && nR.all ? `${nR.all} renewed before we had their old rent` : "", tc(nR)],
         [`Trade-outs · ${ml(m0)}`, `${toTxt(oN)} / ${toTxt(oR)}`, `new ${oN ? oN.n : 0} · renewal ${oR ? oR.n : 0} leases`]]
         : [["In-place rent", money0(b.inplace), b.psf ? `$${b.psf.toFixed(2)}/sf · OneSite ${esc(b.asof || "")}` : ""],
            [`New trade-out · ${esc(m1)}`, toTxt(nN, 1), nN && nN.n ? `${nN.n} leases` : "", tc(nN)], [`Renewal trade-out · ${esc(m1)}`, toTxt(nR, 1), nR && nR.n ? `${nR.n} leases` : "", tc(nR)]]);
@@ -15113,22 +15121,22 @@ const AM_PLUS = (() => {
     }
     if (!top && !tbl) return fill("plusBooks", `<p class="am-empty">No rent-roll rents on file for this property.</p>`, "");
     fill("plusBooks", top + tbl + foot(
-      "Trade-out compares a lease's new rent with the prior lease on the same unit, from the weekly rent rolls; renewals with the resident's expiring rent. Effective trade-out needs the Entrata Lease Trade-out report.",
-      "In-place is lease rent plus unit premiums on occupied units (on-notice, employee and model units left out). In-place effective nets each lease's own concessions over its term. Market is the current asking rent; market effective takes off today's special for its term. Gap = market less in-place: negative is inverted, so renewing at market gives rent back. Market rents are weighted by occupied units so every gap compares the same mix."), TRK);
+      p.live ? "From RealPage, by the month the lease started. New: the rent against the last resident’s rent in the same home, so a home’s first lease has nothing to compare with. Renewal: against the rent the tracker had before the renewal." : "Trade-out compares a lease's new rent with the prior lease on the same unit, from the weekly rent rolls; renewals with the resident's expiring rent. Effective trade-out needs the Entrata Lease Trade-out report.",
+      "In-place is lease rent plus unit premiums on occupied units (on-notice, employee and model units left out). In-place effective nets each lease's own concessions over its term. Market is the current asking rent; market effective takes off today's special for its term. Gap = market less in-place: negative is inverted, so renewing at market gives rent back. Market rents are weighted by occupied units so every gap compares the same mix."), trk(k));
   }
   function tradeOutsCard(k) {
     const b = P(k) && P(k).books, el = $("tradeOutsTable"); if (!b || !el || typeof renderLiquidTable !== "function") return;
     const frac = b.src !== "entrata", ml = ym => frac ? ym : monLbl(ym), rows = [];
     [["New Leases", b.toNew], ["Renewals", b.toRen]].forEach(([lab, M], i) => {
       if (i) rows.push({ type: "divider" });
-      rows.push({ type: "section", label: `${lab} (Rent Roll)` });
+      rows.push({ type: "section", label: `${lab} (${b.live ? "RealPage" : "Rent Roll"})` });
       [b.m1, b.m0].forEach(m => { const x = M && M[m];
         rows.push({ type: "regular", label: `${ml(m)}: Leases`, value: x && x.n ? int0(x.n) : "0" });
         if (x && x.n && !frac) rows.push({ type: "regular", label: `${ml(m)}: New vs Prior Rent`, value: `${money0(x.new)} vs ${money0(x.prior)}` });
         rows.push({ type: "variance-total", label: `${ml(m)}: Trade-Out`, value: toTxt(x, frac), status: x && x.n ? ((frac ? x.pct : x.pct / 100) < 0 ? "neg" : "pos") : "" }); });
     });
     renderLiquidTable(el, rows);
-    const bd = $("tradeOutsBadge"); if (bd) { setBadge(bd, `Rent Rolls · ${mdyL(D.rrPull)}`); bd.classList.remove("is-sample"); bd.classList.add("is-tracker"); }
+    const bd = $("tradeOutsBadge"); if (bd) { setBadge(bd, b.live ? trk(k) : `Rent Rolls · ${mdyL(D.rrPull)}`); bd.classList.remove("is-sample"); bd.classList.add("is-tracker"); }
   }
 
   /* 18-20. Effective rent by unit type: lease term, specials, L&L, same-unit rate moves */
@@ -15153,11 +15161,11 @@ const AM_PLUS = (() => {
       ["Advertised special", `${(c.adv || 0).toFixed(1)} wks`, "unit-weighted, every unit type; $ credits and L&L as weeks"],
       ["Look & lease gift", c.lnlN ? money0(c.lnlAvg) : "None", c.lnlN ? `on ${c.lnlN} unit type${c.lnlN === 1 ? "" : "s"}` : "no L&L gift on file"],
       ["Effective at " + term + " mo", tu ? money0(te / tu) : "—", tr ? `${((1 - te / tr) * 100).toFixed(1)}% under asking` : ""],
-      ["Rate moves this week", `${p.rows.filter(r => r.d1 > 0).length} up · ${p.rows.filter(r => r.d1 < 0).length} down`, "measured on the same available units"]])
+      ["Rate moves this week", `${p.rows.filter(r => r.d1 > 0).length} up · ${p.rows.filter(r => r.d1 < 0).length} down`, p.live ? "by unit type, against the last reading" : "measured on the same available units"]])
       + `<div class="ap-controls"><span class="am-filter-label">Lease term for effective rent</span>${segs("eff", k, term, [12, 13, 14, 15, 16, 17, 18].map(t => [t, `${t} mo`]))}</div>`
       + table(th(["Unit Type", "Tier", "Sqft", "Units", "Available", "Asking", "$/SF", "Rate Δ Wk", "Rate Δ 4 Wk", "Special", "L&L Gift", `Effective, ${term} Mo`, "Eff. $/SF", "Off Asking"]), body)
       + foot(`Effective rent = asking × (1 − weeks free ÷ (4.333 × term)) − $ credit ÷ term − look-and-lease gift ÷ term. The term defaults to ${p.defaultTerm || 15} months, the term the specials are written against. Asking is the average of the unit type's available units on the Market Rent Schedule, with their range beneath; a unit type with nothing available keeps its plan rate.`,
-        `Rate Δ Wk compares the same units against last week, so a change in which units are available is not counted as a rate move. Specials: ${esc(D.concSource || "")}. Rates here are guidance; rents change by hand in Entrata.`), TRK);
+        `${p.live ? `Asking is the average across all of a unit type’s homes in RealPage, with the range of the open ones beneath; rate changes compare those averages. Specials are the last on file, not RealPage’s.` : "Rate Δ Wk compares the same units against last week, so a change in which units are available is not counted as a rate move."} Specials: ${esc(D.concSource || "")}. Rates here are guidance; rents change by hand in Entrata.`), trk(k));
   }
 
   /* 21 + 22. Availability by bedroom; longest vacant */
@@ -15169,12 +15177,12 @@ const AM_PLUS = (() => {
     const left = av.length ? table(th(["Type", "Units", "Vacant Ready", "Vacant Not Ready", "On Notice", "Available", "% of Units"]), av.map(t => ar(esc(t.label), t)).join("") + ar("Total", tot, "excel-total"))
       : `<p class="am-empty">No unit-level rent roll for this property.</p>`;
     const v = p.vacant;
-    const right = v && v.list && v.list.length ? table(th(["Unit", "Type", "Days Vacant", v.src === "entrata" ? "Asking" : "Prior Rent", "Rent Lost"]), v.list.map(x =>
-      `<tr><td class="excel-row-label">${esc(x.unit)}</td><td>${esc(x.plan)}</td>${num(`${int0(x.days)}${x.capped ? "+" : ""}`, x.days >= 90 ? "am-neg" : "")}${num(money0(v.src === "entrata" ? x.ask : x.prior))}${num(money0(x.lost))}</tr>`).join(""))
+    const right = v && v.list && v.list.length ? table(th(["Unit", "Type", "Days Vacant", v.src !== "onesite" ? "Asking" : "Prior Rent", "Rent Lost"]), v.list.map(x =>
+      `<tr><td class="excel-row-label">${esc(x.unit)}</td><td>${esc(x.plan)}${x.never ? ' <span class="am-tag">new</span>' : ""}</td>${num(`${int0(x.days)}${x.capped ? "+" : ""}`, x.days >= 90 ? "am-neg" : "")}${num(money0(v.src !== "onesite" ? x.ask : x.prior))}${num(money0(x.lost))}</tr>`).join(""))
       : `<p class="am-empty">No long-vacant units on file.</p>`;
     fill("plusVac", `<div class="ap-two"><div><h5 class="ap-h5">Available Units by Bedroom</h5>${left}</div><div><h5 class="ap-h5">Longest Vacant${v && v.n ? ` <span class="am-tag">${int0(v.n)} vacant in all</span>` : ""}</h5>${right}</div></div>`
       + foot("Available = not yet rented: vacant ready, vacant not ready and on notice. Not-ready units are vacant and still in make-ready.",
-        v && v.src === "entrata" ? `Longest vacant: vacant and unrented, longest first. Days come from the weekly rent rolls since ${mdy(v.histStart)}; a + means the unit was already vacant when the history starts. Rent lost = asking × days ÷ 30.4.` : "Longest vacant: OneSite 10 Longest Standing Vacant report; rent lost is from the prior lease."), TRK);
+        v && v.src === "realpage" ? `Longest vacant: vacant and not leased, longest first, from RealPage. Days run from the last move-out${v.never ? "; homes tagged “new” have never been lived in, so theirs run from the day they were ready" : ""}. Rent lost = asking × days ÷ 30.4.` : v && v.src === "entrata" ? `Longest vacant: vacant and unrented, longest first. Days come from the weekly rent rolls since ${mdy(v.histStart)}; a + means the unit was already vacant when the history starts. Rent lost = asking × days ÷ 30.4.` : "Longest vacant: OneSite 10 Longest Standing Vacant report; rent lost is from the prior lease."), trk(k));
   }
 
   /* 23 + 24. Concession size, new vs renewal; special vs in place */
@@ -15208,7 +15216,7 @@ const AM_PLUS = (() => {
   function renewCard(k) {
     const p = P(k); let r = p && p.renew, gaps = [];
     if (r) { const at = l => MON.indexOf(l.slice(0, 3)) + 12 * +l.slice(-2), F = ["renewed", "mtm", "ntv", "pct", "fwd"], q = { ...r, labels: [] }; F.forEach(f => q[f] = []); r.labels.forEach((l, i) => { if (i) for (let m = at(r.labels[i - 1]) + 1; m < at(l); m++) { const g = `${MON[m % 12]} ${String(Math.floor(m / 12)).padStart(2, "0")}`; gaps.push(g); q.labels.push(g); F.forEach(f => q[f].push(f === "fwd" ? false : null)); } q.labels.push(l); F.forEach(f => q[f].push(r[f][i])); }); r = q; }
-    if (!r) return fill("plusRenew", `<p class="am-empty">Renewal history is not reporting for this property this week.</p>`, "");
+    if (!r) return fill("plusRenew", `<p class="am-empty">${p && p.noRenew ? "No lease has renewed or ended here yet." : "Renewal history is not reporting for this property this week."}</p>`, p && p.live ? trk(k) : "");
     const idx = r.pct.map((v, i) => fin(v) ? i : -1).filter(i => i >= 0), li = idx.length ? idx[idx.length - 1] : null, pi = idx.length > 1 ? idx[idx.length - 2] : null;
     const d = li != null && pi != null ? r.pct[li] - r.pct[pi] : null, sum = a => a.reduce((s, v) => s + (v || 0), 0);
     const chart = barChart({ labels: r.labels, stacked: true, note: "Renewed, month-to-month and notices to vacate by month",
@@ -15218,14 +15226,14 @@ const AM_PLUS = (() => {
       [`${li != null ? r.labels[li] : "Latest"} renewal %`, li != null ? `${Math.round(r.pct[li] * 100)}%` : "n/a", fin(d) ? `${d > 0 ? "+" : "−"}${Math.abs(Math.round(d * 100))} pts vs ${r.labels[pi]}` : "", fin(d) ? (d < 0 ? "am-neg" : "am-pos") : ""],
       ["Renewed", int0(sum(r.renewed)), "over the months shown"], ["Month-to-month", int0(sum(r.mtm)), "on the rent roll"], ["Notices to vacate", int0(sum(r.ntv)), "full months and notices on file ahead"]])
       + chart + table(th(["Month", ...r.labels]), row("Renewed", r.renewed, int0) + row("Month-to-month", r.mtm, int0) + row("Notice to vacate", r.ntv, int0) + row("<strong>Renewal %</strong>", r.pct, v => `${Math.round(v * 100)}%`))
-      + foot("By the month the lease expired. Renewal % = renewed ÷ (renewed + notices to vacate); month-to-month and undecided leases are left out. Shaded months ahead show notices already on file, not a renewal rate. Transfers need the Entrata Resident Retention report.", esc(r.note), ...(gaps.length ? [`The source has no renewal figures for ${gaps.join(" or ")}, so ${gaps.length === 1 ? "that month is" : "those months are"} blank rather than zero.`] : [])), TRK);
+      + foot(p.live ? "Renewal % = renewed ÷ (renewed + moved out) for each finished month. Shaded months ahead show notices already on file, not a renewal rate." : "By the month the lease expired. Renewal % = renewed ÷ (renewed + notices to vacate); month-to-month and undecided leases are left out. Shaded months ahead show notices already on file, not a renewal rate. Transfers need the Entrata Resident Retention report.", esc(r.note), ...(gaps.length ? [`The source has no renewal figures for ${gaps.join(" or ")}, so ${gaps.length === 1 ? "that month is" : "those months are"} blank rather than zero.`] : [])), trk(k));
   }
 
   /* 26. Renewal push list (this dashboard's rent roll, which carries market rent per unit) */
   const BUCK = [["all", "All ≤90d"], ["mtm", "MTM"], ["30", "≤30d"], ["60", "31–60d"], ["90", "61–90d"]];
   const inBuck = (b, d) => b === "all" ? true : b === "mtm" ? d < 0 : b === "30" ? d >= 0 && d <= 30 : b === "60" ? d > 30 && d <= 60 : d > 60 && d <= 90;
   function pushCard(k) {
-    const T = typeof AMT !== "undefined" ? AMT.get(k) : null;
+    const T = typeof AMT !== "undefined" ? AMT.view(k) : null;
     if (!T) return fill("plusPush", `<p class="am-empty">No rent roll on file.</p>`, "");
     const s = st("push", k, { b: "all" });
     const all = [];
@@ -15241,14 +15249,14 @@ const AM_PLUS = (() => {
         ["Net against market", sgn$(-sum(cands)), "a month, room less inversion"], ["Units in window", int0(cands.length), BUCK.find(b => b[0] === s.b)[1]]])
       + `<div class="ap-controls">${segs("push", k, s.b, BUCK)}</div>`
       + table(th(["Unit", "Unit Type", "Lease End", "Days", "In-Place", "Market", "In-Place − Market", "Effective"]), body, "ap-scroll")
-      + foot("Occupied units whose lease ends inside 90 days (or already month-to-month). Market rent is each unit's own on the current rent roll. Gap = in-place rent less market rent: negative is room below market (a ceiling on the renewal increase, not a target); positive means the resident already pays above market. Notice, employee and model units are left out."), AMT.RR_BADGE);
+      + foot(`Occupied units whose lease ends inside 90 days (or already month-to-month). Market rent is each unit's own on the current rent roll${T.live ? " (RealPage)" : ""}. Gap = in-place rent less market rent: negative is room below market (a ceiling on the renewal increase, not a target); positive means the resident already pays above market. Notice, employee and model units are left out.`), T.live ? trk(k) : AMT.RR_BADGE);
   }
 
   /* 27. Lease-term steering */
   function termCard(k) {
     const p = P(k), e = p && p.exp;
     if (!e) return fill("plusTerm", `<p class="am-empty">No expiration data for this property.</p>`, "");
-    if (!e.inRentana) return fill("plusTerm", `<p class="am-lede"><span class="am-chip am-chip-pre">No target curve</span> ${esc(e.note || "No target curve is configured for this property yet, so term steering cannot be offered.")}</p>`, TRK);
+    if (!e.inRentana) return fill("plusTerm", `<p class="am-lede"><span class="am-chip am-chip-pre">No target curve</span> ${esc(e.note || "No target curve is configured for this property yet, so term steering cannot be offered.")}</p>`, trk(k));
     const s = st("term", k, { bd: "all" }), bds = Object.keys(e.byBedroom || {});
     const src = s.bd !== "all" && e.byBedroom[s.bd] ? e.byBedroom[s.bd] : e;
     const M = D.expMonths || [], labs = M.map(m => m.replace(/ 20(\d\d)$/, " $1"));
@@ -15260,7 +15268,7 @@ const AM_PLUS = (() => {
     const miT = mi && mi.byBedroom ? table(th(["Bedrooms", `Move In ${esc(mi.thisMonthLabel)}`, `Move In ${esc(mi.nextMonthLabel || "")}`]), Object.keys(mi.byBedroom).map(b => `<tr><td class="excel-row-label">${esc(b)}</td><td>${opt(mi.byBedroom[b].thisMonth)}</td><td>${opt(mi.byBedroom[b].nextMonth)}</td></tr>`).join("")) : "";
     const mtmMax = e.mtm && e.mtm.length ? Math.max(...e.mtm) : null;
     fill("plusTerm", `<p class="am-lede"><span class="am-chip am-chip-${tag}">${esc(e.status)}</span> ${note} 12-month booked: <strong>${pct1(e.booked12)}</strong> of units.</p>`
-      + strip([["Near-term deviation", dv.nearTermDeviationPct != null ? `${Math.round(dv.nearTermDeviationPct * 100)}%` : "—", `${esc((D.expNear || [])[0] || "")} to ${esc((D.expNear || []).slice(-1)[0] || "")}, all bedrooms`, dv.nearTermDeviationPct > 0.3 ? "am-neg" : ""],
+      + strip([["Near-term deviation", dv.nearTermDeviationPct != null ? `${Math.round(dv.nearTermDeviationPct * 100)}%` : "—", `${esc((e.near || D.expNear || [])[0] || "")} to ${esc((e.near || D.expNear || []).slice(-1)[0] || "")}, all bedrooms`, dv.nearTermDeviationPct > 0.3 ? "am-neg" : ""],
         ["Worst month", esc(dv.worstMonthLabel || "—"), dv.worstGap != null ? `booked is ${esc(dv.direction)} target by ${Math.abs(dv.worstGap)} unit${Math.abs(dv.worstGap) === 1 ? "" : "s"}` : ""],
         ["Month-to-month", mtmMax == null ? "—" : int0(e.mtm[0]), mtmMax == null ? "" : `up to ${mtmMax} over the window; outside the curve`],
         ["Term bounds", e.bounds ? `${e.bounds.new[0]}–${e.bounds.new[1]} mo` : "—", e.bounds ? `new leases · renewals ${e.bounds.renewal[0]}–${e.bounds.renewal[1]} mo` : ""]])
@@ -15268,7 +15276,7 @@ const AM_PLUS = (() => {
       + barChart({ labels: labs, series: [{ name: "Leases ending (booked)", color: C.blue, vals: booked }], line: { name: "Target", vals: src.target, color: C.ink }, note: "Leases ending each month against the target" })
       + (e.status !== "LEASE-UP" ? `<div class="ap-two"><div><h5 class="ap-h5">Recommended Terms</h5>${table(th(["Recommend", "Term", "Units", "Lands In"]), recs || empty("No near-term expirations to re-term this window.", 4))}</div><div><h5 class="ap-h5">Term for a Unit Ready Today</h5>${miT}</div></div>`
         : `<h5 class="ap-h5">Term for a Unit Ready Today</h5>${miT}`)
-      + foot(`Bars are in-place leases ending each month; the dashed line is the market-demand seasonality target for this property's market, scaled to its unit count. A month over the line owes units to another month. Each expiring unit moves to the month furthest under target, within this property's bounds. ${esc(D.renewAssume || "")}.`, (e.flags || []).map(esc).join(" ")), TRK);
+      + foot(`Bars are in-place leases ending each month; the dashed line is the market-demand seasonality target for this property's market, scaled to its unit count. A month over the line owes units to another month. Each expiring unit moves to the month furthest under target, within this property's bounds. ${esc(D.renewAssume || "")}.`, p.live ? `Leases ending are RealPage’s as of ${mdyL(p.asOf)}; the target curve${e.status !== "LEASE-UP" ? " and recommended terms are" : " is"} the ${mdyL(D.asOf)} tracker’s. For a unit ready today, the two terms shown land in the months furthest under target.` : "", (e.flags || []).map(esc).join(" ")), trk(k));
   }
 
   /* 1, 2, 8. Loan terms and tests */
@@ -15379,7 +15387,8 @@ const AM_PLUS = (() => {
     if (p.notes) Object.entries(p.notes).forEach(([key, v]) => out.push(`${key === "_prop" ? "Property figures" : key === "_bmr" ? "Base market rent" : esc(key)}: ${esc(v)}`));
     if (p.inask && p.inask.review) out.push(`In-place rents: ${esc(p.inask.review)}.`);
     if (p.noRent) out.push(`${p.noRent} lease${p.noRent === 1 ? "" : "s"} signed in the last week ${p.noRent === 1 ? "has" : "have"} no rent on file yet in the rent roll.`);
-    if (p.mgmt === "Pegasus Residential") out.push("Pegasus transition: Entrata is not updated since the move to OneSite, so rent-roll-only measures (exposure detail, renewals, signed leases) read from OneSite where it is on file and show as not reporting elsewhere.");
+    if (p.live) out.push(`Leasing, renewals, rents, notices${p.delq && p.delq.src === "realpage" ? ", delinquency" : ""} and expirations on this page are live from RealPage. Pricing calls, advertised specials and concessions are still from the ${mdyL(D.asOf)} tracker, because RealPage doesn’t send them.`);
+    else if (p.mgmt === "Pegasus Residential") out.push("Pegasus transition: Entrata is not updated since the move to OneSite, so rent-roll-only measures (exposure detail, renewals, signed leases) read from OneSite where it is on file and show as not reporting elsewhere.");
     if (p.delq && p.delq.src === "onesite") out.push(`Delinquency comes from the OneSite Delinquent and Prepaid report pulled ${mdy(p.delq.asOf)}; it joins the month-over-month comparison after a second pull.`);
     out.forEach(t => ul.insertAdjacentHTML("beforeend", `<li class="ap-caveat"><strong>Data note:</strong> ${t}</li>`));
   }
@@ -15401,9 +15410,9 @@ const AM_PLUS = (() => {
   /* 32. Red flags across the portfolio */
   function redFlags(keys) {
     const s = st("flags", "home", { show: "R" });
-    const rows = (keys || []).map(k => ({ k, it: ((P(k) || {}).watch || []) })).map(x => ({ ...x, red: x.it.filter(i => i.s === "R"), amb: x.it.filter(i => i.s === "A") }))
+    const rows = (keys || []).map(k => ({ k, it: ((P0(k) || {}).watch || []) })).map(x => ({ ...x, red: x.it.filter(i => i.s === "R"), amb: x.it.filter(i => i.s === "A") }))
       .filter(x => s.show === "R" ? x.red.length : x.it.length).sort((a, b) => b.red.length - a.red.length || b.amb.length - a.amb.length || NAME(a.k).localeCompare(NAME(b.k)));
-    const cats = {}; (keys || []).forEach(k => ((P(k) || {}).watch || []).filter(i => s.show === "R" ? i.s === "R" : true).forEach(i => { cats[i.k] = (cats[i.k] || 0) + 1; }));
+    const cats = {}; (keys || []).forEach(k => ((P0(k) || {}).watch || []).filter(i => s.show === "R" ? i.s === "R" : true).forEach(i => { cats[i.k] = (cats[i.k] || 0) + 1; }));
     const body = rows.length ? rows.map(x => { const list = (s.show === "R" ? x.red : x.it).slice(0, 3);
       return `<tr><td class="excel-row-label">${goto(x.k, "plusWatchCard")}</td>${num(int0(x.red.length), x.red.length ? "am-neg" : "")}${num(int0(x.amb.length))}<td class="am-why-cell ap-wrap ap-wide">${list.map(i => `<strong>${esc(i.k)}</strong> ${esc(i.txt.replace(/\.$/, ""))}`).join(" · ")}${(s.show === "R" ? x.red : x.it).length > 3 ? " · more on its page" : ""}</td></tr>`; }).join("")
       : empty("No property in this view has a red callout.", 4);
@@ -15439,10 +15448,10 @@ const AM_PLUS = (() => {
 
   /* 29. Notices and the renewal book */
   function notices(keys) {
-    const ms = D.ntvMonths || [], recs = (keys || []).map(k => (P(k) || {}).ntv).filter(Boolean), cur = (D.rrPull || "").slice(0, 7);
+    const ms = D.ntvMonths || [], recs = (keys || []).map(k => (P0(k) || {}).ntv).filter(Boolean), cur = (D.rrPull || "").slice(0, 7);
     const tot = ms.map(m => recs.reduce((a, r) => { const b = r.m && r.m[m]; return b ? { ntv: a.ntv + b.ntv, open: a.open + b.open } : a; }, { ntv: 0, open: 0 }));
     const od = [], lt = []; let nod = 0;
-    (keys || []).forEach(k => { const r = (P(k) || {}).ntv; if (!r) return; (r.overdue || []).forEach(x => od.push({ k, ...x })); (r.later || []).forEach(x => lt.push({ k, ...x })); nod += (r.nodate || []).length; });
+    (keys || []).forEach(k => { const r = (P0(k) || {}).ntv; if (!r) return; (r.overdue || []).forEach(x => od.push({ k, ...x })); (r.later || []).forEach(x => lt.push({ k, ...x })); nod += (r.nodate || []).length; });
     /* inline on desktop exactly as before; phones lay the same spans out as a tidy list */
     const list = a => `<span class="ap-ntv-list">${a.map((x, i) => `<span class="ap-ntv-i"><span class="ap-ntv-u">${esc(x.unit)}</span> <span class="am-tag">${esc(NAME(x.k))} · ${esc(x.out)}</span></span>${i < a.length - 1 ? '<span class="ap-ntv-sep">, </span>' : ""}`).join("")}</span>`;
     fill("plusNotices", strip(ms.map((m, i) => [`${monLbl(m)}${m === cur ? " · this month" : ""}`, int0(tot[i].ntv), `notices to vacate · ${int0(tot[i].open)} leases still open`]), Math.max(3, ms.length))
@@ -15450,14 +15459,14 @@ const AM_PLUS = (() => {
       + (lt.length ? `<p class="am-lede ap-ntv"><strong>${lt.length} notice${lt.length === 1 ? "" : "s"} with a move-out after ${monLbl(ms[ms.length - 1])}:</strong> ${list(lt)}<span class="ap-ntv-sep">.</span></p>` : "")
       + (nod ? `<p class="am-lede"><strong>${nod} notice${nod === 1 ? "" : "s"} carry no expected move-out date</strong> and cannot be placed in a month; worth fixing at the property.</p>` : "")
       + table(th(["Property", ...ms.map(m => `${monLbl(m)} Notices`), ...ms.map(m => `${monLbl(m)} Still Open`)]),
-        (keys || []).filter(k => (P(k) || {}).ntv).map(k => { const r = P(k).ntv; return `<tr><td class="excel-row-label">${goto(k, "noticesCard")}</td>${ms.map(m => num(int0((r.m[m] || {}).ntv || 0))).join("")}${ms.map(m => num(int0((r.m[m] || {}).open || 0))).join("")}</tr>`; }).join(""))
+        (keys || []).filter(k => (P0(k) || {}).ntv).map(k => { const r = P0(k).ntv; return `<tr><td class="excel-row-label">${goto(k, "noticesCard")}</td>${ms.map(m => num(int0((r.m[m] || {}).ntv || 0))).join("")}${ms.map(m => num(int0((r.m[m] || {}).open || 0))).join("")}</tr>`; }).join(""))
       + foot('Notices are placed by their expected move-out date; "still open" is a lease scheduled to end that month with no notice on it, the decisions still to work. Renewal percentage is not shown here: a renewal moves a lease\'s end date rather than creating a record, so no honest denominator survives in one rent-roll snapshot (see Renewal History on each property).'), `Rent Roll · ${mdyL(D.rrPull)}`);
   }
 
   /* 28. Lease expirations vs target, ranked */
   function expRank(keys) {
     const rows = [], skipLU = [], noCurve = [];
-    (keys || []).forEach(k => { const e = (P(k) || {}).exp; if (!e) return; if (!e.inRentana) { noCurve.push(NAME(k)); return; } if (e.status === "LEASE-UP") { skipLU.push(NAME(k)); return; } if (e.deviation) rows.push({ k, e }); });
+    (keys || []).forEach(k => { const e = (P0(k) || {}).exp; if (!e) return; if (!e.inRentana) { noCurve.push(NAME(k)); return; } if (e.status === "LEASE-UP") { skipLU.push(NAME(k)); return; } if (e.deviation) rows.push({ k, e }); });
     rows.sort((a, b) => b.e.deviation.nearTermDeviationPct - a.e.deviation.nearTermDeviationPct);
     const body = rows.length ? rows.map(({ k, e }) => { const dv = e.deviation, pc = dv.nearTermDeviationPct;
       return `<tr><td class="excel-row-label">${goto(k, "plusTermCard")}</td><td><span class="am-chip am-chip-${e.status === "STABILIZED" ? "ok" : "wat"}">${esc(e.status)}</span></td>${num(`${Math.round(pc * 100)}%`, pc >= 0.5 ? "am-neg" : "")}<td>${esc(dv.worstMonthLabel)}</td><td class="am-why-cell">${dv.direction} target by ${Math.abs(dv.worstGap)}</td>${num(pct1(e.booked12))}${num(int0((e.recs || []).reduce((a, r) => a + r.units, 0)))}</tr>`; }).join("")
@@ -15469,7 +15478,7 @@ const AM_PLUS = (() => {
 
   /* 33. Turn cost scorecard */
   function turnScore(keys) {
-    const v = inView(keys), R = D.ops.rules, T = (keys || []).filter(k => (P(k) || {}).turnCost).map(k => ({ k, t: P(k).turnCost })).sort((a, b) => b.t.cpt - a.t.cpt);
+    const v = inView(keys), R = D.ops.rules, T = (keys || []).filter(k => (P0(k) || {}).turnCost).map(k => ({ k, t: P0(k).turnCost })).sort((a, b) => b.t.cpt - a.t.cpt);
     const mx = Math.max(1, ...T.map(x => x.t.cpt)), over = T.filter(x => x.t.fp > R.cap).length;
     let tt = 0, tmp = 0, tmpT = 0, dmg = 0, sv = 0, cost = 0, paint = 0;
     const body = T.length ? T.map(({ k, t }) => { tt += t.turns; tmp += t.temp_sep; tmpT += t.temp_turn; dmg += t.damage; sv += t.save; cost += t.cpt * t.turns; paint += t.fp * t.turns;
@@ -15486,7 +15495,7 @@ const AM_PLUS = (() => {
   /* 35. Utility recovery across the portfolio */
   function utilHome(keys) {
     const R = D.ops.rules, mo = D.ops.months.length || 10;
-    const U = (keys || []).filter(k => (P(k) || {}).util).map(k => ({ k, u: P(k).util, r: recov(P(k).util) }));
+    const U = (keys || []).filter(k => (P0(k) || {}).util).map(k => ({ k, u: P0(k).util, r: recov(P0(k).util) }));
     const grp = [["Occupied 80% or more", x => x.u.occ >= 0.8], ["Lease-up, 30% to 80% occupied", x => x.u.occ >= R.leaseup_occ && x.u.occ < 0.8], ["Early lease-up and construction, under 30%", x => x.u.occ < R.leaseup_occ]];
     const stab = U.filter(grp[0][1]); let se = 0, sb = 0; stab.forEach(x => { se += x.r.e; sb += x.r.b; });
     const below = stab.filter(x => x.r.p < R.floor).sort((a, b) => a.r.p - b.r.p);
@@ -15986,7 +15995,7 @@ const AM_LCHARTS = (() => {
     const s = shell("noticesCard"); if (!s) return;
     if (!T || !T.ntv || !fromTracker("noticesBadge")) return tableOnly(s);
     chartMode(s);
-    const months = AMT.META.ntvMonths || [], m = i => T.ntv[months[i]] || { ntv: 0, open: 0 };
+    const months = T.ntvMonths || AMT.META.ntvMonths || [], m = i => T.ntv[months[i]] || { ntv: 0, open: 0 };
     const nm = (i, long) => new Date(months[i] + "-01T00:00:00").toLocaleDateString("en-US", { month: long ? "long" : "short" });
     const cats = months.map((_, i) => nm(i) + (i === 0 ? " (now)" : ""));
     const tips = months.map((_, i) => { const x = m(i);
@@ -16021,7 +16030,7 @@ const AM_LCHARTS = (() => {
 
   function render(k) {
     if (!k || k === "tgcportfolio") return;
-    const T = typeof AMT !== "undefined" ? AMT.get(k) : null;
+    const T = typeof AMT !== "undefined" ? AMT.view(k) : null;
     [renewals, leasingFunnel, notices, delinquency].forEach(f => { try { f(k, T); } catch (e) { console.error("[AM charts]", e); } });
   }
   return { render, unitLink };
@@ -16089,7 +16098,7 @@ const AM_MAINT = (() => {
 const AM_UNITBOX = (() => {
   const V = AM_VIZ, { esc, int, pct, money, C } = V, fin = V.fin;
   const NAME = k => (typeof projects !== "undefined" && projects[k] && projects[k].name) || (AMT.get(k) || {}).name || k;
-  const P = k => (typeof AM_PLUS !== "undefined" && AM_PLUS.data.props[k]) || {};
+  const P = k => AMT.plus(k) || (typeof AM_PLUS !== "undefined" && AM_PLUS.data.props[k]) || {};
   const mdy = s => { if (!s) return "—"; const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s); if (m) return `${+m[2]}/${+m[3]}/${m[1].slice(2)}`; return s; };
   const sgn$ = v => !fin(v) ? "—" : Math.round(v) === 0 ? "$0" : `${v > 0 ? "+" : "−"}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;
   const plural = (n, w, ws) => `${int(n)} ${n === 1 ? w : (ws || w + "s")}`;
@@ -16146,7 +16155,7 @@ const AM_UNITBOX = (() => {
 
   /* ---------------- unit ---------------- */
   function unitData(k, u) {
-    const T = AMT.get(k); if (!T) return null;
+    const T = AMT.view(k); if (!T) return null;
     const p = P(k);
     let row = null, d = null;
     for (const r of T.rows || []) { const x = (r.drill || []).find(z => z[0] === u); if (x) { row = r; d = x; break; } }
@@ -16154,7 +16163,7 @@ const AM_UNITBOX = (() => {
     const dqT = ((T.dq || {}).units || []).find(x => x[0] === u) || null;
     const plan = (row && row.fp) || (dq && dq.type) || (dqT && dqT[1]) || ((T.sign || []).find(s => s[0] === u) || [])[1] || (((p.vacant || {}).list || []).find(v => v.unit === u) || {}).plan || ((p.push || []).find(x => x.unit === u) || {}).fp || null;
     if (!row && plan) row = (T.rows || []).find(r => r.fp === plan) || null;
-    const months = (AMT.META && AMT.META.ntvMonths) || [];
+    const months = T.ntvMonths || (AMT.META && AMT.META.ntvMonths) || [];
     const ntvM = months.find(m => ((T.ntv || {})[m] || {}).ntv_units && T.ntv[m].ntv_units.includes(u)) || null;
     const openM = months.find(m => ((T.ntv || {})[m] || {}).open_units && T.ntv[m].open_units.includes(u)) || null;
     const signs = (T.sign || []).filter(s => s[0] === u);
@@ -16224,14 +16233,14 @@ const AM_UNITBOX = (() => {
         + sec("Maintenance History", `<div id="apLbMaint"></div>`)
         + sec("Lease Activity, Last 90 Days", hist)
         + sec(row ? "Its Unit Type" : "", planCtx)
-        + `<p class="ap-lb-src">Tracker week ending ${esc(mdy(AMT.META.asOf))}: rent roll, Box Score, delinquency and signings. Maintenance has its own dates, above.</p>`,
+        + `<p class="ap-lb-src">${AMT.view(k) && AMT.view(k).live ? `RealPage ${esc(mdy(AMT.view(k).asOf))}, and the tracker week ending ${esc(mdy(AMT.META.asOf))}` : `Tracker week ending ${esc(mdy(AMT.META.asOf))}`}: rent roll, Box Score, delinquency and signings. Maintenance has its own dates, above.</p>`,
       after
     };
   }
 
   /* ---------------- unit type (floor plan) ---------------- */
   function planView(k, fp) {
-    const T = AMT.get(k); if (!T) return null;
+    const T = AMT.view(k); if (!T) return null;
     const row = (T.rows || []).find(r => r.fp === fp); if (!row) return null;
     const p = P(k), D = row.drill || [];
     const count = f => D.filter(f).length;
@@ -16280,7 +16289,7 @@ const AM_UNITBOX = (() => {
         + sec("Leases Ending, No Notice on File", fwd + vacTxt)
         + sec("Rents and Specials", concTxt + iaTxt)
         + sec(`Every ${fp} Unit`, units)
-        + `<p class="ap-lb-src">Tracker week ending ${esc(mdy(AMT.META.asOf))}. Click any unit for its own analysis.</p>`,
+        + `<p class="ap-lb-src">${AMT.view(k) && AMT.view(k).live ? `RealPage ${esc(mdy(AMT.view(k).asOf))}, and the tracker week ending ${esc(mdy(AMT.META.asOf))}` : `Tracker week ending ${esc(mdy(AMT.META.asOf))}`}. Click any unit for its own analysis.</p>`,
       after
     };
   }
@@ -16371,7 +16380,7 @@ const AM_UNITBOX = (() => {
 const AM_STORY = (() => {
   const V = AM_VIZ, { esc, int, pct, money, kmoney } = V, fin = V.fin;
   const D = () => (typeof AM_PLUS !== "undefined" ? AM_PLUS.data : { props: {}, cap: { watch: [], checks: [] }, ops: { rules: {} } });
-  const P = k => D().props[k] || {};
+  const P = k => (LIVE && AMT.plus(k)) || D().props[k] || {}; let LIVE = null;   // LIVE: the date of the property being told, when it is RealPage's
   const NAME = k => (typeof projects !== "undefined" && projects[k] && projects[k].name) || (AMT.get(k) || {}).name || k;
   const U = (k, u) => AM_UNITBOX.uLink(k, u), F = (k, fp) => AM_UNITBOX.pLink(k, fp);
   const b = s => `<strong>${s}</strong>`;
@@ -16381,19 +16390,19 @@ const AM_STORY = (() => {
   const sgn$ = v => !fin(v) ? "—" : Math.round(v) === 0 ? "$0" : `${v > 0 ? "+" : "−"}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;
   const n_ = (n, w, ws) => `${int(n)} ${Math.round(n) === 1 ? w : (ws || w + "s")}`;
   const listAnd = a => a.length <= 1 ? (a[0] || "") : a.length === 2 ? `${a[0]} and ${a[1]}` : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
-  const asOf = () => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec((AMT.META || {}).asOf || ""); return m ? `${+m[2]}/${+m[3]}/${m[1]}` : ""; };
+  const asOf = () => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(LIVE || (AMT.META || {}).asOf || ""); return m ? `${+m[2]}/${+m[3]}/${m[1]}` : ""; };
   const last = (a, i = 0) => (a && a.length > i ? a[a.length - 1 - i] : null);
   const monthName = ym => new Date(ym + "-01T00:00:00").toLocaleDateString("en-US", { month: "long" });
   const ICON = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 3.9 3.9 1.6-3.9 1.6L8 12.5 6.4 8.6 2.5 7l3.9-1.6z" fill="currentColor"/><circle cx="13" cy="12.5" r="1.3" fill="currentColor"/><circle cx="3.2" cy="13" r="0.9" fill="currentColor"/></svg>`;
 
   function card(topic, lede, pts) {
-    return `<div class="ap-story-in"><div class="ap-story-head"><span class="ap-story-badge">${ICON}This Week</span><span class="ap-story-topic">${esc(topic)}</span><span class="ap-story-date">Week ending ${esc(asOf())}</span></div>`
+    return `<div class="ap-story-in"><div class="ap-story-head"><span class="ap-story-badge">${ICON}This Week</span><span class="ap-story-topic">${esc(topic)}</span><span class="ap-story-date">${LIVE ? "RealPage ·" : "Week ending"} ${esc(asOf())}</span></div>`
       + `<p class="ap-story-lede">${lede}</p>${pts.filter(Boolean).length ? `<ul class="ap-story-pts">${pts.filter(Boolean).map(p => `<li>${p}</li>`).join("")}</ul>` : ""}</div>`;
   }
 
   /* ---------------- shared reads for one property ---------------- */
-  function facts(k) {
-    const T = AMT.get(k); if (!T) return null;
+  function facts(k, base) {
+    const T = base ? AMT.get(k) : AMT.view(k); if (!T) return null; LIVE = T.live ? T.asOf : null;
     const p = P(k), w = AMT.week(T), tr = T.trend || {};
     const leasedNow = last(tr.leased), leased4 = last(tr.leased, 4), occNow = last(tr.occ), exp = last(tr.exp), exp1 = last(tr.exp, 1);
     const drill = (T.rows || []).flatMap(r => (r.drill || []).map(d => ({ fp: r.fp, d })));
@@ -16412,7 +16421,7 @@ const AM_STORY = (() => {
     const red = (p.watch || []).filter(x => x.s === "R"), top = red[0] || (p.watch || [])[0];
     if (top) pts.push(watchLine(k, top) + (red.length > 1 ? ` ${n_(red.length - 1, "more red item")} on the other tabs.` : ""));
     if (T.dq && T.dq.live && fin(T.dq.amt)) pts.push(`${b(money(T.dq.amt))} delinquent across ${n_(T.dq.n, "unit")}, ${pct(T.dq.pct)} of billed rent.`);
-    const nm = (AMT.META.ntvMonths || [])[0], m0 = nm && (T.ntv || {})[nm];
+    const nm = (T.ntvMonths || AMT.META.ntvMonths || [])[0], m0 = nm && (T.ntv || {})[nm];
     if (m0) pts.push(`${monthName(nm)}: ${n_(m0.ntv, "notice")} to vacate and ${n_(m0.open, "lease")} ending with no notice yet.`);
     if (typeof AM_CHANGE !== "undefined") pts.splice(1, 0, AM_CHANGE.point(k));
     return card("Overview", lede, pts);
@@ -16463,7 +16472,7 @@ const AM_STORY = (() => {
     if (soon.length) pts.push(`Ending soonest: ${listAnd(soon.slice(0, 4).map(x => `${U(k, x.unit)} (${esc(x.end)})`))}.`);
     const rw = (p.watch || []).filter(x => /renewal/i.test(x.k));
     if (rw.length) pts.push(watchLine(k, rw[0]) + (rw.length > 1 ? ` ${n_(rw.length - 1, "similar flag")} on other unit types.` : ""));
-    const ms = AMT.META.ntvMonths || [];
+    const ms = T.ntvMonths || AMT.META.ntvMonths || [];
     if (ms.length && T.ntv) pts.push(`Notices to vacate: ${listAnd(ms.map(m => `${int((T.ntv[m] || {}).ntv || 0)} in ${monthName(m)}`))}.`);
     pts.splice(1, 0, ...AM_REAL_UI.pts("renewals", k));
     return card("Renewals", lede, pts);
@@ -16507,7 +16516,7 @@ const AM_STORY = (() => {
   /* ---------------- the portfolio (home page, filtered) ---------------- */
   function port(keys) {
     const ks = (keys || []).filter(k => AMT.get(k));
-    const Ts = ks.map(k => ({ k, T: AMT.get(k), f: facts(k) }));
+    const Ts = ks.map(k => ({ k, T: AMT.get(k), f: facts(k, 1) }));
     const U_ = Ts.reduce((a, x) => a + (x.T.units || 0), 0) || 1;
     const wavg = g => { let s = 0, n = 0; Ts.forEach(x => { const v = g(x); if (fin(v)) { s += v * (x.T.units || 0); n += x.T.units || 0; } }); return n ? s / n : null; };
     return { ks, Ts, U_, wavg };
@@ -21287,6 +21296,201 @@ precision mediump float;void main(){}`),PK=prog(SKV,SKF);
 })();
 
 /* ============================================================
+   REALPAGE → THE PROPERTY PAGE'S LEASING, RENEWAL AND RENT CARDS
+   The cards read the weekly tracker's data. Once a property's RealPage
+   detail is approved on the AM Worker (extras=cards), this builds the
+   same data from RealPage and the cards read that instead, unchanged.
+   AMT.view(k) and AMT.plus(k) give the live version where there is one
+   and the tracker's everywhere else. The home page, forecast and refinance
+   pages keep the tracker's own week so all properties share one date.
+
+   Not in RealPage's feed, so still the tracker's and labeled that way:
+   the pricing model's calls, advertised specials, concessions and
+   effective rents on leases signed since the last tracker, and targets.
+   ============================================================ */
+/* Budgeted occupancy at month end, from each property's approved 2026 budget ("Rents and Activity" tab). The tracker's own
+   comparison stopped at October for these seven when they moved to Pegasus. Add 2027 months here when those budgets are final. */
+const AM_BUDGET_OCC = {
+  garrettmesa:     { "2026-10": 0.7319, "2026-11": 0.7702, "2026-12": 0.7863 },
+  garrettgateway:  { "2026-10": 0.4375, "2026-11": 0.5156, "2026-12": 0.5938 },
+  garrettfillmore: { "2026-10": 0.2551, "2026-11": 0.3571, "2026-12": 0.4592 },
+  garrettforum:    { "2026-10": 0.8614, "2026-11": 0.9356, "2026-12": 0.9505 },
+  garrettparker:   { "2026-10": 0.4271, "2026-11": 0.5052, "2026-12": 0.5833 },
+  garrettuptown:   { "2026-10": 0.6468, "2026-11": 0.7183, "2026-12": 0.7778 },
+  thebaldwin:      { "2026-10": 0.951,  "2026-11": 0.951,  "2026-12": 0.951 }
+};
+const AM_LIVE = (() => {
+  const DAY = 864e5, fin = n => typeof n === "number" && isFinite(n), at = d => Date.parse(d + "T00:00:00Z"), iso = t => new Date(t).toISOString().slice(0, 10), add = (d, n) => iso(at(d) + n * DAY), gap = (a, b) => Math.round((at(a) - at(b)) / DAY);
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], MONL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const ym = (d, n = 0) => { const i = +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1 + n; return `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, "0")}`; }, lbl = m => `${MON[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
+  const avg = l => { const v = l.filter(fin); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }, sum = (l, f) => l.reduce((a, x) => a + (f(x) || 0), 0), share = (l, f) => l.length ? l.filter(f).length / l.length : 0;
+  const zs = v => String(v ?? "").toUpperCase().replace(/\s+/g, "").replace(/^0+(?=.)/, ""), mdy2 = d => d ? `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(2, 4)}` : null, r2 = n => fin(n) ? Math.round(n * 100) / 100 : null, r4 = n => fin(n) ? Math.round(n * 1e4) / 1e4 : null;
+  const isRes = s => s === 0 || s === 4 || s === 5, isOpen = s => s >= 2 && s <= 4;
+
+  function build(k, L, B) {
+    const T0 = AMT.get(k), P0 = (AM_PLUS_DATA.props || {})[k]; if (!T0 || !P0 || !L || !Array.isArray(L.rows) || !L.rows.length || !L.week) return null;
+    const today = L.today, base = AM_TRACKER_META.asOf; if (!/^\d{4}-\d\d-\d\d$/.test(today || "") || today < base) return null;
+
+    /* ---- the tracker's units matched to RealPage's ---- */
+    const full = new Map(), solo = new Map(); L.rows.forEach((r, i) => { full.set(`${zs(r[0])}-${zs(r[1])}`, i); const n = zs(r[1]); solo.set(n, solo.has(n) ? null : i); });
+    const find = id => { const j = id.indexOf("-"), b = zs(j < 0 ? "" : id.slice(0, j)), n = zs(j < 0 ? id : id.slice(j + 1)); for (const v of [full.get(`${b}-${n}`), solo.get(zs(id)), solo.get(n)]) if (v != null) return v; return null; };
+    const H = new Map(); let of = 0;                                       // RealPage's place in the list → that home
+    T0.rows.forEach(r => (r.drill || []).forEach(u => { of++; const i = find(u[0]); if (i == null || H.has(i)) return; const x = L.rows[i];
+      H.set(i, { i, id: u[0], u0: u, fp: r.fp, tier: r.tier, key: `${x[0]}|${x[1]}`, sf: u[3] || x[2], mk: x[3], st: x[4], ready: x[5], rdDate: x[6], mv: x[7], out: x[8], beg: x[9], end: x[10], term: x[11], ip: x[12], ren: x[13], given: x[15], pRent: x[16], pOut: x[17], pExact: x[18], plan: x[19] }); }));
+    if (H.size < 0.95 * of) { console.warn(`[AM live] ${k}: only ${H.size} of ${of} units match RealPage's numbers, so the cards stay on the tracker`); return null; }
+    const homes = [...H.values()], fps = T0.rows.map(r => r.fp), byFp = new Map(fps.map(f => [f, homes.filter(h => h.fp === f)])), rentable = l => l.filter(h => h.st !== 6).length;
+
+    /* ---- one line per unit, in the tracker's order: unit, class, label, sqft, market, in-place, effective, lease end, days, concession ---- */
+    const lab = h => h.st === 0 ? ["occ", "Occupied"] : h.st === 4 ? ["notice", "On notice, unrented"] : h.st === 5 ? ["notice", "On notice, rented"] : h.st === 6 ? ["vacant", /model|excluded/i.test(h.u0[2] || "") ? h.u0[2] : "Model unit"] : ["vacant", `Vacant, ${h.st === 1 ? "rented" : "unrented"} (${h.ready ? "ready" : "not ready"})`];
+    homes.forEach(h => {
+      const b = h.u0, same = isRes(h.st) && b[5] && b[7] && b[7] === mdy2(h.end);     // the lease the tracker saw is still the lease
+      h.eff = same && b[6] != null ? Math.round(b[6] + ((h.ip || b[5]) - b[5])) : null; h.conc = same ? b[9] : null; h.days = h.end ? gap(h.end, today) : null; h.was = b[5] && b[7] && !same ? b[5] : null;
+      h.d = [h.id, ...lab(h), h.sf, h.mk, isRes(h.st) ? r2(h.ip) : null, h.eff, isRes(h.st) ? mdy2(h.end) : null, isRes(h.st) ? h.days : null, h.conc];
+    });
+
+    /* ---- activity by week: the last eight full weeks, Monday to Sunday ---- */
+    const W = Array.from({ length: 8 }, (_, j) => { const e = add(L.week.end, -7 * (7 - j)); return [add(e, -6), e]; }), inW = (d, w) => d >= w[0] && d <= w[1], w4 = [W[4][0], W[7][1]], p4 = [W[0][0], W[3][1]], last = W[7];
+    const fpAt = i => (H.get(i) || {}).fp, pick = (f, i) => !f || f.includes(fpAt(i));
+    const gross = (w, f) => (L.apps || []).filter(a => inW(a[0], w) && pick(f, a[1])).length, lost = (w, f) => (L.apps || []).filter(a => !a[2] && inW(a[0], w) && pick(f, a[1])).length, ntc = (w, f) => (L.notices || []).filter(a => inW(a[0], w) && pick(f, a[1])).length;
+    const kept = (w, f) => gross(w, f) - lost(w, f), net = (w, f) => kept(w, f) - ntc(w, f), ins = (w, f) => (L.moveIns || []).filter(a => inW(a[0], w) && pick(f, a[1])).length, outs = (w, f) => (L.moveOuts || []).filter(a => inW(a[0], w) && pick(f, a[1])).length;
+    const per = (o, w) => !o ? null : Object.entries(o).reduce((a, [d, n]) => a + (inW(d, w) ? n : 0), 0), leads = w => per(L.leads, w), tours = w => L.tours && L.toursFrom && L.toursFrom <= w[0] ? per(L.tours, w) : null;
+
+    /* ---- shares, now and at the last reading at least six days back ---- */
+    const mix = l => { const R = rentable(l) || 1, o = l.filter(h => isRes(h.st)).length, le = o + l.filter(h => h.st === 1).length, nu = l.filter(h => h.st === 4).length, a = l.filter(h => isOpen(h.st)).length; return { units: l.length, R, o, le, nu, a, occ: o / R, leased: le / R, trend: (le - nu) / R, exp: a / R }; };
+    const now = mix(homes), hist = Object.entries(L.hist || {}).filter(([d]) => d > base && gap(today, d) >= 6).sort();
+    const pts = [...hist.filter(([d]) => new Date(d).getUTCDay() === 0).map(([d, h]) => [d, { occ: h.o / h.r, leased: h.l / h.r, trend: (h.l - h.n) / h.r, exp: h.a / h.r }]), [today, now]];
+    const t0 = T0.trend, wkOf = d => W.find(w => inW(d, w)) || last, trend = { dates: [...t0.dates, ...pts.map(p => p[0])] };
+    ["occ", "leased", "trend", "exp"].forEach(f => trend[f] = [...t0[f], ...pts.map(p => r4(p[1][f]))]);
+    trend.net = [...t0.net, ...pts.map(p => net(wkOf(p[0])))]; trend.leads = [...t0.leads, ...pts.map(p => leads(wkOf(p[0])))]; trend.tours = [...t0.tours, ...pts.map(p => tours(wkOf(p[0])))];
+    const back = (f, days) => { for (let i = trend.dates.length - 2; i >= 0; i--) if (gap(today, trend.dates[i]) >= days && fin(trend[f][i])) return [trend[f][i], trend.dates[i]]; return null; };
+
+    /* ---- budget: that month's, from the approved budget ---- */
+    const BO = AM_BUDGET_OCC[k], bAt = d => { if (!BO) return null; const m = d.slice(0, 7); if (BO[m]) return [BO[m], m]; const l = Object.keys(BO).sort().filter(x => x < m).pop(); return l ? [BO[l], l] : null; }, bNow = bAt(today);
+    let bud = T0.bud, why = T0.why, budPlain = T0.budPlain, status = T0.status;
+    if (bNow) {
+      const beh = trend.dates.map((d, i) => { const b = bAt(d); return b && fin(trend.occ[i]) ? r2((b[0] - trend.occ[i]) * T0.units) : null; }).filter(v => v !== null), gNow = (bNow[0] - now.occ) * T0.units;
+      const g = days => { const o = back("occ", days), b = o && bAt(o[1]); return b ? gNow - (b[0] - o[0]) * T0.units : null; }, d1 = g(6), d4 = g(26), pct = gNow / T0.units, n = Math.max(0, Math.round(gNow)), nm = MONL[+bNow[1].slice(5, 7) - 1];
+      const say = (d, w) => !fin(d) ? null : Math.round(d) === 0 ? `unchanged from ${w}` : `${Math.abs(Math.round(d))} ${d < 0 ? "closer" : "further behind"} than ${w}`;
+      bud = { ...T0.bud, state: pct > 0.1 ? "NEEDS ATTENTION" : pct > 0.02 ? "WATCH" : "ON TRACK", budgetOcc: bNow[0], actualOcc: r4(now.occ), behind: beh, d1: fin(d1) ? Math.round(d1) : null, d4: r2(d4), pct: r4(pct), month: nm, late: bNow[1] !== today.slice(0, 7) };
+      status = T0.status === "pre" ? "pre" : pct > 0.1 ? "att" : pct > 0.02 ? "wat" : "ok";
+      why = [gNow > 0.5 ? `${n} units behind the ${nm} budget (${(pct * 100).toFixed(1)}%)` : `at or ahead of the ${nm} budget`, say(d1, "last week"), say(d4, "4 weeks ago"), d4 > 0.5 ? "the gap is not closing" : null].filter(Boolean);
+      const need = Math.max(0, Math.ceil((bNow[0] - now.occ) * now.R));
+      budPlain = `${gNow > 0.5 ? "behind" : "at or ahead of"} the ${nm} budget: ${(now.occ * 100).toFixed(1)}% occupied vs ${(bNow[0] * 100).toFixed(1)}% budgeted (${now.occ < bNow[0] ? "-" : "+"}${Math.abs((now.occ - bNow[0]) * 100).toFixed(1)} pts)${need ? `, about ${need} additional move-in${need === 1 ? "" : "s"} to close it` : ""}.`;
+    }
+
+    /* ---- leases signed: the tracker's, then RealPage's since ---- */
+    const askThen = (h, d) => { const x = Object.entries(L.hist || {}).filter(([a, v]) => v.u && Math.abs(gap(a, d)) <= 7).sort((a, b) => Math.abs(gap(a[0], d)) - Math.abs(gap(b[0], d)))[0]; return x && x[1].u[h.key] ? x[1].u[h.key][0] : h.mk; };
+    const s0 = (T0.sign || []).filter(x => gap(today, x[2]) <= 95), sNew = (L.signed || []).filter(x => H.has(x[0]) && !s0.some(o => o[0] === H.get(x[0]).id && Math.abs(gap(o[2], x[1])) <= 45)).map(x => { const h = H.get(x[0]); return [h.id, h.fp, x[1], x[3] && Math.round(x[3]), null, askThen(h, x[1]) && Math.round(askThen(h, x[1])), x[4] || null, x[5]]; });
+    const sign = [...sNew, ...s0].sort((a, b) => b[2].localeCompare(a[2])), signNew = sign.filter(x => x[7] === 1);
+
+    /* ---- unit types ---- */
+    const old = Object.entries(L.hist || {}).filter(([d, v]) => v.u && gap(today, d) >= 6).sort().pop(), d28 = (T0.price.dates || []).findIndex(d => gap(today, d) >= 28);
+    const planOf = new Map(); byFp.forEach((l, f) => l.forEach(h => { if (h.plan && !planOf.has(h.plan)) planOf.set(h.plan, f); }));
+    const histRent = d => { const o = {}; Object.entries((L.hist[d] || {}).f || {}).forEach(([pl, g]) => { const f = planOf.get(pl); if (f && g[2]) { const c = o[f] = o[f] || [0, 0]; c[0] += g[1]; c[1] += g[2]; } }); return f => o[f] ? r2(o[f][0] / o[f][1]) : null; };
+    const priceDates = [today, ...hist.filter(([d]) => new Date(d).getUTCDay() === 0).map(p => p[0]).reverse()], priceRent = {};
+    const rows = T0.rows.map(r => {
+      const l = byFp.get(r.fp), f = [r.fp], m = mix(l), rent = r2(avg(l.map(h => h.mk))) || r.rent, occ = l.filter(h => h.st === 0), in_ = (a, b) => occ.filter(h => h.days != null && h.days >= a && h.days <= b).length;
+      const fwd = { e30: in_(0, 30), e60: in_(31, 60), e90: in_(61, 90), mtm: occ.filter(h => h.days != null && h.days < 0).length }; fwd.pipeline = m.a + fwd.e30 + fwd.e60 + fwd.e90 + fwd.mtm; fwd.pipeline_pct = r.units ? fwd.pipeline / r.units : 0;
+      const p1 = r.rent, pd = (T0.price.rent[r.fp] || []), p28 = d28 >= 0 ? pd[d28] : null, mv = (a, b) => fin(a) && fin(b) && Math.abs(a - b) >= 0.5 ? a - b : 0, wkAgo = priceDates.length > 1 ? histRent(priceDates[1])(r.fp) : p1;
+      priceRent[r.fp] = [...priceDates.map((d, i) => i ? histRent(d)(r.fp) : rent), ...pd];
+      const res = l.filter(h => isRes(h.st)), hold = /^HOLD/.test(r.action || ""), rec = signNew.filter(x => x[1] === r.fp && x[3]).slice(0, 3);
+      return { ...r, rent, psf: r.sqft ? rent / r.sqft : r.psf, exp: m.a, expPct: r4(m.exp), net: net(last, f), net4: net(w4, f), app: gross(last, f), cd: lost(last, f), napp: kept(last, f), napp4: kept(w4, f), rd1: mv(rent, wkAgo), rd4: mv(rent, p28),
+        newRent: hold ? rent : r.newRent, concRisk: r.concWk ? Math.round(m.a * rent * r.concWk / (4 * (r.concTerm || 12))) : r.concRisk, fwd, recent: rec.length ? Math.round(avg(rec.map(x => x[3]))) : r.recent,
+        avgIn: avg(res.map(h => h.ip)) && Math.round(avg(res.map(h => h.ip))), avgEff: share(res, h => h.eff != null) >= 0.9 ? Math.round(avg(res.map(h => h.eff))) : null, avgMkt: avg(l.map(h => h.mk)) && Math.round(avg(l.map(h => h.mk))),
+        reason: r.reason ? `${r.reason} (12/20 tracker)`.replace("12/20", `${+base.slice(5, 7)}/${+base.slice(8, 10)}`) : r.reason, notes: r.notes ? `From the ${+base.slice(5, 7)}/${+base.slice(8, 10)} tracker: ${r.notes}` : r.notes,
+        reasons: (r.reasons || []).map(x => [`${x[0]}, week of ${+base.slice(5, 7)}/${+base.slice(8, 10)}`, x[1], x[2]]), drill: (r.drill || []).map(u => { const h = l.find(z => z.id === u[0]); return h ? h.d : u; }) };
+    });
+    const rowOf = new Map(rows.map(r => [r.fp, r])), tiers = [...new Set(rows.map(r => r.tier))];
+
+    /* ---- pace, on the slower of the last 4 and 8 weeks ---- */
+    const pace1 = d => { const b = back("leased", d - 2); return b ? (now.leased - b[0]) * now.R / (gap(today, b[1]) / 7) : null; }, a4 = pace1(28), a8 = pace1(56), abs = fin(a4) && fin(a8) ? Math.min(a4, a8) : a4 ?? a8, need = Math.max(0, 0.93 * T0.units - now.leased * T0.units);
+    const pace = { ...T0.pace, abs: r2(abs), a4: r2(a4), a8: r2(a8), need: need ? Math.round(need * 10) / 10 : 0, wks: need && abs > 0.05 ? Math.round(need / abs) : null };
+
+    /* ---- funnel and applications ---- */
+    const l4 = leads(w4), tr4 = tours(w4), g4 = gross(w4), chg = f => { const a = f(W[6]), b = f(last); return a && fin(b) ? b / a - 1 : null; };
+    const funnel = l4 ? { leads_4wk: l4, tours_4wk: tr4, gross_4wk: g4, lead_tour_4wk: fin(tr4) ? tr4 / l4 : null, tour_app_4wk: tr4 ? g4 / tr4 : null, leads_trend: chg(leads), tours_trend: chg(tours) } : T0.funnel;
+    const weeks = W.map(w => w[1]), apps = { weeks, gross: W.map(w => gross(w)), cd: W.map(w => lost(w)), net: W.map(w => kept(w)) };
+
+    /* ---- delinquency: only when its extra is approved ---- */
+    let dq = T0.dq, delq = P0.delq;
+    if (B && Array.isArray(B.rows)) {
+      const billed = sum(homes.filter(h => isRes(h.st)), h => h.ip), L2 = B.rows.filter(x => H.has(x[0])).map(x => ({ h: H.get(x[0]), b: x[1] })).sort((x, y) => y.b - x.b), amt = r2(sum(L2, x => x.b)), stt = h => h.st === 0 ? "Occupied No Notice" : "Occupied On Notice", mo = x => x.h.ip ? Math.round(x.b / x.h.ip * 10) / 10 : 0;
+      const hb = Object.fromEntries(Object.entries(L.hist || {}).filter(([d, v]) => fin(v.b) && d < today).map(([d, v]) => [d, v.b]));
+      dq = { src: "realpage", asOf: today, live: true, amt, n: L2.length, pct: billed ? r4(amt / billed) : null, billed: Math.round(billed), units: L2.map(x => [x.h.id, x.h.fp, x.b, mo(x), stt(x.h), x.h.days]), hist: { ...(T0.dq.hist || {}), ...hb, [today]: Math.round(amt) } };
+      delq = { src: "realpage", asOf: today, rent: { rent: Math.round(billed), units: homes.filter(h => isRes(h.st) && h.ip).length, asof: today }, live: true, amt, pct: dq.pct, rows: L2.map(x => ({ unit: x.h.id, type: x.h.fp, bal: x.b, mo: mo(x), rent: x.h.ip, status: stt(x.h), cls: x.h.st === 0 ? "occ" : "notice", end: mdy2(x.h.end), days: x.h.days })), hist: Object.fromEntries(Object.entries(dq.hist).map(([d, v]) => [d, { amt: v }])) };
+      if (dq.pct >= 0.05 && !why.some(w => /delinquency/.test(w))) { why = [...why, "escalated: delinquency at 5%+ of billed rent"]; status = status === "ok" ? "wat" : status === "wat" ? "att" : status; }
+    }
+
+    /* ---- notices and expirations ---- */
+    const ntvMonths = [0, 1, 2].map(n => ym(today, n)), ntv = Object.fromEntries(ntvMonths.map(m => { const a = homes.filter(h => (h.st === 4 || h.st === 5) && h.out && h.out.slice(0, 7) === m).map(h => h.id), o = homes.filter(h => h.st === 0 && h.end && h.end.slice(0, 7) === m).map(h => h.id); return [m, { ntv: a.length, open: o.length, ntv_units: a, open_units: o }]; }));
+    const EM = AM_TRACKER_META.expMonths, ending = l => EM.map(m => l.filter(h => isRes(h.st) && h.end && lbl(h.end.slice(0, 7)) === m).length), mtmN = homes.filter(h => h.st === 0 && h.days != null && h.days < 0).length, zero = EM.map(() => 0);
+    const exp = T0.exp ? { ...T0.exp, booked: ending(homes), est: zero, mtm: [mtmN, ...(T0.exp.mtm || []).slice(1).map(() => 0)] } : T0.exp;
+    let pExp = P0.exp;
+    if (pExp && pExp.target) {
+      const cur = EM.indexOf(lbl(today.slice(0, 7))), bk = exp.booked, near = [0, 1, 2, 3, 4, 5].map(i => cur + i).filter(i => i >= 0 && i < EM.length), dev = near.map(i => [i, bk[i] - pExp.target[i]]), wt = dev.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0], tT = sum(near, i => pExp.target[i]);
+      const bd = {}; Object.entries(pExp.byBedroom || {}).forEach(([b, v]) => { const t = tiers.find(x => x === b || x.replace(/BR$/, "bd").toLowerCase() === b.toLowerCase()), a = t ? ending(homes.filter(h => h.tier === t)) : v.actual; bd[b] = { ...v, actual: a, est: zero, booked: a }; });
+      const terms = (b, m) => [12, 13, 14, 15].filter(t => t >= pExp.bounds.new[0] && t <= pExp.bounds.new[1] && cur + m + t < EM.length).map(t => ({ term: t, landsMonth: cur + m + t, deficit: bd[b].target[cur + m + t] - bd[b].actual[cur + m + t], landsMonthLabel: EM[cur + m + t] })).sort((x, y) => y.deficit - x.deficit || x.term - y.term).slice(0, 2);
+      const b12 = sum(near.length ? Array.from({ length: 12 }, (_, i) => cur + i) : [], i => bk[i]) / T0.units;
+      if (cur >= 0) pExp = { ...pExp, actual: bk, booked: bk, est: zero, byBedroom: bd, mtm: exp.mtm, booked12: r4(b12), status: b12 >= 0.6 ? "STABILIZED" : b12 >= 0.25 ? "PARTIAL" : "LEASE-UP", near: [EM[near[0]], EM[near[near.length - 1]]],
+        deviation: { nearTermDeviationPct: tT ? sum(dev, d => Math.abs(d[1])) / tT : null, worstMonth: null, worstMonthLabel: EM[wt[0]], worstGap: wt[1], direction: wt[1] < 0 ? "under" : "over" },
+        moveIn: pExp.bounds ? { thisMonthLabel: EM[cur], nextMonthLabel: EM[cur + 1] || "", byBedroom: Object.fromEntries(Object.keys(bd).map(b => [b, { thisMonth: terms(b, 0), nextMonth: terms(b, 1) }])) } : pExp.moveIn };
+    }
+
+    const V = { ...T0, asOf: today, week: last[1], occ: r4(now.occ), leased: r4(now.leased), status, why, bud, budPlain, pace, trend, price: { dates: [...priceDates, ...T0.price.dates], rent: priceRent }, sign, apps, funnel, dq, ntv, ntvMonths, exp, rows, live: true };
+
+    /* ================= the tracker page's fuller cards ================= */
+    const before = (() => { const S = P0.score, bf = new Map(); if (hist.length) { const d = hist[hist.length - 1], g = {}; Object.entries(d[1].f || {}).forEach(([pl, x]) => { const f = planOf.get(pl); if (f) { const c = g[f] = g[f] || [0, 0, 0]; c[0] += x[3]; c[1] += x[4]; c[2] += x[5]; } }); fps.forEach(f => { const c = g[f], R = rentable(byFp.get(f)) || 1; if (c) bf.set(f, { occ: c[0] / R, leased: c[1] / R, exp: c[2] / R, trend: null }); }); return { d: d[0], prop: { occ: d[1].o / d[1].r, leased: d[1].l / d[1].r, trend: (d[1].l - d[1].n) / d[1].r, exp: d[1].a / d[1].r }, bf, tier: () => null }; }
+      if (!S) return null; S.tiers.forEach(t => t.fps.forEach(f => bf.set(f.fp, { occ: f.occ[0], leased: f.leased[0], trend: f.trend[0], exp: f.exp[0] }))); return { d: S.cur, prop: { occ: S.prop.occ[0], leased: S.prop.leased[0], trend: S.prop.trend[0], exp: S.prop.exp[0] }, bf, tier: n => { const t = S.tiers.find(x => x.label === n); return t ? { occ: t.occ[0], leased: t.leased[0], trend: t.trend[0], exp: t.exp[0] } : null; } }; })();
+    const pair = (m, b) => Object.fromEntries(["leased", "occ", "trend", "exp"].map(f => [f, [r4(m[f]), b ? b[f] ?? null : null]])), flows = f => ({ net: net(last, f), net4: net(w4, f), napp: kept(last, f), napp4: kept(w4, f), app: gross(last, f), canc: lost(last, f), den: null });
+    const group = t => rows.filter(r => r.tier === t).map(r => r.fp), homesOf = f => f.flatMap(x => byFp.get(x));
+    const score = before && { cur: today, prev: before.d, prop: { units: homes.length, ...pair(now, before.prop) }, tiers: tiers.map(t => { const f = group(t), m = mix(homesOf(f)); return { label: t, units: m.units, ...pair(m, before.tier(t)), ...flows(f), fps: f.map(x => { const q = mix(byFp.get(x)); return { fp: x, units: q.units, ...pair(q, before.bf.get(x)), ...flows([x]) }; }).sort((a, b) => b.exp[0] - a.exp[0]) }; }) };
+
+    const pr = new Map(P0.rows.map(r => [r.fp, r])), pRows = P0.rows.map(r => { const t = rowOf.get(r.fp); if (!t) return r; const a = byFp.get(r.fp).filter(h => isOpen(h.st)).map(h => h.mk).filter(fin); return { ...r, rent: t.rent, psf: t.psf, d1: t.rd1, d4: t.rd4, exposed: t.exp, newRent: t.newRent, askN: a.length || null, askLo: a.length ? Math.min(...a) : null, askHi: a.length ? Math.max(...a) : null, priceUnit: false }; });
+    const special = (rent, r) => !r || !rent ? null : Math.round(rent * (1 - (r.wks || 0) / (4.333 * (r.term || P0.defaultTerm || 15))) - (r.dol || 0) / (r.term || P0.defaultTerm || 15) - (r.lnl || 0) / (r.term || P0.defaultTerm || 15));
+    const books = l => { const o = l.filter(h => h.st === 0 && h.ip), ask = avg(o.map(h => rowOf.get(h.fp).rent)), eff = avg(o.map(h => special(rowOf.get(h.fp).rent, pr.get(h.fp)))); return { units: l.length, n: o.length, ip: r2(avg(o.map(h => h.ip))), ie: share(o, h => h.eff != null) >= 0.9 ? r2(avg(o.map(h => h.eff))) : null, ask: r2(ask), eff: r2(eff), d4: r2(avg(o.map(h => rowOf.get(h.fp).rd4))) }; };
+    const inask = P0.inask && P0.inask.review ? P0.inask : { review: null, blank: !homes.some(h => h.st === 0 && h.ip), prop: books(homes), tiers: tiers.map(t => ({ label: t, ...books(homesOf(group(t))), fps: group(t).map(f => ({ fp: f, ...books(byFp.get(f)) })) })) };
+
+    /* trade-outs by the month the new lease started. New: against the last resident's rent there. Renewal: against the rent the tracker had before it renewed. */
+    const m1 = ym(today), m0 = ym(today, -1), trade = (m, ren) => { const l = homes.filter(h => isRes(h.st) && h.beg && h.beg.slice(0, 7) === m && (h.ren ? 1 : 0) === ren && h.ip), c = l.map(h => [h.ip, ren ? h.was : h.pRent]).filter(x => x[1]), a = avg(c.map(x => x[0])), b = avg(c.map(x => x[1])); return { n: c.length, new: a && Math.round(a), prior: b && Math.round(b), pct: b ? Math.round((a / b - 1) * 1000) / 10 : null, all: l.length }; };
+    const bk = books(homes), booksCard = { src: "entrata", live: true, inplace: bk.ip, eff: bk.ie, ask: bk.ask, askEff: bk.eff, m1, m0, toNew: { [m1]: trade(m1, 0), [m0]: trade(m0, 0) }, toRen: { [m1]: trade(m1, 1), [m0]: trade(m0, 1) } };
+
+    /* empty homes, longest first: from the last move-out, or from the day it was ready where nobody has lived there */
+    const vacL = homes.filter(h => h.st === 2 || h.st === 3).map(h => { const f = h.pOut || (h.ready ? h.rdDate : null); return f && f <= today ? { unit: h.id, plan: h.fp, days: gap(today, f), capped: false, since: f, ask: h.mk, lost: h.mk ? Math.round(h.mk * gap(today, f) / 30.4) : null, never: !h.pOut } : null; }).filter(Boolean).sort((a, b) => b.days - a.days);
+    const vacant = { src: "realpage", n: homes.filter(h => h.st >= 1 && h.st <= 3).length, list: vacL.slice(0, 10), known: vacL.length, never: vacL.slice(0, 10).some(v => v.never) };
+
+    /* renewals by month: started, against move-outs that month */
+    const ms = Array.from({ length: 14 }, (_, i) => ym(today, i - 11)), outM = {}, renM = {}; (L.moveOuts || []).forEach(x => outM[x[0].slice(0, 7)] = (outM[x[0].slice(0, 7)] || 0) + 1); homes.forEach(h => { if (h.ren && h.beg && isRes(h.st)) renM[h.beg.slice(0, 7)] = (renM[h.beg.slice(0, 7)] || 0) + 1; });
+    const first = [...Object.keys(outM), ...Object.keys(renM)].filter(m => m <= m1).sort()[0], show = ms.filter(m => first && m >= first), seen = show.some(m => (renM[m] || 0) + (outM[m] || 0) > 0), fut = m => (ntv[m] || {}).ntv ?? null;
+    const renew = seen ? { src: "realpage", labels: show.map(m => `${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}`), renewed: show.map(m => m > m1 ? null : renM[m] || 0), mtm: show.map(m => m === m1 ? mtmN : null), ntv: show.map(m => m > m1 ? fut(m) : (outM[m] || 0) + (m === m1 ? fut(m) || 0 : 0)), fwd: show.map(m => m > m1), pct: show.map(m => { const a = renM[m] || 0, b = outM[m] || 0; return m >= m1 || !(a + b) ? null : a / (a + b); }), note: "From RealPage: renewals by the month the renewal lease started, against residents who moved out that month. Renewals signed before the property moved to RealPage may be missing." } : null;
+
+    const open = now.a, signed8 = signNew.filter(x => gap(today, x[2]) < 56).length, clear = { weeks: 8, newLeases: signed8, perWk: signed8 / 8, open, wks: signed8 ? open / (signed8 / 8) : null, live: true };
+    const pApps = { ...apps, src: weeks.map(() => "rp"), last: last[1], current: true, n4: kept(w4), p4: kept(p4), w4: 4, wp4: 4, notices: (ntv[m1] || {}).ntv ?? null, noticeMonth: m1 };
+    const avail = tiers.map(t => { const l = homesOf(group(t)); return { label: t, u: l.length, vr: l.filter(h => h.st === 2).length, vn: l.filter(h => h.st === 3).length, n: l.filter(h => h.st === 4).length }; });
+    const conc = P0.conc ? { ...P0.conc, risk: sum(rows, r => r.concRisk) } : P0.conc;
+
+    /* weekly history: every full week since the tracker's, added on the right */
+    const W0 = P0.weekly, newer = W0 ? W.filter(w => w[1] > W0.weeks[W0.weeks.length - 1]) : []; let weekly = W0;
+    for (const w of newer) {
+      const since = [add(w[1], 1), today], rentAt = f => { if (w === last) return r2(avg(homesOf(f).map(h => h.mk))); if (!(L.hist || {})[w[1]]) return null; const g = histRent(w[1]), l = f.map(x => [g(x), byFp.get(x).length]).filter(x => fin(x[0])); return l.length ? r2(sum(l, x => x[0] * x[1]) / sum(l, x => x[1])) : null; };
+      const vals = { "Base Market Rent": rentAt, "Total Leases Gained": f => kept(w, f), "Total NTV": f => ntc(w, f), "Net Leases Gained (Lost)": f => net(w, f), "Move-ins": f => ins(w, f), "Move-outs": f => outs(w, f), "Move-ins / Move-outs": f => ins(w, f) - outs(w, f),
+        "% Trend": f => { const m = mix(homesOf(f)); return r4((m.le - m.nu - net(since, f)) / m.R); }, "% Occupied": f => { const m = mix(homesOf(f)); return r4((m.o - ins(since, f) + outs(since, f)) / m.R); } };
+      const push = (a, v) => [...a.slice(1), v], lastOf = a => a ? a[a.length - 1] : null, rentM = weekly.metrics.find(m => m.l === "Base Market Rent"), val = (m, f, prev) => { if (m.l !== "Base Market Rent Adjustments") return vals[m.l] ? vals[m.l](f) : null; const c = rentAt(f); return fin(c) && fin(prev) ? Math.abs(c - prev) < 0.5 ? 0 : r2(c - prev) : null; };
+      weekly = { weeks: push(weekly.weeks, w[1]), metrics: weekly.metrics.map(m => { const tot = push(m.tot, val(m, fps, lastOf(rentM && rentM.tot))); return { ...m, tot, sum4: m.sum4 == null ? null : sum(tot.slice(-4), v => v),
+        tiers: m.tiers.map((t, ti) => { const f = t.fps.map(x => x.fp).filter(x => byFp.has(x)), R = rentM && rentM.tiers[ti]; return { ...t, vals: push(t.vals, val(m, f, lastOf(R && R.vals))), fps: t.fps.map((x, xi) => ({ ...x, vals: push(x.vals, byFp.has(x.fp) ? val(m, [x.fp], lastOf(R && R.fps[xi] && R.fps[xi].vals)) : null) })) }; }) }; }) };
+    }
+
+    const push = homes.filter(h => h.st === 0 && h.days != null && h.days <= 90).sort((a, b) => a.days - b.days).map(h => ({ unit: h.id, fp: h.fp, end: mdy2(h.end), days: h.days, ip: h.ip && Math.round(h.ip), mkt: h.mk && Math.round(h.mk), gap: h.ip && h.mk ? Math.round(h.ip - h.mk) : null, eff: h.eff, term: h.term, ex: false }));
+    const PV = { ...P0, asOf: today, live: true, score, apps: pApps, clear, lastLease: signNew.length ? signNew[0][2] : P0.lastLease, inask, books: booksCard, rows: pRows, avail, vacant, renew, noRenew: !renew, exp: pExp, delq, conc, weekly, push, weeklyNew: newer.length, noRent: signNew.filter(x => gap(today, x[2]) < 7 && !x[3]).length };
+    /* unit-type history loads later, from the data folder: today's reading goes on the front of it */
+    let H0 = null, H1 = null;
+    Object.defineProperty(PV, "hist", { enumerable: true, get() { const h = P0.hist; if (!h || !h.dates) return h; if (h !== H0) { H0 = h; const m = new Map(fps.map(f => [f, mix(byFp.get(f))])), put = (key, f) => Object.fromEntries(Object.entries(h[key] || {}).map(([c, a]) => [c, [m.has(c) ? f(c) : null, ...a]])); H1 = { ...h, dates: [today, ...h.dates], rent: put("rent", c => rowOf.get(c).rent), leased: put("leased", c => r4(m.get(c).leased)), exp: put("exp", c => r4(m.get(c).exp)), trend: put("trend", c => r4(m.get(c).trend)), occ: put("occ", c => r4(m.get(c).occ)) }; } return H1; } });
+    return { T: V, P: PV };
+  }
+  function set(k, L, B) { try { const v = build(k, L, B); if (!v) return false; AMT.setView(k, v.T, v.P); return true; } catch (e) { console.error(`[AM live] ${k}`, e); return false; } }
+  return { build, set };
+})();
+
+/* ============================================================
    REALPAGE (OneSite) for the Pegasus properties.
    The AM Worker says which properties are approved and what each one
    has (/am-realpage/live). Those switch from the tracker to RealPage:
@@ -21314,7 +21518,9 @@ const AM_REALPAGE = (() => {
     const j = await amLoad("/am-realpage/live"); if (!j || !j.live || !Object.keys(j.live).length) return;
     state.live = j.live; state.at = j.updatedAt;
     Object.entries(j.leasing || {}).forEach(([k, v]) => { if (projects[k] && v && v.boxScore && v.weekly) state.leasing[k] = v; });
-    Object.entries(j.live).forEach(([k, secs]) => { if (projects[k]) secs.forEach(s => { if (AM_ENDPOINTS[s]) AM_ENDPOINTS[s][k] = `/am/${k}/rp/${s}`; }); });
+    /* the detail behind the property page's cards, and unit balances where delinquency is on */
+    const live = new Set((await Promise.all(Object.keys(j.live).filter(k => projects[k] && j.live[k].includes("cards")).map(async k => { const [c, b] = await Promise.all([amLoad(`/am/${k}/rp/cards`), j.live[k].includes("balances") ? amLoad(`/am/${k}/rp/balances`) : null]); return c && AM_LIVE.set(k, c, b) ? k : null; }))).filter(Boolean)), own = new Set(["rentRollSummary", "notices", "leaseExpirations", "delinquency"]);
+    Object.entries(j.live).forEach(([k, secs]) => { if (projects[k]) secs.forEach(s => { if (AM_ENDPOINTS[s] && !(live.has(k) && own.has(s))) AM_ENDPOINTS[s][k] = `/am/${k}/rp/${s}`; }); });
     Object.entries(j.plan || {}).forEach(([k, v]) => { if (projects[k] && v && typeof AM_PLAN !== "undefined") AM_PLAN.setLive(k, v); });
     const sel = document.getElementById("projectSelector"), showing = document.getElementById("projectContent")?.style.display !== "none", k0 = sel && sel.value;
     if (showing && k0 && j.live[k0]) renderProject(k0);
@@ -21491,7 +21697,7 @@ const AM_REAL_UI = (() => {
       if (r && r.c.nd > 0) out.push(`Cash needed through 2028: ${b(K(r.c.nd))} in the base case${r.c.fc ? `, first call ${esc(r.c.fc)}` : ""}.`); if (r && r.t && r.t.fail) { const w = r.t.rows.find(q => !q[3]); out.push(`Next loan test: ${esc(testTxt(r.t))}. ${esc(w[0])} reads ${b(esc(w[1]))} and needs ${esc(w[2])}.`); } }
     if (tab === "ops" && x.sr) { const h = x.sr.hot, m = x.ms; out.push(`Service: ${b(S.n_(x.sr.open, "request"))} open, ${int0(x.sr.old)} over 14 days${h ? `, ${b(int0(h))} emergency or high` : ""}${fin(m.close[0]) ? `; ${pct1(m.close[0])} closed within 3 days${fin(m.close[2]) ? ` against ${pct1(m.close[2])} at similar properties` : ""}` : ""}.`); if (fin(m.turn[0])) out.push(`A typical turn takes ${b(days(m.turn[0]))}${fin(m.turn[2]) ? `, against ${days(m.turn[2])} at similar properties` : ""}; ${S.n_(x.late, "unit")} still not ready after 14 days.`); }
     if (tab === "pricing") { const c = cs(k), p = c.F.filter(f => f[9] === "pull"), rd = c.F.filter(f => f[9] === "reduce" || f[9] === "rework"); if (p.length || rd.length) out.push(`Concession audit: ${S.listAnd([p.length ? `pull the special on ${p.slice(0, 4).map(f => esc(f[0])).join(", ")}${p.length > 4 ? ` and ${p.length - 4} more` : ""}` : "", rd.length ? `change or reduce it on ${rd.slice(0, 4).map(f => esc(f[0])).join(", ")}${rd.length > 4 ? ` and ${rd.length - 4} more` : ""}` : ""].filter(Boolean))}.`); if (c.off.length) out.push(`${b(`${c.off.length} of ${S.n_(c.L.length, "new lease")}`)} signed off approved terms in the three weeks to 12/20.`); }
-    if (tab === "renewals") { const r = rn(k); if (r) out.push(`About ${b(`${int0(r.T ? r.T[0] : sum(r.L, l => l[4]))} of the ${r.L.length}`)} leases ending by April 19 are likely to renew; ${int0(r.open.length)} have no answer yet.`); }
+    if (tab === "renewals") { const r = rn(k); if (r && !AMT.view(k).live) out.push(`About ${b(`${int0(r.T ? r.T[0] : sum(r.L, l => l[4]))} of the ${r.L.length}`)} leases ending by April 19 are likely to renew; ${int0(r.open.length)} have no answer yet.`); }
     if (tab === "leasing") { const m = mk(k); if (m) { const t = m.by.slice().sort((a, c) => c[5] - a[5])[0]; if (t && t[5]) out.push(`${esc(t[0])} brought the most leases from August to October (${b(int0(t[5]))} of ${int0(sum(m.by, r => r[5]))}${t[1] ? `, ${money0(t[1] / t[5])} each` : ""}).`); } }
     return out;
   }

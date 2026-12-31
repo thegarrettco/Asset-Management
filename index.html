@@ -7415,6 +7415,27 @@ async function renderRentRoll(key) {
 }
 
 /* ============================================================
+   TABLES AT THE END OF A PAGE
+   Tables lock under the bar at the top, then their rows scroll. The
+   last ones on a page can't get that far, because the page has
+   already ended. There, the table under the pointer (or the next one
+   in view) scrolls its rows where it stands. Used by all three
+   scroll routers; returns how much of the movement it took.
+   ============================================================ */
+function AM_PAGE_END(dy) {
+  const R = document.documentElement;
+  if (!dy || R.scrollHeight <= innerHeight || scrollY + innerHeight < R.scrollHeight - 2) return 0;
+  const room = b => dy > 0 ? b.scrollHeight - b.clientHeight - b.scrollTop > 1 : b.scrollTop > 0;
+  const inView = b => { if (b.offsetParent === null || b.scrollHeight - b.clientHeight <= 1) return false; const r = b.getBoundingClientRect(); return r.bottom > 80 && r.top < innerHeight - 40; };
+  const under = AM_PAGE_END.at && AM_PAGE_END.at.closest && AM_PAGE_END.at.closest(".am-freeze-wrap");
+  let box = under && inView(under) && room(under) ? under : null;
+  if (!box) { const L = [...document.querySelectorAll(".am-freeze-wrap")].filter(b => inView(b) && room(b)); box = dy > 0 ? L[0] : L[L.length - 1]; }
+  if (!box) return 0;
+  const was = box.scrollTop; box.scrollTop += dy; return box.scrollTop - was;
+}
+["wheel", "touchstart"].forEach(t => window.addEventListener(t, e => { AM_PAGE_END.at = e.target; }, { passive: true, capture: true }));
+
+/* ============================================================
    MANAGEMENT COMPANIES
    Every home table that lists the properties is split by who
    manages them, with that company's own total worked out by the
@@ -8769,10 +8790,11 @@ egInitAuth();
 
   function applyDelta(dy, t) {
     const TOP = stickyTop();
-    let remaining = dy, used = 0;
+    const ended = AM_PAGE_END(dy);
+    let remaining = dy - ended, used = ended;
     if (remaining > 0) {
       const gap = t.card.getBoundingClientRect().top - TOP;
-      if (gap > 0) { const step = Math.min(remaining, gap); window.scrollBy(0, step); remaining -= step; used += step; }
+      if (gap > 0) { const at = window.scrollY; window.scrollBy(0, Math.min(remaining, gap)); const step = window.scrollY - at; remaining -= step; used += step; }   /* only what the page really moved: at its end, the rest goes to the rows */
       if (remaining > 0) {
         const room = t.box.scrollHeight - t.box.clientHeight - t.box.scrollTop;
         if (room > 0) { const step = Math.min(remaining, room); t.box.scrollTop += step; remaining -= step; used += step; }
@@ -8780,7 +8802,7 @@ egInitAuth();
       if (remaining > 0) { const before = window.scrollY; window.scrollBy(0, remaining); used += (window.scrollY - before); }
     } else if (remaining < 0) {
       const gapUp = TOP - t.card.getBoundingClientRect().top;
-      if (gapUp > 0) { const step = Math.max(remaining, -gapUp); window.scrollBy(0, step); remaining -= step; used += step; }
+      if (gapUp > 0) { const at = window.scrollY; window.scrollBy(0, Math.max(remaining, -gapUp)); const step = window.scrollY - at; remaining -= step; used += step; }
       if (remaining < 0) {
         const room = t.box.scrollTop;
         if (room > 0) { const step = Math.max(remaining, -room); t.box.scrollTop += step; remaining -= step; used += step; }
@@ -9977,10 +9999,11 @@ const AM_LEADS = (() => {
   }
   function applyDelta(dy, t) {
     const TOP = stickyTop();
-    let remaining = dy, used = 0;
+    const ended = AM_PAGE_END(dy);
+    let remaining = dy - ended, used = ended;
     if (remaining > 0) {
       const gap = t.card.getBoundingClientRect().top - TOP;
-      if (gap > 0) { const step = Math.min(remaining, gap); window.scrollBy(0, step); remaining -= step; used += step; }
+      if (gap > 0) { const at = window.scrollY; window.scrollBy(0, Math.min(remaining, gap)); const step = window.scrollY - at; remaining -= step; used += step; }   /* only what the page really moved: at its end, the rest goes to the rows */
       if (remaining > 0) {
         const room = t.box.scrollHeight - t.box.clientHeight - t.box.scrollTop;
         if (room > 0) { const step = Math.min(remaining, room); t.box.scrollTop += step; remaining -= step; used += step; }
@@ -9988,7 +10011,7 @@ const AM_LEADS = (() => {
       if (remaining > 0) { const before = window.scrollY; window.scrollBy(0, remaining); used += (window.scrollY - before); }
     } else if (remaining < 0) {
       const gapUp = TOP - t.card.getBoundingClientRect().top;
-      if (gapUp > 0) { const step = Math.max(remaining, -gapUp); window.scrollBy(0, step); remaining -= step; used += step; }
+      if (gapUp > 0) { const at = window.scrollY; window.scrollBy(0, Math.max(remaining, -gapUp)); const step = window.scrollY - at; remaining -= step; used += step; }
       if (remaining < 0) {
         const room = t.box.scrollTop;
         if (room > 0) { const step = Math.max(remaining, -room); t.box.scrollTop += step; remaining -= step; used += step; }
@@ -10670,15 +10693,16 @@ const AM_XP = (() => {
   }
   function applyDelta(dy, t) {
     const TOP = stickyTop();
-    let remaining = dy, used = 0;
+    const ended = AM_PAGE_END(dy);
+    let remaining = dy - ended, used = ended;
     if (remaining > 0) {
       const gap = t.card.getBoundingClientRect().top - TOP;
-      if (gap > 0) { const step = Math.min(remaining, gap); window.scrollBy(0, step); remaining -= step; used += step; }
+      if (gap > 0) { const at = window.scrollY; window.scrollBy(0, Math.min(remaining, gap)); const step = window.scrollY - at; remaining -= step; used += step; }   /* only what the page really moved: at its end, the rest goes to the rows */
       if (remaining > 0) { const room = t.box.scrollHeight - t.box.clientHeight - t.box.scrollTop; if (room > 0) { const step = Math.min(remaining, room); t.box.scrollTop += step; remaining -= step; used += step; } }
       if (remaining > 0) { const before = window.scrollY; window.scrollBy(0, remaining); used += (window.scrollY - before); }
     } else if (remaining < 0) {
       const gapUp = TOP - t.card.getBoundingClientRect().top;
-      if (gapUp > 0) { const step = Math.max(remaining, -gapUp); window.scrollBy(0, step); remaining -= step; used += step; }
+      if (gapUp > 0) { const at = window.scrollY; window.scrollBy(0, Math.max(remaining, -gapUp)); const step = window.scrollY - at; remaining -= step; used += step; }
       if (remaining < 0) { const room = t.box.scrollTop; if (room > 0) { const step = Math.max(remaining, -room); t.box.scrollTop += step; remaining -= step; used += step; } }
       if (remaining < 0) { const before = window.scrollY; window.scrollBy(0, remaining); used += (window.scrollY - before); }
     }
